@@ -258,6 +258,25 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await log(WHO, `Assistant updated the target listing of ${d.company}`, d.id, { entity: "deal", entityId: d.id, detail: { changes } });
     return ({ ok: true, company: d.company, changes });
   }
+  // { action: "tasks_reassign", from, to, except?, dryRun? } — moves every open task assigned to one desk member to another,
+  // leaving out tasks whose title, notes or deal name contain `except` (case-insensitive). dryRun lists them only.
+  if (b.action === "tasks_reassign") {
+    const team = await deskMembers();
+    const pick = (v: unknown) => { const w = s(v, 80).toLowerCase(); const m = w ? team.filter((u) => u.name.toLowerCase().includes(w)) : []; return m.length === 1 ? m[0] : null; };
+    const from = pick(b.from), to = pick(b.to);
+    if (!from || !to || from.id === to.id) return ({ error: "Name two different desk members in from and to." });
+    const ex = s(b.except, 80).toLowerCase();
+    const open = await db.select({ id: tasks.id, title: tasks.title, notes: tasks.notes, dueOn: tasks.dueOn, company: deals.company }).from(tasks)
+      .leftJoin(deals, eq(deals.id, tasks.dealId)).where(and(eq(tasks.status, "open"), eq(tasks.assigneeId, from.id)));
+    const kept = ex ? open.filter((t) => [t.title, t.notes, t.company].some((x) => (x ?? "").toLowerCase().includes(ex))) : [];
+    const move = open.filter((t) => !kept.includes(t));
+    const brief = (l: typeof open) => l.map((t) => ({ id: t.id, title: t.title, deal: t.company, dueOn: t.dueOn }));
+    if (!b.dryRun && move.length) {
+      await db.update(tasks).set({ assigneeId: to.id }).where(inArray(tasks.id, move.map((t) => t.id)));
+      for (const t of move) await log(WHO, `Assistant reassigned the task "${t.title}" from ${from.name} to ${to.name}`, null, { entity: "task", entityId: t.id });
+    }
+    return ({ ok: true, dryRun: !!b.dryRun, from: from.name, to: to.name, moved: brief(move), kept: brief(kept) });
+  }
   // { action: "investor_add", name, type?, contactName?, email?, phone?, city?, ticket?, website?, notes?, addedBy? } —
   // an investor the desk is in touch with, added as an approved desk office (no account, no email). Private to the
   // desk member named in addedBy (default: the super admin), like a hand-added investor.

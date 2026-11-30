@@ -23,6 +23,9 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
     return l.length ? `${l.slice(0, 3).map(interestWho).join(", ")}${l.length > 3 ? ` +${l.length - 3}` : ""}` : pitched ? `${pitched} pitched, none warm yet` : ""; };
   const ownerFilter = who === "me" ? me.id : who === "none" ? null : who ? Number(who) : undefined;
   const list = all.filter((d) => (ownerFilter === undefined || d.ownerId === ownerFilter) && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : kind === "land" ? d.land : !d.listed && !d.debt && !d.land)) && terms.every((t) => hay(d).includes(t)));
+  // Live deals in each book under the current owner filter and search (archived ones left out), for the type chips.
+  const kindCount = (k: string) => all.filter((d) => d.pipelineStage !== "archived" && (ownerFilter === undefined || d.ownerId === ownerFilter) && terms.every((t) => hay(d).includes(t))
+    && (!k || (k === "listed" ? d.listed : k === "debt" ? d.debt : k === "land" ? d.land : !d.listed && !d.debt && !d.land))).length;
   const name = new Map(members.map((m) => [m.id, m.name]));
   const work = can(me, "workflow");
   const q = (k: string, v: string) => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (board) p.set("view", "board"); if (find) p.set("s", find); if (v) p.set(k, v); else p.delete(k); const s = p.toString(); return `/admin/board${s ? `?${s}` : ""}`; };
@@ -40,8 +43,8 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
       </form>
       <div className="adm-filter">{[["", "Everyone"], ["me", "Mine"], ["none", "No owner"], ...members.filter((m) => m.id !== me.id).map((m) => [String(m.id), m.name])].map(([k, l]) =>
         <a key={`w${k}`} href={q("who", k)} className={(who || "") === k ? "on" : ""}>{l}</a>)}</div>
-      <div className="adm-filter">{[["", "All deals"], ["private", "Before the Bell (pre-IPO)"], ["listed", "After the Bell (listed)"], ["debt", "Debt desk (lending)"], ["land", "Land Desk (warehousing land)"]].map(([k, l]) =>
-        <a key={`k${k}`} href={q("kind", k)} className={(kind || "") === k ? "on" : ""}>{l}</a>)}</div>
+      <div className="adm-filter">{[["", "All deals"], ["private", "Before the Bell"], ["listed", "After the Bell"], ["debt", "Debt desk"], ["land", "Land Desk"]].map(([k, l]) =>
+        <a key={`k${k}`} href={q("kind", k)} className={(kind || "") === k ? "on" : ""}>{l} ({kindCount(k)})</a>)}</div>
       <div className="adm-filter" style={{ alignItems: "center" }}>{[["", "Sections"], ["board", "Board"]].map(([k, l]) =>
         <a key={`v${k}`} href={q("view", k)} className={(view || "") === k ? "on" : ""}>{l}</a>)}
         <a href={`/admin/board/export${(() => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (find) p.set("s", find); const x = p.toString(); return x ? `?${x}` : ""; })()}`} className="btn sm" style={{ marginLeft: "auto" }} download>Export to Excel</a>
