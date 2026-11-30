@@ -232,6 +232,58 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await log(WHO, `Assistant made ${who[0].name} owner of ${d.company}`, d.id, { entity: "deal", entityId: d.id });
     return ({ ok: true, company: d.company, owner: who[0].name });
   }
+  // { action: "listing", company, label?, month?: "YYYY-MM", note?, scenarioMonths? } — a pre-IPO deal's target listing:
+  // the card label, the month the progress bar runs to, the note under it, and the months in the room's exit scenario.
+  if (b.action === "listing") {
+    const d = await findDeal(s(b.company, 120));
+    if (!d || d === "ambiguous") return ({ error: "Name one deal." });
+    const [cur] = (await deskDeals()).filter((x) => x.id === d.id);
+    if (!cur || cur.listed || cur.debt) return ({ error: "Only pre-IPO deals have a target listing." });
+    const set: Record<string, unknown> = {}, changes: Record<string, [unknown, unknown]> = {};
+    const label = s(b.label, 60), month = s(b.month, 7), note = b.note === undefined ? undefined : s(b.note, 200);
+    if (label) { set.listingLabel = label; changes.listingLabel = [cur.listingLabel, label]; }
+    if (month) { if (!/^\d{4}-\d{2}$/.test(month)) return ({ error: "Month must be YYYY-MM." }); set.listingMonth = month; changes.listingMonth = [cur.listingMonth, month]; }
+    if (note !== undefined) { set.listingNote = note || null; changes.listingNote = [cur.listingNote, note || null]; }
+    const months = Number(b.scenarioMonths);
+    if (b.scenarioMonths !== undefined) {
+      if (!Number.isInteger(months) || months < 1 || months > 120) return ({ error: "scenarioMonths must be a whole number of months." });
+      if (!cur.room?.scenario) return ({ error: "This deal's room has no exit scenario." });
+      set.room = { ...cur.room, scenario: { ...cur.room.scenario, months } }; changes["scenario.months"] = [cur.room.scenario.months, months];
+    }
+    if (!Object.keys(set).length) return ({ error: "Nothing to change." });
+    await db.update(deals).set({ ...set, updatedAt: new Date() }).where(eq(deals.id, d.id));
+    const { revalidateTag } = await import("next/cache");
+    const { PUBLIC_TAG } = await import("@/lib/cache");
+    revalidateTag(PUBLIC_TAG);
+    await log(WHO, `Assistant updated the target listing of ${d.company}`, d.id, { entity: "deal", entityId: d.id, detail: { changes } });
+    return ({ ok: true, company: d.company, changes });
+  }
+  // { action: "investor_add", name, type?, contactName?, email?, phone?, city?, ticket?, website?, notes?, addedBy? } —
+  // an investor the desk is in touch with, added as an approved desk office (no account, no email). Private to the
+  // desk member named in addedBy (default: the super admin), like a hand-added investor.
+  if (b.action === "investor_add") {
+    const name = s(b.name, 200);
+    if (name.length < 2) return ({ error: "Give the investor's name." });
+    const team = await deskMembers();
+    const want = s(b.addedBy, 80).toLowerCase();
+    const by = want ? team.filter((u) => u.name.toLowerCase().includes(want)) : team.filter((u) => u.role === "admin");
+    if (by.length < 1) return ({ error: "Name one desk member in addedBy." });
+    const owner = by[0];
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s(b.email, 200)) ? s(b.email, 200).toLowerCase() : "";
+    const same = await db.select({ id: offices.id, name: offices.name }).from(offices)
+      .where(email ? eq(offices.contactEmail, email) : sql`lower(${offices.name}) = ${name.toLowerCase()}`);
+    if (same.length) return ({ exists: true, id: same[0].id, name: same[0].name });
+    const t = s(b.type, 40).toLowerCase();
+    const investorType = /family/.test(t) ? "family_office" : /fund|aif|pms/.test(t) ? "fund" : /partner|broker|wealth/.test(t) ? "broker" : "individual";
+    const [row] = await db.insert(offices).values({
+      name, investorType, origin: "desk", approval: "approved", approvedAt: new Date(), status: "registered",
+      contactName: s(b.contactName, 160) || null, contactEmail: email || null, contactPhone: s(b.phone, 40) || null,
+      city: s(b.city, 120) || null, ticket: s(b.ticket, 80) || null, website: s(b.website, 300) || null, notes: s(b.notes, 4000) || null,
+      addedBy: owner.name, addedById: owner.id, source: { s: "desk", m: "added by the assistant" },
+    }).returning({ id: offices.id });
+    await log(WHO, `Assistant added the investor ${name} for ${owner.name} (no registration link sent)`, null, { entity: "investor", entityId: row.id, officeId: row.id });
+    return ({ ok: true, id: row.id, name, addedFor: owner.name });
+  }
   // { action: "remove_empty", id } — deletes a deal added twice or by mistake, only while it is unpublished and has no
   // history of any kind (no task, note, file, NDA, document, question, view or link). Anything else is refused.
   if (b.action === "remove_empty") {
