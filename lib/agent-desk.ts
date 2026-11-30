@@ -258,7 +258,7 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await log(WHO, `Assistant updated the target listing of ${d.company}`, d.id, { entity: "deal", entityId: d.id, detail: { changes } });
     return ({ ok: true, company: d.company, changes });
   }
-  // { action: "tasks_reassign", from, to, except?, dryRun? } — moves every open task assigned to one desk member to another,
+  // { action: "tasks_reassign", from, to, except?, ids?, dryRun? } — moves every open task assigned to one desk member to another,
   // leaving out tasks whose title, notes or deal name contain `except` (case-insensitive). dryRun lists them only.
   if (b.action === "tasks_reassign") {
     const team = await deskMembers();
@@ -269,7 +269,8 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     const open = await db.select({ id: tasks.id, title: tasks.title, notes: tasks.notes, dueOn: tasks.dueOn, company: deals.company }).from(tasks)
       .leftJoin(deals, eq(deals.id, tasks.dealId)).where(and(eq(tasks.status, "open"), eq(tasks.assigneeId, from.id)));
     const kept = ex ? open.filter((t) => [t.title, t.notes, t.company].some((x) => (x ?? "").toLowerCase().includes(ex))) : [];
-    const move = open.filter((t) => !kept.includes(t));
+    const only = Array.isArray(b.ids) ? new Set((b.ids as unknown[]).map(Number)) : null;   // optional: just these task ids
+    const move = open.filter((t) => !kept.includes(t) && (!only || only.has(t.id)));
     const brief = (l: typeof open) => l.map((t) => ({ id: t.id, title: t.title, deal: t.company, dueOn: t.dueOn }));
     if (!b.dryRun && move.length) {
       await db.update(tasks).set({ assigneeId: to.id }).where(inArray(tasks.id, move.map((t) => t.id)));
