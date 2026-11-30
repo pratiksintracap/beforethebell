@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, boolean, timestamp, jsonb, uniqueIndex, index, numeric, doublePrecision, real } from "drizzle-orm/pg-core";
+import { uuid, pgTable, serial, text, integer, boolean, timestamp, jsonb, uniqueIndex, index, numeric, doublePrecision, real } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { PHASE_SQL, type Phase } from "@/lib/phase";
 import type { RoomContent, IpoProgress } from "@/lib/types";
@@ -132,6 +132,11 @@ export const deals = pgTable("deals", {
   // An IPO the desk works on for a company that never had a round here. Never on the shelf (a database check keeps it
   // in preparation); it shows only as a public issue, once its price-band prospectus is filed (lib/ipo.ts).
   ipoOnly: boolean("ipo_only").notNull().default(false),
+  // A land deal (Land Desk: warehousing and industrial land). Desk only, like a listed or debt deal: a database check keeps
+  // it in preparation and lib/deal-guard.ts keeps it out of every investor query. Its detail lives in the land_ tables
+  // (lib/land/schema.ts), keyed by landDealId.
+  land: boolean("land").notNull().default(false),
+  landDealId: uuid("land_deal_id"),
   // The desk's own pipeline (never shown to investors): sourced > diligence > live > interest > docs > escrow > closed. See lib/stages.ts.
   pipelineStage: text("pipeline_stage").notNull().default("sourced"),
   stageAt: timestamp("stage_at", { withTimezone: true }),

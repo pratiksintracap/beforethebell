@@ -33,7 +33,7 @@ export async function deskBrief() {
   const [open, dl, lastTouch, fresh, unanswered] = await Promise.all([
     db.select({ id: tasks.id, title: tasks.title, notes: tasks.notes, dueOn: tasks.dueOn, assigneeId: tasks.assigneeId, dealId: tasks.dealId }).from(tasks)
       .where(and(eq(tasks.status, "open"), lte(tasks.dueOn, today))).orderBy(tasks.dueOn),
-    deskDeals().then((all) => all.filter((d) => d.pipelineStage !== "archived").map((d) => ({ id: d.id, company: d.company, stage: d.pipelineStage, stageAt: d.stageAt, ownerId: d.ownerId, listed: d.listed, debt: d.debt, ipoOnly: d.ipoOnly, updatedAt: d.updatedAt }))),
+    deskDeals().then((all) => all.filter((d) => d.pipelineStage !== "archived").map((d) => ({ id: d.id, company: d.company, stage: d.pipelineStage, stageAt: d.stageAt, ownerId: d.ownerId, listed: d.listed, debt: d.debt, land: d.land, ipoOnly: d.ipoOnly, updatedAt: d.updatedAt }))),
     db.select({ dealId: audit.dealId, last: sql<Date>`max(${audit.at})` }).from(audit).groupBy(audit.dealId),
     db.select({ kind: leads.kind, name: leads.name, company: leads.company, at: leads.createdAt }).from(leads).where(gte(leads.createdAt, since24)).orderBy(desc(leads.createdAt)),
     db.select({ id: questions.id, dealId: questions.dealId }).from(questions).where(isNull(questions.answer)),
@@ -77,6 +77,11 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     const { creditImport } = await import("@/lib/credit/server/import");
     return creditImport();
   }
+  // The one-off move of Land Desk (land.sintracap.in) into /admin/land (lib/land/server/import.ts). Resumable: call until done.
+  if (b.action === "land_import") {
+    const { landImport } = await import("@/lib/land/server/import");
+    return landImport();
+  }
   if (b.action === "task") {
     const title = s(b.title, 200);
     if (!title) return ({ error: "A title is needed." });
@@ -114,7 +119,7 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     const to = s(b.phase, 20);
     if (!isPhase(to)) return ({ error: "Phase must be preparing, coming, announced, open or closed." });
     const [cur] = (await deskDeals()).filter((x) => x.id === d.id);
-    if (!cur || cur.listed || cur.debt || cur.ipoOnly) return ({ error: "Only pre-IPO deals go on the shelf." });
+    if (!cur || cur.listed || cur.debt || cur.land || cur.ipoOnly) return ({ error: "Only pre-IPO deals go on the shelf." });
     const listing = s(b.listing, 60);
     if (cur.phase === to && !listing) return ({ ok: true, unchanged: true });
     await db.update(deals).set({ phase: to, ...(listing ? { listingLabel: listing } : {}), updatedAt: new Date() }).where(eq(deals.id, d.id));

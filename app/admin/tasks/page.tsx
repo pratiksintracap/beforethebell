@@ -11,6 +11,7 @@ const GROUPS = [
   { k: "before", label: "Before the Bell", note: "Pre-IPO and IPO deals." },
   { k: "after", label: "After the Bell", note: "Listed companies: blocks, placements, QIPs." },
   { k: "debt", label: "Debt", note: "Debt desk deals: loans, NCDs, commercial paper, acquisition finance." },
+  { k: "land", label: "Land Desk", note: "Warehousing and industrial land deals." },
   { k: "misc", label: "Misc.", note: "Tasks not tied to a deal: investors, partners and general desk work." },
 ];
 
@@ -27,7 +28,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
   const back = q("status", status);
   const work = can(me, "workflow"), del = can(me, "delete");
   // Split by the book the task's deal sits in. A task with no deal (an investor, or general desk work) is Misc.
-  const groupOf = (t: { dealId: number | null }) => { const d = t.dealId ? nm.deal.get(t.dealId) : undefined; return !d ? "misc" : d.listed ? "after" : d.debt ? "debt" : "before"; };
+  const groupOf = (t: { dealId: number | null }) => { const d = t.dealId ? nm.deal.get(t.dealId) : undefined; return !d ? "misc" : d.listed ? "after" : d.debt ? "debt" : d.land ? "land" : "before"; };
   const byGroup = new Map(GROUPS.map((g) => [g.k, list.filter((t) => groupOf(t) === g.k)]));
   const shown = type ? GROUPS.filter((g) => g.k === type) : GROUPS.filter((g) => byGroup.get(g.k)!.length);
   return (

@@ -21,8 +21,15 @@ export const asStage = (v: string): DealStage | null => (STAGE_IDS as string[]).
 export const DEBT_FACILITIES = ["Term loan", "Working capital", "NCD", "Commercial paper", "Loan against shares", "Loan against property", "Structured debt", "Acquisition finance", "Securitisation / PTC", "Other"];
 export const BORROWER_TYPES = ["NBFC", "Company", "Promoter / holding company", "Real estate developer", "Other"];
 /** Where a deal lives in the console, by kind. */
-export const dealHref = (d: { id: number; listed?: boolean | null; debt?: boolean | null }) => (d.listed ? `/admin/after-the-bell/${d.id}` : d.debt ? `/admin/debt/${d.id}` : `/admin/deals/${d.id}`);
-export const dealKind = (d: { listed?: boolean | null; debt?: boolean | null; ipoOnly?: boolean | null }) => (d.listed ? "listed" : d.debt ? "debt" : d.ipoOnly ? "ipo" : "pre-ipo");
+type Kinded = { id?: number; listed?: boolean | null; debt?: boolean | null; land?: boolean | null; ipoOnly?: boolean | null };
+export const dealHref = (d: Kinded & { id: number }) => (d.listed ? `/admin/after-the-bell/${d.id}` : d.debt ? `/admin/debt/${d.id}` : d.land ? `/admin/land/deal/${d.id}` : `/admin/deals/${d.id}`);
+export const dealKind = (d: Kinded) => (d.listed ? "listed" : d.debt ? "debt" : d.land ? "land" : d.ipoOnly ? "ipo" : "pre-ipo");
+/** Which of the desk's books a deal belongs to. */
+export type Book = "before" | "after" | "debt" | "land";
+export const bookOf = (d: Kinded): Book => (d.listed ? "after" : d.debt ? "debt" : d.land ? "land" : "before");
+export const BOOK_LABEL: Record<Book, string> = { before: "Before the Bell", after: "After the Bell", debt: "Debt", land: "Land Desk" };
+/** Desk-only books: never on an investor surface. */
+export const deskOnly = (d: Kinded) => !!(d.listed || d.debt || d.land);
 
 /** Deal types the desk sees in listed companies. */
 export const LISTED_TYPES = ["Block deal", "Bulk deal", "Preferential allotment", "QIP", "Promoter stake sale", "Rights issue", "OFS", "Warrants", "Other"];

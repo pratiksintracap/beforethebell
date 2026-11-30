@@ -11,9 +11,9 @@ import { istDay, stageLabel } from "@/lib/stages";
 import { emailReady, sendRaw, layout, E, esc } from "@/lib/email";
 
 export type ReportKind = "start" | "end";
-export type Book = "before" | "after" | "debt" | "misc";
+export type Book = "before" | "after" | "debt" | "land" | "misc";
 export const BOOKS: { k: Book; label: string }[] = [
-  { k: "before", label: "Before the Bell" }, { k: "after", label: "After the Bell" }, { k: "debt", label: "Debt" }, { k: "misc", label: "Misc." },
+  { k: "before", label: "Before the Bell" }, { k: "after", label: "After the Bell" }, { k: "debt", label: "Debt" }, { k: "land", label: "Land Desk" }, { k: "misc", label: "Misc." },
 ];
 export const KIND_LABEL: Record<ReportKind, string> = { start: "Start of day", end: "End of day" };
 
@@ -72,9 +72,9 @@ export async function buildDayReport(kind: ReportKind, personId: number, day = i
   const [p] = await db.select({ id: users.id, name: users.name }).from(users).where(eq(users.id, personId));
   if (!p) return null;
   const { start, end } = istBounds(day);
-  const allDeals = await db.select({ id: deals.id, company: deals.company, listed: deals.listed, debt: deals.debt, ownerId: deals.ownerId, stage: deals.pipelineStage }).from(deals);
+  const allDeals = await db.select({ id: deals.id, company: deals.company, listed: deals.listed, debt: deals.debt, land: deals.land, ownerId: deals.ownerId, stage: deals.pipelineStage }).from(deals);
   const dm = new Map(allDeals.map((d) => [d.id, d]));
-  const bookOf = (dealId: number | null | undefined): Book => { const d = dealId ? dm.get(dealId) : undefined; return !d ? "misc" : d.listed ? "after" : d.debt ? "debt" : "before"; };
+  const bookOf = (dealId: number | null | undefined): Book => { const d = dealId ? dm.get(dealId) : undefined; return !d ? "misc" : d.listed ? "after" : d.debt ? "debt" : d.land ? "land" : "before"; };
   const dealName = (id: number | null | undefined) => (id ? dm.get(id)?.company ?? null : null);
   const empty = () => new Map<Book, Block[]>(BOOKS.map((b) => [b.k, []]));
   const per = empty();

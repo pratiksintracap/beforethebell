@@ -50,9 +50,9 @@ export default async function DeskDeal({ params }: P) {
     <>
       <a className="dk-back" href={`/desk/pipeline#d${d.id}`}><Ico d="M15 6l-6 6 6 6" size={18} /> Pipeline</a>
       <header className="dk-dealhead">
-        <span className="dk-pill">{d.listed ? "Listed company" : d.debt ? "Debt" : d.category}</span>
+        <span className="dk-pill">{d.listed ? "Listed company" : d.debt ? "Debt" : d.land ? "Land" : d.category}</span>
         <h1>{d.company}</h1>
-        <p>{d.listed || d.debt ? d.headline : d.title}</p>
+        <p>{d.listed || d.debt || d.land ? d.headline : d.title}</p>
       </header>
 
       <ol className="dk-stagebar" aria-label={`Stage: ${stageLabel(d.pipelineStage)}`}>
@@ -72,7 +72,7 @@ export default async function DeskDeal({ params }: P) {
 
       <dl className="dk-facts">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 
-      {!d.listed && !d.debt && (
+      {!d.listed && !d.debt && !d.land && (
         <section className="dk-sec">
           <h2>Investors</h2>
           <div className="dk-stats two">

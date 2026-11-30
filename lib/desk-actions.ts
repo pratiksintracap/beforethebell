@@ -39,6 +39,8 @@ export async function setDealStage(f: FormData) {
   const stage = asStage(s(f, "stage", 20));
   if (!d || !stage) return refuse(f, "/admin/board", "Pick a stage.");
   if (d.pipelineStage === stage) return refuse(f, dealPage(d), "No change.");
+  // A land deal's stage is Land Desk's own (sourcing to exit); the pipeline column follows it (lib/land/server/link.ts).
+  if (d.land) return refuse(f, dealPage(d), "Land deals move stage on their Land Desk page; the pipeline follows.");
   const db = await getDb();
   // Archiving also takes the deal off every investor surface (back to In preparation); nothing is deleted.
   const archive = stage === "archived";

@@ -135,7 +135,7 @@ Portfolio, marked as written by the company and not audited by the desk. Those o
 `open → done`; snoozing moves `dueOn`.
 
 ### Debt desk (desk only)
-- The three books: Before the Bell = pre-IPO equity; After the Bell = listed-company equity; Debt desk = lending (loans, NCDs, CP, structured credit). A listed company's convertible equity (CCPS, preferential) is After the Bell, not debt.
+- The four books: Before the Bell = pre-IPO equity; After the Bell = listed-company equity; Debt desk = lending (loans, NCDs, CP, structured credit); Land Desk = warehousing and industrial land (below). A listed company's convertible equity (CCPS, preferential) is After the Bell, not debt.
 - `deals.debt` + `deals.debtInfo` (borrower type, facility, amount, tenor, rate band, security, purpose, lenders, source, rating). Loans, NCDs, CP, structured credit and NBFC-to-NBFC raises the desk arranges.
 - Desk-only exactly like After the Bell: the database check `deals_debt_desk_only` keeps one in preparation, and `notListed` / `investorVisible` in lib/deal-guard.ts exclude debt deals from every investor read. Console: /admin/debt and /admin/debt/[id]; the pipeline's kind filter has "Debt".
 
@@ -146,6 +146,12 @@ Portfolio, marked as written by the company and not audited by the desk. Those o
 - Files are stored base64 in `credit_blobs`, read only through `lib/credit/server/storage.ts` after the caller's permission check (the credit role cannot see the table). Uploads go up to 4 MB a request; bigger files are sent in parts.
 - Mail goes out through the site's Resend sender (desk@beforethebell.in) in the house layout. Notifications never carry deal details; outreach to lenders goes only 09:00 to 20:00 IST.
 - nbfcdesk.com redirects to `/private-credit` and app.nbfcdesk.com to `/credit` (next.config.ts), once those domains point here.
+
+### Land Desk (desk only; the console that was land.sintracap.in)
+- The fourth book: warehousing and industrial land (Bhiwandi, Shahapur, Chennai west …) that SintraCap vets and pitches to funds such as IndoSpace and Ascendas. Console at `/admin/land`: deals, survey numbers and owners (7/12), title chain, map, documents, vetting checklist, chasers, funds and pitches, buyer outputs, intelligence across deals.
+- Its own tables, all prefixed `land_` (`lib/land/schema.ts`), with Land Desk's original ids. Every desk member (super admin and analyst) works it with their site sign-in (`lib/land/server/session.ts`); nobody else reaches a land page, action, file or route (`tests/land-guard.test.ts`).
+- Each land deal also has a row in `deals` (`land = true`, `land_deal_id`), so it sits on the pipeline with an owner, tasks, notes and the day report (`lib/land/server/link.ts`). Land Desk owns the stage (sourcing to exit); the pipeline column follows it and cannot be moved from the board. Desk-only exactly like debt: the database check `deals_land_desk_only` keeps the row in preparation, and `notListed` / `investorVisible` exclude it from every investor read. No file outside `lib/land`, `app/admin/land`, `app/api/land` and `components/land` (plus the daily cron and the assistant) may import Land Desk's code or name its tables.
+- Files are stored base64 in `land_blobs`, read only through `/api/land/documents/[id]` and `/api/land/outputs/[id]` after the desk check. The Monday land digest goes to the super admins from the daily cron. The one-off move from land.sintracap.in is the assistant's `land_import` action (`lib/land/server/import.ts`).
 
 ### Holdings outside the desk and followed companies
 - `outside_holdings`: an office's unlisted holdings bought elsewhere (added by hand) and listed holdings (imported from a broker's .xlsx/.csv; a new import replaces the last). Values are the office's own price, or the price in the broker's file; none means at cost. The desk takes no view on any price. Only the office sees these: no desk screen reads them. Editing needs commit rights.
@@ -257,6 +263,7 @@ Product and wording rules agreed with the founder. They apply to every page, ema
 | Desk on the phone | `/desk` |
 | Desk console | `/admin` |
 | Private credit | `/credit`, `/api/credit`, `lib/credit/`, `components/credit/app/` |
+| Land Desk | `/admin/land`, `/api/land`, `lib/land/`, `components/land/` |
 | Rules for roles | `lib/perm.ts` |
 | Listed guard | `lib/deal-guard.ts` |
 | Deal lifecycle | `lib/phase.ts` |
@@ -264,4 +271,4 @@ Product and wording rules agreed with the founder. They apply to every page, ema
 | UI kit | `components/ui.tsx` |
 
 Tests that hold the rules: `tests/listed-guard*.test.ts` (listed deals), `tests/investor-privacy.test.ts` (desk data),
-`tests/phase.test.ts` (lifecycle), `tests/partner.test.ts` (who in a partner firm sees which clients), `tests/closing.test.ts` (closing steps), `tests/ipo.test.ts` (when an issue is shown and who may choose which category), `tests/four-more.test.ts` (IPO-only issues, client confirmation, seller matching), `tests/credit-isolation.test.ts` (private-credit lenders see only their own rows), plus feature tests.
+`tests/phase.test.ts` (lifecycle), `tests/partner.test.ts` (who in a partner firm sees which clients), `tests/closing.test.ts` (closing steps), `tests/ipo.test.ts` (when an issue is shown and who may choose which category), `tests/four-more.test.ts` (IPO-only issues, client confirmation, seller matching), `tests/credit-isolation.test.ts` (private-credit lenders see only their own rows), `tests/land-guard.test.ts` (land deals stay desk only), plus feature tests.

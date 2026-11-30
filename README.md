@@ -14,6 +14,7 @@ Next.js (App Router) with a Postgres database through Drizzle ORM.
 | Deal room and one-page summary (needs that company's NDA) | `/room/[slug]`, `/room/[slug]/summary` |
 | Office dashboard | `/dashboard` |
 | Desk admin: offices and PAN checks, deals, documents, Q&A, calls, allocation requests, leads, log | `/admin` |
+| Land Desk: warehousing and industrial land (survey numbers, owners, 7/12s, vetting, funds), desk only | `/admin/land` |
 
 Deal content lives in the database and is edited in `/admin/deals`. `lib/seed.ts` holds the six deals the database is seeded with on first start.
 

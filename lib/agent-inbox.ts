@@ -25,7 +25,7 @@ export async function deskInbox() {
     db.select().from(tickets).where(eq(tickets.status, "open")).orderBy(tickets.createdAt),
     db.select().from(leads).where(and(eq(leads.status, "New"), gte(leads.createdAt, new Date(Date.now() - 14 * 864e5)))).orderBy(desc(leads.createdAt)),
   ]);
-  const dealIds = [...new Set(qs.map((q) => q.dealId))].filter((id) => { const d = dealOf.get(id); return d && !d.listed && !d.debt; });
+  const dealIds = [...new Set(qs.map((q) => q.dealId))].filter((id) => { const d = dealOf.get(id); return d && !d.listed && !d.debt && !d.land; });
   const [answered, docs, msgs] = await Promise.all([
     dealIds.length ? db.select({ dealId: questions.dealId, question: questions.question, answer: questions.answer }).from(questions)
       .where(and(inArray(questions.dealId, dealIds), sql`${questions.answer} is not null`, eq(questions.private, false), eq(questions.hidden, false))).orderBy(desc(questions.answeredAt)) : [],
@@ -171,7 +171,7 @@ export async function inboxAction(b: Record<string, unknown>): Promise<Record<st
   if (b.action === "room_draft") {
     const d = await oneDeal(s(b.company, 200));
     if (!d) return { error: "Name one deal." };
-    if (d.listed || d.debt || d.phase !== "preparing") return { error: "Only a pre-IPO deal still in preparation takes a room draft; use a note instead." };
+    if (d.listed || d.debt || d.land || d.phase !== "preparing") return { error: "Only a pre-IPO deal still in preparation takes a room draft; use a note instead." };
     const r = { ...d.room }, filled: string[] = [];
     const rows = <T,>(v: unknown, f: (x: Record<string, unknown>) => T | null) => (Array.isArray(v) ? v : []).map((x) => f(x ?? {})).filter(Boolean).slice(0, 12) as T[];
     for (const k of ["lede", "why", "round"] as const) if (!r[k] && s(b[k], 1200)) { r[k] = s(b[k], k === "why" ? 1200 : 300); filled.push(k); }

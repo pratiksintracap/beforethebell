@@ -22,7 +22,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
   const warmLine = (id: number) => { const l = (interest.get(id) ?? []).filter((x) => isWarm(x.status)); const pitched = (interest.get(id) ?? []).filter((x) => x.status === "pitched").length;
     return l.length ? `${l.slice(0, 3).map(interestWho).join(", ")}${l.length > 3 ? ` +${l.length - 3}` : ""}` : pitched ? `${pitched} pitched, none warm yet` : ""; };
   const ownerFilter = who === "me" ? me.id : who === "none" ? null : who ? Number(who) : undefined;
-  const list = all.filter((d) => (ownerFilter === undefined || d.ownerId === ownerFilter) && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : !d.listed && !d.debt)) && terms.every((t) => hay(d).includes(t)));
+  const list = all.filter((d) => (ownerFilter === undefined || d.ownerId === ownerFilter) && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : kind === "land" ? d.land : !d.listed && !d.debt && !d.land)) && terms.every((t) => hay(d).includes(t)));
   const name = new Map(members.map((m) => [m.id, m.name]));
   const work = can(me, "workflow");
   const q = (k: string, v: string) => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (board) p.set("view", "board"); if (find) p.set("s", find); if (v) p.set(k, v); else p.delete(k); const s = p.toString(); return `/admin/board${s ? `?${s}` : ""}`; };
@@ -40,7 +40,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
       </form>
       <div className="adm-filter">{[["", "Everyone"], ["me", "Mine"], ["none", "No owner"], ...members.filter((m) => m.id !== me.id).map((m) => [String(m.id), m.name])].map(([k, l]) =>
         <a key={`w${k}`} href={q("who", k)} className={(who || "") === k ? "on" : ""}>{l}</a>)}</div>
-      <div className="adm-filter">{[["", "All deals"], ["private", "Before the Bell (pre-IPO)"], ["listed", "After the Bell (listed)"], ["debt", "Debt desk (lending)"]].map(([k, l]) =>
+      <div className="adm-filter">{[["", "All deals"], ["private", "Before the Bell (pre-IPO)"], ["listed", "After the Bell (listed)"], ["debt", "Debt desk (lending)"], ["land", "Land Desk (warehousing land)"]].map(([k, l]) =>
         <a key={`k${k}`} href={q("kind", k)} className={(kind || "") === k ? "on" : ""}>{l}</a>)}</div>
       <div className="adm-filter" style={{ alignItems: "center" }}>{[["", "Sections"], ["board", "Board"]].map(([k, l]) =>
         <a key={`v${k}`} href={q("view", k)} className={(view || "") === k ? "on" : ""}>{l}</a>)}
@@ -53,7 +53,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
             {cs.length > 0 && <div className="cmpwrap"><table className="cmp plain pl-table"><thead><tr><th>Deal</th><th>Type</th><th>Owner</th><th>Interest</th><th>Open tasks</th><th>In this stage since</th>{work && <th>Move to</th>}</tr></thead>
               <tbody>{cs.map((d) => { const t = open.filter((x) => x.dealId === d.id).length; return (
                 <tr key={d.id}>
-                  <th scope="row"><a href={dealHref(d)}>{d.company}</a><br />{d.listed ? <span className="pill">Listed · desk only</span> : d.debt ? <span className="pill">Debt · desk only</span> : d.published ? <span className="pill ok">On the site</span> : <span className="pill">Desk only</span>}</th>
+                  <th scope="row"><a href={dealHref(d)}>{d.company}</a><br />{d.listed ? <span className="pill">Listed · desk only</span> : d.debt ? <span className="pill">Debt · desk only</span> : d.land ? <span className="pill">Land · desk only</span> : d.published ? <span className="pill ok">On the site</span> : <span className="pill">Desk only</span>}</th>
                   <td>{d.listed ? [d.listedInfo?.dealType, d.listedInfo?.ticker].filter(Boolean).join(" · ") || "Listed company" : d.debt ? [d.debtInfo?.facility, d.debtInfo?.amountCr ? `₹${d.debtInfo.amountCr} Cr` : ""].filter(Boolean).join(" · ") || "Debt" : d.category}</td>
                   <td>{d.ownerId ? name.get(d.ownerId) ?? "—" : <span className="fine">No owner</span>}</td>
                   <td className="fine" style={{ maxWidth: 260 }}>{warmLine(d.id) ? <a href={`${dealHref(d)}#desk-interest`}>{warmLine(d.id)}</a> : "—"}</td>
@@ -72,7 +72,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
             <header><b>{s.label}</b><em>{cs.length}</em></header>
             <ul>{cs.length ? cs.map((d) => { const t = open.filter((x) => x.dealId === d.id).length; return (
               <li key={d.id} className="pl-card">
-                <div className="pl-top"><a href={dealHref(d)}><b>{d.company}</b></a>{d.listed ? <span className="pill">Listed</span> : d.debt ? <span className="pill">Debt</span> : d.published ? <span className="pill ok">On the site</span> : <span className="pill">Desk only</span>}</div>
+                <div className="pl-top"><a href={dealHref(d)}><b>{d.company}</b></a>{d.listed ? <span className="pill">Listed</span> : d.debt ? <span className="pill">Debt</span> : d.land ? <span className="pill">Land</span> : d.published ? <span className="pill ok">On the site</span> : <span className="pill">Desk only</span>}</div>
                 <small className="fine">{d.listed ? [d.listedInfo?.dealType, d.listedInfo?.ticker].filter(Boolean).join(" · ") || "Listed company" : d.debt ? [d.debtInfo?.facility, d.debtInfo?.amountCr ? `₹${d.debtInfo.amountCr} Cr` : ""].filter(Boolean).join(" · ") || "Debt" : d.category}</small>
                 <small className="fine">{d.ownerId ? name.get(d.ownerId) ?? "—" : "No owner"}{t ? ` · ${t} open task${t === 1 ? "" : "s"}` : ""}{d.stageAt ? ` · since ${fmtT(d.stageAt)}` : ""}</small>
                 {warmLine(d.id) && <small className="fine">Interest: {warmLine(d.id)}</small>}

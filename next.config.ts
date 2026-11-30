@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
-  outputFileTracingIncludes: { "/**": ["./drizzle/**/*", "./content/**/*"] },
+  outputFileTracingIncludes: { "/**": ["./drizzle/**/*", "./content/**/*"], "/admin/land/**": ["./lib/land/fonts/*"], "/api/land/**": ["./lib/land/fonts/*"] },
   poweredByHeader: false,
   // Credit console uploads go through server actions; Vercel caps a request at 4.5 MB, so larger files are sent in parts.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
@@ -30,6 +30,8 @@ const config: NextConfig = {
       { source: "/(room|dashboard|admin|nda)(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }, { key: "Cache-Control", value: "private, no-store" }] },
       { source: "/(.*)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
       // The private-credit console holds confidential borrower files: never indexed, cached, framed or referred.
+      // Land Desk (warehousing land: survey numbers, owners, 7/12s) is just as confidential.
+      { source: "/(admin/land|api/land)(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/(credit|api/credit)(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },

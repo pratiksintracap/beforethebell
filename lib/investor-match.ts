@@ -7,7 +7,7 @@ import { getDb } from "@/lib/db";
 import { dealInterest, dealPrefs, dealViews, interests, ndas, offices, passes, users } from "@/db/schema";
 import { SECTORS } from "@/lib/profile";
 
-type DealLike = { id: number; title: string; category: string; headline?: string | null; roundCr?: string | number | null; listed?: boolean; debt?: boolean; room?: { interest?: { min?: number } } | null };
+type DealLike = { id: number; title: string; category: string; headline?: string | null; roundCr?: string | number | null; listed?: boolean; debt?: boolean; land?: boolean; room?: { interest?: { min?: number } } | null };
 export type Match = {
   officeId: number; name: string; type: string; city: string | null; ticket: string | null; approval: string; score: number;
   reasons: string[]; flags: string[]; contact: { name: string | null; email: string | null }; inRoom: boolean; onList: boolean;
@@ -24,7 +24,7 @@ export function dealSectors(d: Pick<DealLike, "title" | "category" | "headline">
 }
 
 export async function matchInvestors(d: DealLike, limit = 12): Promise<Match[]> {
-  if (d.debt) return [];                                   // debt goes to lenders, not to investor offices
+  if (d.debt || d.land) return [];                         // debt goes to lenders and land to funds, not to investor offices
   const db = await getDb();
   const all = await db.select().from(offices).where(and(ne(offices.approval, "rejected"), ne(offices.investorType, "broker")));
   if (!all.length) return [];

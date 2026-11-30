@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   const [all, members] = await Promise.all([deskDeals(), deskMembers()]);
   const list = all.filter((d) => (withArchived || d.pipelineStage !== "archived")
     && (ownerFilter === undefined || d.ownerId === ownerFilter)
-    && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : !d.listed && !d.debt))
+    && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : kind === "land" ? d.land : !d.listed && !d.debt && !d.land))
     && terms.every((t) => [d.company, d.title, d.category, d.headline, d.listingLabel, d.preMoney, JSON.stringify(d.debtInfo ?? {})].join(" ").toLowerCase().includes(t)));
   const ids = list.map((d) => d.id);
   const db = await getDb();
@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
     const info = (d.debtInfo ?? {}) as Record<string, unknown>;
     const n = latestNote.get(d.id);
     rows.push([
-      d.company, d.listed ? "After the Bell" : d.debt ? "Debt" : "Before the Bell", stageLabel(d.pipelineStage), day(d.stageAt),
+      d.company, d.listed ? "After the Bell" : d.debt ? "Debt" : d.land ? "Land Desk" : "Before the Bell", stageLabel(d.pipelineStage), day(d.stageAt),
       d.ownerId ? owner.get(d.ownerId) ?? "" : "", d.published ? "Yes" : "No", d.roundCr ?? "", d.preMoney ?? "",
       d.debt ? info.facility ?? "" : "", d.debt ? info.amountCr ?? "" : "", d.debt ? info.rateBand ?? "" : "", d.debt ? info.tenorMonths ?? "" : "", info.source ?? "",
       t.length, t.filter((x) => x.dueOn && x.dueOn < today).length, t[0]?.title ?? "", t[0]?.dueOn ?? "",

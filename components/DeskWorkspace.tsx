@@ -14,7 +14,7 @@ import { istDay } from "@/lib/stages";
 type Me = { id: number; role: string };
 
 export async function DeskWorkspace({ d, me, back }: { d: DeskDeal; me: Me; back: string }) {
-  const [ws, members, nm, interest, matches] = await Promise.all([workspace(d.id, me), deskMembers(), names(me), interestOn(d.id), d.debt ? Promise.resolve([]) : matchInvestors(d, 10)]);
+  const [ws, members, nm, interest, matches] = await Promise.all([workspace(d.id, me), deskMembers(), names(me), interestOn(d.id), d.debt || d.land ? Promise.resolve([]) : matchInvestors(d, 10)]);
   const work = can(me, "workflow"), del = can(me, "delete");
   const opts = { members: members.map((m) => ({ id: m.id, name: m.name })), deals: [...nm.deal.values()].map((x) => ({ id: x.id, name: x.company })), offices: [...nm.office.entries()].map(([id, name]) => ({ id, name })) };
   const open = ws.tasks.filter((t) => t.status === "open");
@@ -51,7 +51,7 @@ export async function DeskWorkspace({ d, me, back }: { d: DeskDeal; me: Me; back
         {work && <details className="ws-add"><summary className="btn sm">+ Add who is interested</summary><InterestForm d={d.id} back={back} /></details>}
       </div>
 
-      {!d.debt && <details className="chart" id="who-to-pitch" style={{ marginBottom: 16 }} open={matches.some((m) => !m.onList)}>
+      {!d.debt && !d.land && <details className="chart" id="who-to-pitch" style={{ marginBottom: 16 }} open={matches.some((m) => !m.onList)}>
         <summary className="k" style={{ cursor: "pointer" }}>Who to pitch · {matches.filter((m) => !m.onList).length ? `${matches.filter((m) => !m.onList).length} investors on the platform fit this deal` : "no new matches"}</summary>
         <p className="fine" style={{ margin: "4px 0 8px" }}>Registered and desk-added investors ranked by fit: the sectors, ticket and structures they gave us, and what they have done on the platform (views, saves, NDAs, allocation requests). Offices that passed on this deal are left out. Desk only.</p>
         {matches.length ? <div className="cmpwrap"><table className="cmp plain"><thead><tr><th>Investor</th><th>Fit</th><th>Why</th><th>Contact</th>{work && <th></th>}</tr></thead>
@@ -91,7 +91,7 @@ export async function DeskWorkspace({ d, me, back }: { d: DeskDeal; me: Me; back
 
       <div className="two ws-grid">
         <div className="chart" id="files"><span className="k">Desk files · {ws.files.length}</span>
-          <p className="fine" style={{ margin: "2px 0 8px" }}>Internal links (term sheets, KYC packs, CA notes). Never shown to investors{d.listed || d.debt ? "" : "; investor documents are in Documents below"}.</p>
+          <p className="fine" style={{ margin: "2px 0 8px" }}>Internal links (term sheets, KYC packs, CA notes). Never shown to investors{d.listed || d.debt || d.land ? "" : "; investor documents are in Documents below"}.</p>
           <ul className="feed">{ws.files.length ? ws.files.map((x) => (
             <li key={x.id}>{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer"><b>{x.title}</b></a> : <b>{x.title}</b>}{x.kind ? <span className="fine"> · {x.kind}</span> : null}
               <span className="fine"> · {x.who || "Desk"}, {fmtT(x.createdAt)}</span>{x.note ? <small className="dt-notes">{x.note}</small> : null}

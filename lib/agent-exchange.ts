@@ -20,7 +20,8 @@ import { deskAction, deskBrief } from "@/lib/agent-desk";
 
 const ISSUER = "https://token.actions.githubusercontent.com";
 export const AGENT_AUDIENCE = "btb-agent";
-const REPO = process.env.AGENT_REPO ?? "pratiksintracap/pehlaround";
+// The repository was renamed from "pehlaround" to "beforethebell" (Nov 2026); both names are accepted.
+const REPOS = [process.env.AGENT_REPO, "pratiksintracap/beforethebell", "pratiksintracap/pehlaround"].filter((r): r is string => !!r);
 const jwks = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks`));
 
 function sitePrivateRaw(): Buffer {
@@ -40,7 +41,8 @@ export async function verifyWorkflow(header: string | null): Promise<boolean> {
   try {
     const { payload } = await jwtVerify(token, jwks, { issuer: ISSUER, audience: AGENT_AUDIENCE });
     const p = payload as Record<string, unknown>;
-    return p.repository === REPO && typeof p.job_workflow_ref === "string" && p.job_workflow_ref.startsWith(`${REPO}/.github/workflows/agent.yml@refs/heads/agent`);
+    const repo = REPOS.find((r) => r === p.repository);
+    return !!repo && typeof p.job_workflow_ref === "string" && p.job_workflow_ref.startsWith(`${repo}/.github/workflows/agent.yml@refs/heads/agent`);
   } catch {
     return false;
   }

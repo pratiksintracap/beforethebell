@@ -48,7 +48,7 @@ export async function pipelinePdf(list: DeskDeal[], o: Opts) {
     y -= 4; page.drawText(safe(`${st.label} · ${ds.length}`), { x: M, y: y - 10, size: 10.5, font: bold, color: BLUE }); y -= 15;
     for (const d of ds) {
       const info = (d.debtInfo ?? {}) as Record<string, unknown>;
-      const book = d.listed ? "After the Bell" : d.debt ? "Debt" : "Before the Bell";
+      const book = d.listed ? "After the Bell" : d.debt ? "Debt" : d.land ? "Land Desk" : "Before the Bell";
       const terms = d.debt ? [info.facility, info.amountCr ? `Rs ${info.amountCr} Cr` : "", info.rateBand, info.tenorMonths ? `${info.tenorMonths} months` : ""].filter(Boolean).join(" · ")
         : [d.category, d.roundCr ? `Rs ${d.roundCr} Cr round` : "", d.preMoney ? `pre-money ${d.preMoney}` : ""].filter(Boolean).join(" · ");
       const t = o.open.filter((x) => x.dealId === d.id).sort((a, b) => (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999"));
@@ -59,7 +59,7 @@ export async function pipelinePdf(list: DeskDeal[], o: Opts) {
       const n = o.latestNote.get(d.id);
       const last = o.lastAt.get(d.id);
       const cells: { lines: string[]; font?: PDFFont; color?: ReturnType<typeof rgb> }[] = [
-        { lines: [...wrap(d.company, bold, 8.5, cols[0].w, 2), ...wrap(d.published ? "On the site" : d.listed || d.debt ? "Desk only" : "Not on the site", reg, 7, cols[0].w, 1)], font: bold },
+        { lines: [...wrap(d.company, bold, 8.5, cols[0].w, 2), ...wrap(d.published ? "On the site" : d.listed || d.debt || d.land ? "Desk only" : "Not on the site", reg, 7, cols[0].w, 1)], font: bold },
         { lines: wrap(`${book}${terms ? ` · ${terms}` : ""}`, reg, 7.5, cols[1].w, 4) },
         { lines: wrap(`${o.owners.get(d.id) || "No owner"}${d.stageAt ? ` · since ${ist(d.stageAt)}` : ""}${last ? ` · last activity ${ist(last)}` : ""}`, reg, 7.5, cols[2].w, 4) },
         { lines: wrap(intr, reg, 7.5, cols[3].w, 5) },

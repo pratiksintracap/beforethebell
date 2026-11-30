@@ -29,7 +29,7 @@ const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
 /** The previous one-pager day before `day` (the period this one covers starts there). */
 export function previousDay(day: string, days: number[]) { for (let i = 1; i <= 7; i++) { const d = addDays(day, -i); if (days.includes(weekday(d))) return d; } return addDays(day, -2); }
 const cr = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 1 })} Cr`;
-const book = (d: { listed: boolean; debt: boolean }) => (d.listed ? "After the Bell" : d.debt ? "Debt" : "Before the Bell");
+const book = (d: { listed: boolean; debt: boolean; land?: boolean }) => (d.listed ? "After the Bell" : d.debt ? "Debt" : d.land ? "Land Desk" : "Before the Bell");
 
 export type Line = { text: string; sub?: string; warn?: boolean };
 export type OnePager = { day: string; since: string; numbers: { k: string; v: string; s?: string }[]; sections: { title: string; lines: Line[]; empty: string }[] };
