@@ -1,6 +1,176 @@
 // The desk's opening articles. Edit or add more in /admin/articles.
 export const SEED_ARTICLES = [
   {
+    slug: "mahanadi-crystal-crop-listings-week-ahead-1-december",
+    title: "One listed below its price, one above: the IPO calendar for 1–7 December",
+    dek: "Mahanadi Coalfields, an offer for sale by its parent, listed about 1.5% below its issue price, while Crystal Crop Protection, mostly a fresh issue, listed about 2% above. This week four main-board issues and two SME issues open.",
+    publishedAt: "2026-12-01T09:00:00+05:30",
+    published: false,
+    body: `Last week's two large listings went in opposite directions on their first morning. This week the calendar fills up again, with four main-board issues opening between 1 and 8 December.
+
+## Mahanadi Coalfields: covered 1.52 times, listed at a discount
+
+Mahanadi Coalfields, a Coal India subsidiary, closed its ₹8,981.12 Cr issue on 23 November. All of it was an offer for sale by Coal India, so none of the money went to the company. The final book, excluding anchors:
+
+- Overall: 1.52 times.
+- Qualified institutional buyers: 4.95 times.
+- Non-institutional investors: 0.66 times.
+- Retail: 0.46 times.
+- Employees: 0.22 times. Coal India shareholders: 0.56 times.
+
+The shares were issued at ₹136, the top of the ₹129 to ₹136 band. On 27 November they listed at ₹134 on the NSE, 1.47% below the issue price, and at ₹133.15 on the BSE, 2.10% below.
+
+## Crystal Crop Protection: covered 17.07 times, listed at a premium
+
+Crystal Crop Protection's ₹455.49 Cr issue had a fresh issue of up to ₹354.77 Cr and an offer for sale of up to ₹100.71 Cr. It closed 17.07 times subscribed: non-institutional investors 37.70 times, institutions 15.47 times and retail 9.28 times. Anchors put in ₹136 Cr before it opened.
+
+The issue price was ₹272. On 26 November the shares listed at ₹278 on the NSE, 2.21% higher, and opened at ₹280 on the BSE, 2.94% higher.
+
+## Foodlink F&B Holdings: closed 30 November
+
+Foodlink's ₹360.76 Cr issue, priced at ₹181 to ₹191, has a fresh issue of ₹192 Cr and an offer for sale of ₹168.76 Cr. Anchors took ₹162.34 Cr at ₹191 on 25 November. By the evening of the second day the book stood at 1.49 times, with retail at 4.08 times, institutions at 1.00 times and non-institutional investors at 0.74 times. Allotment is due on 1 December and listing on 3 December.
+
+## Opening this week
+
+- Matangi Rubber, a maker of tyre tubes and rubber compounds: 1 to 3 December, ₹163 to ₹172. The ₹125.16 Cr issue is a fresh issue of ₹99.10 Cr and an offer for sale of ₹26.06 Cr. Listing is expected on 8 December.
+- Swara Baby Products, a contract manufacturer of baby diapers, adult diapers and feminine hygiene products backed by FirstCry: 2 to 4 December, ₹105 to ₹111. The issue is about ₹800 Cr, with a fresh issue of ₹500 Cr and an offer for sale of up to ₹300 Cr. The fresh money is for a new plant in Madhya Pradesh, repaying borrowings at the company and three subsidiaries, inorganic growth and general corporate purposes. Anchor bidding is on 1 December.
+- Monomark Engineering: 2 to 4 December, ₹60 to ₹65, ₹175.5 Cr, for working capital and general corporate purposes. Listing is expected on 9 December.
+- Integris Medtech: expected from 4 to 8 December, with the price band not announced as of 29 November. The fresh issue was cut in October to ₹600 Cr from ₹925 Cr, and about ₹509.85 Cr of it is for repaying debt. Consolidated borrowings were ₹862.76 Cr in August 2026.
+
+On the SME boards, A J Packaging opens on 1 December at ₹175 to ₹180 for ₹54 Cr, and Vishwas Refoils and Consumer opens on 3 December at ₹85 to ₹90 for about ₹25.78 Cr. Shree Siddhivinayak Greentech lists on 2 December.
+
+## What it means if you invest before an IPO
+
+- A strong institutional book does not settle the listing price. Mahanadi's institutions bid almost five times their portion, and the stock still opened below the issue price.
+- The structure of the deal shows up again. Last week the mostly fresh issue drew the deeper book. Read who is selling, and how much, before reading the subscription number.
+- Listing-day moves of 1% to 3% either way are small next to the gap between a pre-IPO entry price and an IPO price. That gap is set months earlier, in the round.
+- Where fresh money is mainly for repaying debt, as with Integris and part of Swara's issue, compare the borrowings before and after the issue. That is what changes the earnings per share after listing.`,
+    sources: [
+      { title: "Coal India unit Mahanadi Coalfields lists at 2% discount to IPO price (Business Standard, 27 November 2026)", url: "https://www.business-standard.com/markets/news/coal-india-unit-mahanadi-coalfields-share-price-lists-at-2-discount-to-ipo-price-126112700213_1.html" },
+      { title: "Mahanadi Coalfields share price: stock lists at ₹134.00 with a 1.47% discount on NSE (Angel One, 27 November 2026)", url: "https://www.angelone.in/news/ipos/mahanadi-coalfields-share-price-stock-lists-at-134-00-with-a-1-47-discount-on-nse" },
+      { title: "Crystal Crop Protection shares list at 2.2% premium on NSE (Groww, 26 November 2026)", url: "https://groww.in/blog/crystal-crop-protection-shares-list-at-2-2-premium-on-nse" },
+      { title: "Crystal Crop Protection shares debut at over 2% premium on NSE (Upstox, 26 November 2026)", url: "https://upstox.com/news/market-news/ipo/crystal-crop-protection-shares-debut-at-over-2-premium-on-nse-here-s-how-much-investors-made/article-203994/" },
+      { title: "Foodlink F&B Holdings IPO opens after raising ₹162 crore from anchor investors (Kotak Neo, 26 November 2026)", url: "https://www.kotakneo.com/news/ipos/foodlink-f-and-b-holdings-ipo-opens-with-360-crore-issue-after-raising-162-crore-from-anchor-investors/" },
+      { title: "Foodlink F&B Holdings IPO subscription status (InCred Money, 27 November 2026)", url: "https://www.incredmoney.com/blog/foodlink-fb-holdings-ipo-subscription-status/" },
+      { title: "IPO calendar next week: 6 new IPOs to open from December 1 (GoodReturns, 29 November 2026)", url: "https://www.goodreturns.in/personal-finance/ipo-calendar-next-week-6-new-ipos-to-open-from-december-1-swara-baby-products-matangi-rubber-amon-1550351.html" },
+      { title: "Upcoming IPOs next week: six new IPOs to launch (India.com, 29 November 2026)", url: "https://www.india.com/business/upcoming-ipo-matangi-rubber-a-j-packaging-swara-baby-products-monomark-engineering-vishwas-refoil-consumer-integris-medtech-8548935/" },
+      { title: "Five new IPOs set to open next week with price bands from ₹60 to ₹180 (Business League, 30 November 2026)", url: "https://www.businessleague.in/five-new-ipos-set-to-open-next-week-with-price-bands-from-%E2%82%B960-to-%E2%82%B9180/" },
+    ],
+  },
+  {
+    slug: "sebi-chauhan-panel-icdr-review-lock-in-pricing",
+    title: "SEBI asks a panel to reread the IPO rulebook. Lock-ins and pricing are on the list",
+    dek: "A sub-group chaired by the NSE's chief executive will review the ICDR Regulations, from eligibility and price discovery to the lock-in on pre-issue capital. Nothing has changed yet, but the lock-in is the clock on a pre-IPO investor's exit.",
+    publishedAt: "2026-12-02T09:00:00+05:30",
+    published: false,
+    body: `On 16 November SEBI set up a sub-group of its Primary Market Advisory Committee to review the ICDR Regulations, the rulebook for IPOs, follow-on offers, preferential issues and QIPs. It is chaired by Ashish Chauhan, managing director and chief executive of the NSE.
+
+## Who is on it
+
+The members come from the exchanges, the accounting and company secretary bodies, law firms and investment banks:
+
+- The BSE, and the presidents of ICAI and ICSI.
+- Stakeholder Empowerment Services, a proxy advisory firm.
+- S&R Associates and Khaitan & Co, law firms.
+- ICICI Securities and Kotak Investment Banking.
+- The CII's national committee on financial markets.
+
+The group may co-opt members or invite experts, and SEBI will provide secretarial and technical support.
+
+## What it will look at
+
+According to SEBI's release, the review covers chapters II, IIA, IV, V and VI of the ICDR Regulations, 2018, with their schedules and related directions. The areas named include:
+
+- Eligibility for IPOs, follow-on offers, preferential issues and QIPs.
+- Lock-in for promoters, for pre-issue capital and for preferential allotments.
+- Application, allocation and allotment.
+- Disclosures in the offer document.
+- Pricing and price discovery, including issue prices, price bands and floor prices.
+- Due diligence certificates from lead managers.
+
+SEBI said the aim is to simplify the rules while maintaining adequate disclosures, investor protection and market integrity. No date has been given for the report. Its recommendations go to the advisory committee first, and any change needs a further SEBI process.
+
+## Where the lock-in rules stand
+
+The lock-ins were last reset in August 2021. As reported then:
+
+- Promoters' minimum contribution of 20% is locked in for 18 months where the IPO is entirely an offer for sale or where 50% of the proceeds are not meant for capital expenditure. Before the change it was three years.
+- The lock-in on pre-IPO shares held by non-promoters was halved to six months.
+- For venture capital funds, the minimum lock-in became six months from the date of acquisition, against one year earlier.
+
+Those changes came from a consultation paper issued that May, about three months before the board approved them. A separate SEBI consultation on SME issues, covered here in November, is running on its own track.
+
+## What it means if you invest before an IPO
+
+- Plan on today's rules. A sub-group's review is the first step of several, and the 2021 changes needed a consultation paper and a board decision before they applied.
+- The lock-in on pre-issue capital is the date from which a pre-IPO investor can sell. Any change to it moves the exit date for everyone who bought before the listing, at the same time.
+- Price discovery is in scope. The price band decides how far an IPO price sits from a pre-IPO round, so watch what the group proposes on bands and floor prices.
+- Offer-document disclosures are in scope too. They decide what the prospectus says about earlier rounds, including the price you paid.
+- When a consultation paper follows, it will be open for comment. Family offices that hold pre-IPO shares can respond to it.`,
+    sources: [
+      { title: "SEBI to review IPO pricing, promoter lock-in and QIP rules; NSE chief Ashish Chauhan to head panel (Kotak Neo, 16 November 2026)", url: "https://www.kotakneo.com/news/regulations/sebi-panel-to-review-ipo-pricing-promoter-lock-in-and-qip-rules/" },
+      { title: "SEBI IPO rules review: panel, scope, next steps (IPO Guru, 16 November 2026)", url: "https://www.ipoguru.in/news/sebi-panel-review-ipo-fpo-qip-rules-ashish-chauhan" },
+      { title: "SEBI forms panel under NSE chief Chauhan to review IPO rules (Entrepreneur India, 17 November 2026)", url: "https://india.entrepreneur.com/business-news/sebi-forms-panel-under-nse-chief-chauhan-to-review-ipo-rules" },
+      { title: "SEBI forms sub-group to review ICDR regulations, focus on simplifying IPO and fundraising norms (Moneylife, 17 November 2026)", url: "https://www.moneylife.in/article/sebi-forms-subgroup-to-review-icdr-regulations-focus-on-simplifying-ipo-and-fundraising-norms/82203.html" },
+      { title: "Sebi halves the post-IPO lock-in period for promoters to 18 months (Business Standard, 6 August 2021)", url: "https://www.business-standard.com/article/markets/sebi-halves-the-post-ipo-lock-in-period-for-promoters-to-18-months-121080601554_1.html" },
+      { title: "Sebi plans to ease post-IPO lock-in for promoters, amend key definition (Business Standard, 11 May 2021)", url: "https://www.business-standard.com/article/markets/sebi-plans-to-ease-post-ipo-lock-in-for-promoters-amend-key-definition-121051101115_1.html" },
+    ],
+  },
+  {
+    slug: "anchor-book-what-it-tells-pre-ipo-investor",
+    title: "The day before the IPO opens: what the anchor book tells you, and what it does not",
+    dek: "Anchor investors are allotted shares a working day before an issue opens, at the top of the band, with lock-ins of 30 and 90 days. Last week's books show what the anchor list says about demand, and where it stops.",
+    publishedAt: "2026-12-03T09:00:00+05:30",
+    published: false,
+    body: `Before most IPOs open to the public, a set of institutions has already been allotted part of the book. This is the anchor book. It is the first public sign of institutional demand, and it is often read as more than that.
+
+## How the anchor book works
+
+Anchor investors buy one working day before the IPO opens for general bidding. They are allotted at the final issue price, which is usually the top of the band. The rules on who gets in were changed by SEBI amendments notified on 31 October 2025 and in force from 30 November 2025:
+
+- The reserved share of the anchor portion rose from one-third to 40%. Of that, 33% is for mutual funds and 7% for life insurers and pension funds. Any part the insurers and pension funds do not take goes to mutual funds.
+- For allocations up to ₹250 Cr, a minimum of 5 and a maximum of 15 anchor investors are allowed, with up to 15 more for every additional ₹250 Cr. The earlier limit was 10 per ₹250 Cr, and two separate size categories were merged into one.
+
+Anchors are locked in, but not for long. For issues opening on or after 1 April 2022, half of an anchor's allotment is locked in for 30 days and the other half for 90 days from allotment.
+
+## Last week's anchor books
+
+Three issues from the last fortnight show the range.
+
+- Foodlink F&B Holdings placed ₹162.34 Cr with anchors on 25 November, about 85 lakh shares at ₹191, the top of its band. By the evening of the second day the rest of the book was covered 1.49 times, with retail at 4.08 times and institutions at 1.00 times.
+- Crystal Crop Protection raised ₹136 Cr from anchors including Nomura Singapore, Citigroup Global Markets Mauritius, IFC, Ashoka India Equity Investment Trust, WhiteOak Mutual Fund, Tata Mutual Fund and Groww Mutual Fund. The issue closed 17.07 times subscribed and listed 2.21% above its ₹272 issue price on the NSE.
+- Mahanadi Coalfields drew 4.95 times its institutional portion, but only 0.46 times from retail and 0.66 times from non-institutional investors. It listed at ₹134 on the NSE, 1.47% below its ₹136 issue price.
+
+## What the anchor book tells you
+
+- Which institutions were willing to commit, in size, at the top of the band, before seeing the rest of the book.
+- Whether long-term domestic money, mutual funds, insurers and pension funds, took its reserved share.
+- Who is likely to be on the shareholder register in the first three months after listing.
+
+## What it does not tell you
+
+- The listing price. A full anchor book and a strong institutional portion did not keep Mahanadi above its issue price on the first day.
+- Whether the anchors will hold. Half their shares are free after 30 days and the rest after 90.
+- Whether the price is right. Anchors pay the IPO price. Their presence says they accepted it, not that anyone else should.
+
+## What it means if you invest before an IPO
+
+- The anchor price is the IPO price. Any discount in a pre-IPO round is measured against what the anchors pay, so it is worth knowing how the round compares with the expected band.
+- Anchor lock-ins end well before a pre-IPO holder's. Under the 2021 rules, non-promoter pre-IPO shares are locked in for six months, so anchor shares can reach the market first.
+- The names in the anchor list are a fact you can check on the exchange. Treat them as a record of who bought, not as a judgement on the company.`,
+    sources: [
+      { title: "Sebi expands IPO anchor book to 40% to boost institutional participation (Business Standard, 6 November 2025)", url: "https://www.business-standard.com/markets/news/sebi-expands-ipo-anchor-book-to-40-to-boost-institutional-participation-125110601092_1.html" },
+      { title: "SEBI increased anchor allocation to 40% in IPO to strengthen participation by DIIs (Angel One, 7 November 2025)", url: "https://www.angelone.in/news/market-updates/sebi-increased-anchor-allocation-to-40-percent-in-ipo-to-strengthen-participation-by-diis" },
+      { title: "SEBI boosts IPO stability by extending anchor book beyond MFs, includes insurance, pension funds (Business Today, 12 September 2025)", url: "https://www.businesstoday.in/markets/ipo-corner/story/sebi-boosts-ipo-stability-by-extending-anchor-book-beyond-mfs-includes-insurance-pension-funds-493847-2025-09-12" },
+      { title: "Sebi extends lock-in period to 90 days for anchor investors for 50% portion (Business Standard, 28 December 2021)", url: "https://www.business-standard.com/article/markets/sebi-extends-lock-in-period-to-90-days-for-anchor-investors-for-50-portion-121122800842_1.html" },
+      { title: "Anchor investor: what it is and how it works (Kotak Neo, 27 January 2026)", url: "https://www.kotakneo.com/investing-guide/articles/anchor-investor-meaning-role-how-it-works/" },
+      { title: "Foodlink F&B Holdings IPO opens after raising ₹162 crore from anchor investors (Kotak Neo, 26 November 2026)", url: "https://www.kotakneo.com/news/ipos/foodlink-f-and-b-holdings-ipo-opens-with-360-crore-issue-after-raising-162-crore-from-anchor-investors/" },
+      { title: "Crystal Crop Protection shares debut at over 2% premium on NSE (Upstox, 26 November 2026)", url: "https://upstox.com/news/market-news/ipo/crystal-crop-protection-shares-debut-at-over-2-premium-on-nse-here-s-how-much-investors-made/article-203994/" },
+      { title: "Coal India unit Mahanadi Coalfields lists at 2% discount to IPO price (Business Standard, 27 November 2026)", url: "https://www.business-standard.com/markets/news/coal-india-unit-mahanadi-coalfields-share-price-lists-at-2-discount-to-ipo-price-126112700213_1.html" },
+      { title: "Sebi halves the post-IPO lock-in period for promoters to 18 months (Business Standard, 6 August 2021)", url: "https://www.business-standard.com/article/markets/sebi-halves-the-post-ipo-lock-in-period-for-promoters-to-18-months-121080601554_1.html" },
+    ],
+  },
+  {
     slug: "mahanadi-close-foodlink-integris-week-ahead",
     title: "A coal giant's book closes, two new issues open: the IPO calendar for 24–30 November",
     dek: "Mahanadi Coalfields went into its last day with the book less than half covered, while Crystal Crop Protection closed 17 times subscribed. This week Foodlink F&B and Integris Medtech open, each with a fresh issue that comes with a list of what the money is for.",
