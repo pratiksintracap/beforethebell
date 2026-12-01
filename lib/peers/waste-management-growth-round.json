@@ -1,6 +1,6 @@
 {
- "asOf": "Market data as of 30 Oct 2026 close",
- "basis": "LAHS Green figures from the deal file (FY26 provisional, profit before tax) and valuation at the ₹100 Cr pre-money; peers FY26 (year to Mar 2026) annual results, consolidated except Felix (standalone), and market capitalisation at the 30 Oct 2026 close.",
+ "asOf": "Market data as of 30 Nov 2026 close",
+ "basis": "LAHS Green figures from the deal file (FY26 provisional, profit before tax) and valuation at the ₹100 Cr pre-money; peers FY26 (year to Mar 2026) annual results, consolidated except Felix (standalone), and market capitalisation at the 30 Nov 2026 close.",
  "companies": [
   {
    "name": "LAHS Green India Pvt Ltd",
@@ -13,42 +13,42 @@
    "name": "Antony Waste Handling Cell Ltd",
    "short": "Antony Waste",
    "ticker": "NSE:AWHCL",
-   "mcapCr": 785,
+   "mcapCr": 859,
    "note": "Thane-based municipal solid-waste collection, processing and waste-to-energy operator; same municipal customer base."
   },
   {
    "name": "EMS Ltd",
    "short": "EMS",
    "ticker": "NSE:EMSLIMITED",
-   "mcapCr": 1560,
+   "mcapCr": 1632,
    "note": "Ghaziabad water, sewerage and wastewater EPC contractor for urban local bodies; municipal-tender peer."
   },
   {
    "name": "Ion Exchange (India) Ltd",
    "short": "Ion Exchange",
    "ticker": "NSE:IONEXCHANG",
-   "mcapCr": 4963,
+   "mcapCr": 3983,
    "note": "Mumbai environmental-equipment maker (water/wastewater treatment plants, resins, chemicals) for industry and municipalities."
   },
   {
    "name": "Enviro Infra Engineers Ltd",
    "short": "Enviro Infra",
    "ticker": "NSE:EIEL",
-   "mcapCr": 2824,
+   "mcapCr": 2873,
    "note": "Delhi builder-operator of water and wastewater treatment plants, mainly for government bodies; listed Nov 2024."
   },
   {
    "name": "Eco Recycling Ltd",
    "short": "Eco Recycling",
    "ticker": "NSE:ECORECO",
-   "mcapCr": 789,
+   "mcapCr": 769,
    "note": "Mumbai-region e-waste recycling and IT asset disposition company; small listed waste-processing peer."
   },
   {
    "name": "Felix Industries Ltd",
    "short": "Felix",
    "ticker": "NSE:FELIX (SME)",
-   "mcapCr": 299,
+   "mcapCr": 310,
    "note": "Ahmedabad SME-listed environmental engineering firm (water/wastewater, solid waste, recycling); closest in size and listing route."
   }
  ],
@@ -108,14 +108,14 @@
    "better": "none",
    "vals": [
     100,
-    785,
-    1560,
-    4963,
-    2824,
-    789,
-    299
+    859,
+    1632,
+    3983,
+    2873,
+    769,
+    310
    ],
-   "note": "Subject at round pre-money (₹133 Cr post-money); peers at 30 Oct 2026 close."
+   "note": "Subject at round pre-money (₹133 Cr post-money); peers at 30 Nov 2026 close."
   },
   {
    "group": "Growth",
@@ -268,12 +268,12 @@
    "better": "low",
    "vals": [
     22.2,
-    8.6,
-    17.2,
-    34.7,
-    15.1,
-    34.4,
-    14.9
+    9.3,
+    17.9,
+    27.8,
+    15.3,
+    33.4,
+    15.5
    ],
    "note": "Subject at pre-money on provisional pre-tax profit (₹100 Cr / ₹4.5 Cr); peers market cap / FY26 PAT."
   },
@@ -284,12 +284,12 @@
    "better": "low",
    "vals": [
     3.19,
-    0.75,
-    2.13,
-    1.7,
-    2.46,
-    16.43,
-    3.89
+    0.82,
+    2.23,
+    1.37,
+    2.51,
+    16.02,
+    4.03
    ],
    "note": "Subject at pre-money."
   },
@@ -300,12 +300,12 @@
    "better": "low",
    "vals": [
     14.9,
-    1.07,
-    1.48,
-    3.71,
-    2.29,
-    7.17,
-    2.01
+    1.16,
+    1.55,
+    2.97,
+    2.33,
+    6.99,
+    2.08
    ],
    "note": "Subject at pre-money on Mar 2025 audited net worth (pre-round); peers on Mar 2026 net worth."
   },
@@ -638,7 +638,7 @@
   ],
   "valuation": [
    "At the round, the FY27E P/E is 6.4x on the company's ₹15.6 Cr projection; no verified forward estimates were available for peers.",
-   "FY26 P/E at the round is 22.2x (pre-money, pre-tax profit) against a peer median of 16.2x; P/B is 14.9x on Mar 2025 net worth against 1.1–7.2x for peers."
+   "FY26 P/E at the round is 22.2x (pre-money, pre-tax profit) against a peer median of 16.7x; P/B is 14.9x on Mar 2025 net worth against 1.2–7.0x for peers."
   ]
  },
  "sources": [
