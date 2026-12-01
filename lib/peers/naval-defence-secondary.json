@@ -1,6 +1,6 @@
 {
- "asOf": "Market data as of 30 Oct 2026 close",
- "basis": "Krasny figures FY26 from the information memorandum (unaudited, consolidated) with valuation at the ₹1,200 Cr round valuation (secondary, so pre- and post-money are the same); peers FY26 (year to Mar 2026) consolidated annual results and market capitalisation at the 30 Oct 2026 close.",
+ "asOf": "Market data as of 30 Nov 2026 close",
+ "basis": "Krasny figures FY26 from the information memorandum (unaudited, consolidated) with valuation at the ₹1,200 Cr round valuation (secondary, so pre- and post-money are the same); peers FY26 (year to Mar 2026) consolidated annual results and market capitalisation at the 30 Nov 2026 close.",
  "companies": [
   {
    "name": "Krasny Defence Technologies Ltd",
@@ -13,35 +13,35 @@
    "name": "Mazagon Dock Shipbuilders Ltd",
    "short": "Mazagon Dock",
    "ticker": "NSE:MAZDOCK",
-   "mcapCr": 68788,
+   "mcapCr": 77852,
    "note": "Mumbai defence PSU building submarines, destroyers and frigates for the Navy; the largest listed naval yard and the same customer."
   },
   {
    "name": "Garden Reach Shipbuilders & Engineers Ltd",
    "short": "GRSE",
    "ticker": "NSE:GRSE",
-   "mcapCr": 22265,
+   "mcapCr": 25111,
    "note": "Kolkata Navratna defence PSU building warships and patrol vessels for the Navy and Coast Guard; same customer base."
   },
   {
    "name": "Cochin Shipyard Ltd",
    "short": "Cochin Shipyard",
    "ticker": "NSE:COCHINSHIP",
-   "mcapCr": 29312,
+   "mcapCr": 29991,
    "note": "Kochi PSU yard (built INS Vikrant) with a large ship-repair and refit business; the closest listed match to Krasny's refit work."
   },
   {
    "name": "Data Patterns (India) Ltd",
    "short": "Data Patterns",
    "ticker": "NSE:DATAPATTNS",
-   "mcapCr": 21274,
+   "mcapCr": 24046,
    "note": "Chennai private defence electronics maker (radars, EW, avionics, naval systems); private-sector, high-margin defence supplier."
   },
   {
    "name": "Apollo Micro Systems Ltd",
    "short": "Apollo Micro",
    "ticker": "NSE:APOLLO",
-   "mcapCr": 14818,
+   "mcapCr": 16352,
    "note": "Hyderabad private defence electronics and weapons-systems supplier (incl. naval programmes); the smallest listed peer by revenue."
   }
  ],
@@ -98,13 +98,13 @@
    "better": "none",
    "vals": [
     1200,
-    68788,
-    22265,
-    29312,
-    21274,
-    14818
+    77852,
+    25111,
+    29991,
+    24046,
+    16352
    ],
-   "note": "Peers: market cap at 30 Oct 2026 close. Krasny: ₹1,200 Cr implied by the ₹105/share secondary price."
+   "note": "Peers: market cap at 30 Nov 2026 close. Krasny: ₹1,200 Cr implied by the ₹105/share secondary price."
   },
   {
    "group": "Scale",
@@ -203,11 +203,11 @@
    "better": "low",
    "vals": [
     35.3,
-    26.7,
-    29.8,
-    40.9,
-    78.4,
-    138.0
+    30.2,
+    33.6,
+    41.8,
+    88.6,
+    152.3
    ],
    "note": "Market cap (Krasny: round valuation) / FY26 consolidated PAT. Krasny is 62x on standalone PAT and 18x on projected FY27E PAT."
   },
@@ -218,11 +218,11 @@
    "better": "low",
    "vals": [
     9,
-    5.3,
-    3.1,
-    5.9,
-    23.0,
-    16.4
+    6.0,
+    3.6,
+    6.0,
+    26.0,
+    18.1
    ],
    "note": "Market cap (Krasny: round valuation) / FY26 revenue."
   },
@@ -233,11 +233,11 @@
    "better": "low",
    "vals": [
     1.6,
-    3.78,
-    1.45,
-    1.33,
-    8.02,
-    8.4
+    4.27,
+    1.64,
+    1.36,
+    9.06,
+    9.26
    ],
    "note": "Market cap (Krasny: round valuation) / latest order book."
   },
@@ -248,13 +248,13 @@
    "better": "low",
    "vals": [
     null,
-    8.6,
-    9.0,
-    5.2,
-    9.8,
+    9.7,
+    10.2,
+    5.3,
+    11.1,
     null
    ],
-   "note": "Book value as implied by INDmoney's reported P/B (Oct 2026), with market cap at the 30 Oct 2026 close. Krasny book value not in deal file; Apollo sources conflict (5.1x vs 10.4x)."
+   "note": "Book value as implied by INDmoney's reported P/B and market cap at the 30 Oct 2026 close (Oct 2026); multiple at the 30 Nov 2026 close. Krasny book value not in deal file; Apollo sources conflict (5.1x vs 10.4x)."
   }
  ],
  "scatter": {
@@ -548,9 +548,9 @@
    "DRHP filing on a timeline consistent with the Sep 2028 main-board IPO target."
   ],
   "valuation": [
-   "Valuation per rupee of orders: 1.6x order book, close to GRSE (1.5x) and Cochin (1.3x) and below Mazagon (3.8x), Data Patterns (8.0x) and Apollo (8.4x).",
-   "P/E of 35x FY26 at the round sits below the 41x peer median, with peers ranging from 27x to 138x.",
-   "Standalone PAT of ₹19.5 Cr gives 62x P/E at the round, above every peer except Data Patterns (78x) and Apollo (138x)."
+   "Valuation per rupee of orders: 1.6x order book, close to GRSE (1.6x) and Cochin (1.4x) and below Mazagon (4.3x), Data Patterns (9.1x) and Apollo (9.3x).",
+   "P/E of 35x FY26 at the round sits below the 42x peer median, with peers ranging from 30x to 152x.",
+   "Standalone PAT of ₹19.5 Cr gives 62x P/E at the round, above every peer except Data Patterns (89x) and Apollo (152x)."
   ]
  },
  "sources": [

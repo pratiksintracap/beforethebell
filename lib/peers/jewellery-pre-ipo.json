@@ -1,6 +1,6 @@
 {
- "asOf": "Market data as of 30 Oct 2026 close",
- "basis": "Company figures FY25 audited and FY26 provisional, valuation at the round's ₹125 Cr pre-money; peers FY26 (year to Mar 2026) consolidated annual results and market capitalisation at the 30 Oct 2026 close.",
+ "asOf": "Market data as of 30 Nov 2026 close",
+ "basis": "Company figures FY25 audited and FY26 provisional, valuation at the round's ₹125 Cr pre-money; peers FY26 (year to Mar 2026) consolidated annual results and market capitalisation at the 30 Nov 2026 close.",
  "companies": [
   {
    "name": "Jandani Jewellers Limited",
@@ -13,35 +13,35 @@
    "name": "Senco Gold Limited",
    "short": "Senco Gold",
    "ticker": "NSE:SENCO",
-   "mcapCr": 4801,
+   "mcapCr": 4870,
    "note": "Kolkata-based national jewellery retailer (201 showrooms); also Jandani's store-in-store partner, so both a peer and a customer."
   },
   {
    "name": "Kalyan Jewellers India Limited",
    "short": "Kalyan",
    "ticker": "NSE:KALYANKJIL",
-   "mcapCr": 51431,
+   "mcapCr": 68172,
    "note": "Largest listed jewellery retailer by revenue (507 showrooms in India, Middle East, UK, US); grows through franchise-owned showrooms, the route Jandani is taking."
   },
   {
    "name": "Thangamayil Jewellery Limited",
    "short": "Thangamayil",
    "ticker": "NSE:THANGAMAYL",
-   "mcapCr": 13847,
+   "mcapCr": 11768,
    "note": "Madurai-based regional chain (66+ stores across Tamil Nadu); a regional retailer that scaled from a single home market."
   },
   {
    "name": "Sky Gold and Diamonds Limited",
    "short": "Sky Gold",
    "ticker": "NSE:SKYGOLD",
-   "mcapCr": 13678,
+   "mcapCr": 13511,
    "note": "Navi Mumbai B2B gold jewellery manufacturer supplying organised retailers and export; peer to Jandani's manufacturing and supply business."
   },
   {
    "name": "RBZ Jewellers Limited",
    "short": "RBZ",
    "ticker": "NSE:RBZJEWEL",
-   "mcapCr": 690,
+   "mcapCr": 625,
    "note": "Ahmedabad antique-jewellery maker with one retail showroom and B2B supply to ~190 retailers; the closest listed peer in size and model."
   }
  ],
@@ -201,11 +201,11 @@
    "better": "none",
    "vals": [
     125,
-    4801,
-    51431,
-    13847,
-    13678,
-    690
+    4870,
+    68172,
+    11768,
+    13511,
+    625
    ],
    "note": "Jandani at the round's pre-money (₹137.5 Cr post-money)."
   },
@@ -216,11 +216,11 @@
    "better": "low",
    "vals": [
     12.5,
-    8.3,
-    38.1,
-    39.3,
-    48.5,
-    12.6
+    8.5,
+    50.5,
+    33.5,
+    47.9,
+    11.4
    ],
    "note": "Market cap over FY26 reported PAT. Jandani at pre-money on provisional PAT."
   },
@@ -231,11 +231,11 @@
    "better": "low",
    "vals": [
     1.5,
-    0.57,
-    1.44,
-    1.63,
-    2.18,
-    1.08
+    0.58,
+    1.91,
+    1.38,
+    2.15,
+    0.98
    ],
    "note": "Market cap over FY26 revenue. Jandani at pre-money."
   }
@@ -538,7 +538,7 @@
    "FY27 progress against the ₹164 Cr revenue / ₹15.3 Cr PAT projection, and the effect of gold price moves on margins."
   ],
   "valuation": [
-   "P/E at the round is 12.5x FY26 PAT (pre-money), against a peer median of 38.1x; RBZ trades at 12.6x and Senco at 8.3x."
+   "P/E at the round is 12.5x FY26 PAT (pre-money), against a peer median of 33.5x; RBZ trades at 11.4x and Senco at 8.5x."
   ]
  },
  "sources": [
