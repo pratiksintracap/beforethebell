@@ -258,6 +258,16 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await log(WHO, `Assistant updated the target listing of ${d.company}`, d.id, { entity: "deal", entityId: d.id, detail: { changes } });
     return ({ ok: true, company: d.company, changes });
   }
+  // { action: "task_due", taskId, dueOn: "YYYY-MM-DD" } — moves an open task's due date.
+  if (b.action === "task_due") {
+    const id = Number(b.taskId), due = s(b.dueOn, 10);
+    if (!Number.isInteger(id) || !/^\d{4}-\d{2}-\d{2}$/.test(due)) return ({ error: "Give taskId and dueOn as YYYY-MM-DD." });
+    const [t] = await db.select({ id: tasks.id, title: tasks.title, dueOn: tasks.dueOn, status: tasks.status }).from(tasks).where(eq(tasks.id, id));
+    if (!t || t.status !== "open") return ({ error: "No open task with that id." });
+    await db.update(tasks).set({ dueOn: due }).where(eq(tasks.id, id));
+    await log(WHO, `Assistant moved the due date of "${t.title}" from ${t.dueOn ?? "none"} to ${due}`, null, { entity: "task", entityId: id });
+    return ({ ok: true, taskId: id, from: t.dueOn, to: due });
+  }
   // { action: "tasks_reassign", from, to, except?, ids?, dryRun? } — moves every open task assigned to one desk member to another,
   // leaving out tasks whose title, notes or deal name contain `except` (case-insensitive). dryRun lists them only.
   if (b.action === "tasks_reassign") {
