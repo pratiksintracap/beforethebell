@@ -48,8 +48,8 @@ async function runModel(system: string, prompt: string, maxSearches: number, use
   const messages: Anthropic.Messages.MessageParam[] = [{ role: "user", content: prompt }];
   let input = 0, output = 0, searches = 0, text = "", stop = "";
   for (let turn = 0; turn < 8; turn++) {
-    const msg = await client.messages.create({ model: MODEL(), max_tokens: 32000, system, messages,
-      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: maxSearches, user_location: { type: "approximate", country: "IN", timezone: "Asia/Kolkata" } }] });
+    const msg = await client.messages.stream({ model: MODEL(), max_tokens: 32000, system, messages,
+      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: maxSearches, user_location: { type: "approximate", country: "IN", timezone: "Asia/Kolkata" } }] }).finalMessage();
     input += msg.usage.input_tokens; output += msg.usage.output_tokens;
     searches += (msg.usage as { server_tool_use?: { web_search_requests?: number } }).server_tool_use?.web_search_requests ?? 0;
     text = msg.content.filter((b): b is Anthropic.Messages.TextBlock => b.type === "text").map((b) => b.text).join("");
