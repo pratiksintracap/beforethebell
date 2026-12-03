@@ -46,21 +46,25 @@ async function dealBrief(d: DealRow) {
 async function runModel(system: string, prompt: string, maxSearches: number, userId: number) {
   const client = new Anthropic();
   const messages: Anthropic.Messages.MessageParam[] = [{ role: "user", content: prompt }];
-  let input = 0, output = 0, searches = 0, text = "";
+  let input = 0, output = 0, searches = 0, text = "", stop = "";
   for (let turn = 0; turn < 8; turn++) {
-    const msg = await client.messages.create({ model: MODEL(), max_tokens: 16000, system, messages,
+    const msg = await client.messages.create({ model: MODEL(), max_tokens: 32000, system, messages,
       tools: [{ type: "web_search_20250305", name: "web_search", max_uses: maxSearches, user_location: { type: "approximate", country: "IN", timezone: "Asia/Kolkata" } }] });
     input += msg.usage.input_tokens; output += msg.usage.output_tokens;
     searches += (msg.usage as { server_tool_use?: { web_search_requests?: number } }).server_tool_use?.web_search_requests ?? 0;
     text = msg.content.filter((b): b is Anthropic.Messages.TextBlock => b.type === "text").map((b) => b.text).join("");
+    stop = msg.stop_reason ?? "";
     if (msg.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: msg.content }); continue; }
     break;
   }
   const db = await getDb();
   await db.insert(aiUsage).values({ userId, inputTokens: input, outputTokens: output, searches }).catch(() => 0);
-  const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-  try { return JSON.parse(json) as Record<string, unknown>; }
-  catch { throw new Error("The research did not come back in the expected shape. Run it again."); }
+  // The answer is one JSON object, sometimes after a line of prose or inside a code fence: try each opening brace.
+  const end = text.lastIndexOf("}");
+  for (let i = text.indexOf("{"); i >= 0 && i < end; i = text.indexOf("{", i + 1)) {
+    try { return JSON.parse(text.slice(i, end + 1)) as Record<string, unknown>; } catch { /* try the next brace */ }
+  }
+  throw new Error(stop === "max_tokens" ? "The research ran out of room before it finished. Run it again." : "The research did not come back in the expected shape. Run it again.");
 }
 
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
