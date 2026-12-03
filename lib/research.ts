@@ -67,8 +67,16 @@ async function runModel(system: string, prompt: string, maxSearches: number, use
   throw new Error(stop === "max_tokens" ? "The research ran out of room before it finished. Run it again." : "The research did not come back in the expected shape. Run it again.");
 }
 
+/** Drops citation markup the model sometimes writes into its text ("<cite index="3-1">…</cite>"), keeping the words. */
+const uncite = (t: string) => t.replace(/\(?<cite[^>]*>/g, "").replace(/<\/cite>\)?/g, "").replace(/\s{2,}/g, " ");
+function cleanDeep<T>(v: T): T {
+  if (typeof v === "string") return uncite(v) as T;
+  if (Array.isArray(v)) return v.map(cleanDeep) as T;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cleanDeep(x)])) as T;
+  return v;
+}
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
-const str = (v: unknown, n = 600) => (typeof v === "string" ? v.slice(0, n) : "");
+const str = (v: unknown, n = 600) => (typeof v === "string" ? uncite(v).slice(0, n) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 // ---------------------------------------------------------------- prospective investors
@@ -190,7 +198,7 @@ export type ResearchRow = typeof dealResearch.$inferSelect;
 /** The latest run of each kind on a deal (done, running or failed), the last good one when the latest failed, and the checklist sheet. */
 export async function researchFor(dealId: number) {
   const db = await getDb();
-  const rows = await db.select().from(dealResearch).where(eq(dealResearch.dealId, dealId)).orderBy(desc(dealResearch.createdAt)).limit(60);
+  const rows = (await db.select().from(dealResearch).where(eq(dealResearch.dealId, dealId)).orderBy(desc(dealResearch.createdAt)).limit(60)).map((r) => ({ ...r, data: cleanDeep(r.data) }));
   const latest = (k: string) => rows.find((r) => r.kind === k) ?? null;
   const lastDone = (k: string) => rows.find((r) => r.kind === k && r.status === "done") ?? null;
   const sheetRow = rows.find((r) => r.kind === "dd" && r.status === "sheet") ?? null;
