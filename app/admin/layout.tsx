@@ -8,6 +8,7 @@ import { AdminNav } from "@/components/AdminNav";
 import { openTaskCount } from "@/lib/desk";
 import { Suspense } from "react";
 import { FormResult } from "@/components/Form";
+import { waitingOnUs } from "@/lib/waiting";
 
 export const metadata: Metadata = { title: "Desk admin", robots: { index: false } };
 
@@ -24,6 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     openTaskCount(me.id),
     n(db.select({ n: sql<number>`count(*)::int` }).from(leads).where(and(eq(leads.kind, "partner"), eq(leads.status, "New")))),
   ]);
+  const waiting = (await waitingOnUs(99)).length;
   return (
     <main className="adm"><div className="wrap app-wrap"><div className="app">
       <aside className="app-side" aria-label="Desk admin">
@@ -31,7 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <span className="as-av desk" aria-hidden="true">D</span>
           <div><b>Desk admin</b><small>{me.name} · {ROLE_LABEL[me.role as DeskRole]}</small></div>
         </div>
-        <AdminNav full={isSuper(me)} counts={{ "/admin/offices": pending, "/admin/activity": qs + reqs, "/admin/tickets": tks, "/admin/tasks": myTasks, "/admin/partners": partnerApps }} />
+        <AdminNav full={isSuper(me)} counts={{ "/admin": waiting, "/admin/offices": pending, "/admin/activity": qs + reqs, "/admin/tickets": tks, "/admin/tasks": myTasks, "/admin/partners": partnerApps }} />
         <div className="as-foot"><a href="/deals">View the site</a><a href="/dashboard">Office view</a></div>
       </aside>
       <div className="app-main">

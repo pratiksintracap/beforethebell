@@ -779,3 +779,19 @@ export const dealInterest = pgTable("deal_interest", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("deal_interest_deal_idx").on(t.dealId)]);
+
+// ---------------------------------------------------------------- research and diligence per deal (desk only)
+// One row per run: an AI competitive report, a list of prospective investors found on the web, or an AI first pass over the
+// diligence checklist. kind "dd" with status "sheet" is the desk's own checklist (one per deal, edited by hand).
+export const dealResearch = pgTable("deal_research", {
+  id: serial("id").primaryKey(),
+  dealId: integer("deal_id").notNull(),
+  kind: text("kind").notNull(),                 // competitive | investors | dd_ai | dd
+  status: text("status").notNull(),             // running | done | failed | sheet
+  data: jsonb("data").$type<Record<string, unknown>>(),
+  error: text("error"),
+  userId: integer("user_id"),
+  who: text("who"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, (t) => [index("deal_research_deal_idx").on(t.dealId, t.kind)]);

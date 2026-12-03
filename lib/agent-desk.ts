@@ -234,6 +234,32 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
   }
   // { action: "listing", company, label?, month?: "YYYY-MM", note?, scenarioMonths? } — a pre-IPO deal's target listing:
   // the card label, the month the progress bar runs to, the note under it, and the months in the room's exit scenario.
+  // { action: "research", company, kind: "investors"|"competitive"|"dd_ai" } — starts a research run on a deal (prospective
+  // investors from the web, competitive report, or diligence first pass); it finishes in the background in a few minutes.
+  // { action: "research_get", company, kind? } — the latest finished run of each kind, and the diligence checklist sheet.
+  if (b.action === "research" || b.action === "research_get") {
+    const d = await findDeal(s(b.company, 120));
+    if (!d || d === "ambiguous") return ({ error: "Name one deal." });
+    const R = await import("@/lib/research");
+    if (b.action === "research_get") {
+      const r = await R.researchFor(d.id);
+      const pick = (x: { latest: { status: string; createdAt: Date; error: string | null } | null; done: { data: unknown; finishedAt: Date | null } | null }) =>
+        ({ status: x.latest?.status ?? "none", startedAt: x.latest?.createdAt ?? null, error: x.latest?.error ?? null, finishedAt: x.done?.finishedAt ?? null, data: x.done?.data ?? null });
+      const k = s(b.kind, 20);
+      return ({ deal: d.company, ...(k ? { [k]: pick((r as unknown as Record<string, Parameters<typeof pick>[0]>)[k === "dd_ai" ? "dd" : k]) } : { investors: pick(r.investors), competitive: pick(r.competitive), dd: { ...pick(r.dd), sheet: r.dd.sheet } }) });
+    }
+    const kind = s(b.kind, 20) as import("@/lib/research").ResearchKind;
+    if (!R.RESEARCH_KINDS.includes(kind)) return ({ error: "kind is investors, competitive or dd_ai." });
+    const { aiReady } = await import("@/lib/ai");
+    if (!aiReady()) return ({ error: "No AI key on the site." });
+    const team = await deskMembers();
+    const by = team.find((u) => u.role === "admin") ?? team[0];
+    const run = await R.startRun(d.id, kind, { id: by.id, name: "Assistant" });
+    if (!run) return ({ ok: true, running: true, note: "Already running." });
+    const job = () => R.finishRun(run, d.id, kind, { id: by.id, name: "Assistant" });
+    try { const { after } = await import("next/server"); after(job); } catch { void job(); }
+    return ({ ok: true, started: kind, deal: d.company, runId: run });
+  }
   if (b.action === "listing") {
     const d = await findDeal(s(b.company, 120));
     if (!d || d === "ambiguous") return ({ error: "Name one deal." });

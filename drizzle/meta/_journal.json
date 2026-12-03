@@ -372,6 +372,13 @@
       "when": 1796032980984,
       "tag": "0052_land_desk",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796301283907,
+      "tag": "0053_deal_research",
+      "breakpoints": true
     }
   ]
 }

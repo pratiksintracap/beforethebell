@@ -10,6 +10,7 @@ import { myDesk, deskMembers, names } from "@/lib/desk";
 import { dealHref, stageLabel } from "@/lib/stages";
 import { TYPE_LABEL, type InvestorType } from "@/lib/investor";
 import { TaskRow } from "@/components/DeskBits";
+import { waitingOnUs } from "@/lib/waiting";
 
 const fmtT = (d: Date) => d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
@@ -32,14 +33,31 @@ export default async function AdminHome() {
   const opts = { members: members.map((m) => ({ id: m.id, name: m.name })), deals: [...nm.deal.values()].map((x) => ({ id: x.id, name: x.company })), offices: [...nm.office.entries()].map(([id, name]) => ({ id, name })) };
   const myOver = desk.myTasks.filter((t) => t.dueOn && t.dueOn < new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10)).length;
   // Who to call today: offices ranked by what they did lately (lib/call-list), the same list as the phone desk.
-  const toCall = await callList(me, { limit: 10 });
+  const [toCall, waiting] = await Promise.all([callList(me, { limit: 10 }), waitingOnUs(40)]);
+  const late = waiting.filter((w) => w.days >= 2).length;
+  const hour = new Date(Date.now() + 5.5 * 36e5).getUTCHours();
+  const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const dateLine = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
   const tiles: [string, number, string][] = [
     ["Offices awaiting approval", appr, "/admin/offices?show=pending"], ["Investors registered", o, "/admin/offices?show=registered"], ["Added by the desk", added, "/admin/offices?show=desk"], ["NDAs signed", nd, "/admin/offices"],
     ["New allocation requests", intr, "/admin/activity"], ["Questions to answer", q, "/admin/activity#qs"], ["Calls requested", c, "/admin/activity#calls"], ["New founder leads", l, "/admin/activity#leads"],
   ];
   return (
     <>
-      <h1 style={{ fontSize: 30, margin: "6px 0 18px" }}>The desk today</h1>
+      <header className="dh">
+        <div><p className="dh-date">{dateLine}</p><h1>{hello}, {me.name.split(" ")[0]}</h1>
+          <p className="dh-sub">{waiting.length ? <><b>{waiting.length}</b> {waiting.length === 1 ? "thing is" : "things are"} waiting on the desk{late ? <>, <b className="bad">{late}</b> for two days or more</> : ""}.</> : "Nothing is waiting on the desk."} {desk.myTasks.length ? <>You have <b>{desk.myTasks.length}</b> open {desk.myTasks.length === 1 ? "task" : "tasks"}{myOver ? <>, <b className="bad">{myOver} overdue</b></> : ""}.</> : null}</p></div>
+        <nav className="dh-act" aria-label="Quick links"><a className="btn sm" href="/admin/board">Deal pipeline</a><a className="btn sm" href="/admin/tasks">Tasks</a><a className="btn sm primary" href="/desk/call">Call list</a></nav>
+      </header>
+      <div className="adm-tiles">{tiles.map(([t, v, h]) => <a key={t} href={h} className={`snapcell${v ? " has" : ""}`}><b>{v}</b><span className="k">{t}</span></a>)}</div>
+      <section className="chart wait" id="waiting" aria-label="Waiting on us">
+        <div className="wait-h"><span className="k">Waiting on us · {waiting.length}</span><span className="fine">Oldest first. Questions, call and allocation requests, tickets, approvals, and interested investors not contacted for four days.</span></div>
+        {waiting.length ? <ul className="wait-l">{waiting.slice(0, 12).map((w, i) => (
+          <li key={i}><span className={`wait-d${w.days >= 3 ? " bad" : w.days >= 1 ? " mid" : ""}`}><b>{w.days}</b>{w.days === 1 ? "day" : "days"}</span>
+            <div><a href={w.href}><b>{w.who}</b></a><span className="pill">{w.kind}</span>{w.deal ? <span className="fine"> · {w.deal}</span> : null}<small>{w.what}</small></div></li>))}</ul>
+          : <p className="rs-empty">Nothing waiting. Every question, request and warm investor has been answered.</p>}
+        {waiting.length > 12 && <p className="fine">and {waiting.length - 12} more: see <a href="/admin/activity">Requests and Q&amp;A</a>.</p>}
+      </section>
       <section className="chart my-desk" aria-label="Your desk" style={{ marginBottom: 22 }}>
         <span className="k">Your desk · {me.name} · {ROLE_LABEL[me.role as DeskRole]}</span>
         <div className="md-grid">
@@ -56,7 +74,6 @@ export default async function AdminHome() {
             <a className="btn sm" href="/admin/tasks">All tasks</a>{isSuper(me) && desk.overdueAll ? <span className="fine"> · {desk.overdueAll} overdue across the desk: <a href="/admin/tasks?who=all">see</a></span> : null}</div>
         </div>
       </section>
-      <div className="adm-tiles">{tiles.map(([t, v, h]) => <a key={t} href={h} className="snapcell"><span className="k">{t}</span><b>{v}</b></a>)}</div>
       <div className="chart" style={{ marginTop: 24 }}><span className="k">Desk alerts{unread ? ` · ${unread} new` : ""}</span>
         <ul className="feed">{alerts.length ? alerts.map((a) => <li key={a.id} className={a.readAt ? "" : "new"}><span className="mono">{fmtT(a.createdAt)}</span>{a.link ? <a href={a.link}><b>{a.title}</b></a> : <b>{a.title}</b>}{a.body ? <> · <span className="fine">{a.body.slice(0, 160)}</span></> : null}</li>) : <li className="empty-li">No alerts yet.</li>}</ul>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><a className="btn sm" href="/notifications">All alerts</a>{unread > 0 && <form action={markDeskRead}><button className="btn sm ghost" type="submit">Mark all read</button></form>}<a className="btn sm" href="/admin/notify">Notify offices</a></div></div>

@@ -4,6 +4,8 @@ import { exchange, sitePublicRaw, verifyWorkflow } from "@/lib/agent-exchange";
 // The agent workflow's one door into the site (lib/agent-exchange.ts). GET gives the public key requests are sealed to.
 export const dynamic = "force-dynamic";
 
+export const maxDuration = 300; // research runs started from the relay finish in the background (after())
+
 export async function GET() {
   return NextResponse.json({ alg: "x25519-hkdf-sha256-aes256gcm", publicKey: sitePublicRaw().toString("base64") }, { headers: { "Cache-Control": "no-store" } });
 }

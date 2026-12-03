@@ -10,6 +10,7 @@ import { CHANNELS, INTEREST_STATUS, channelLabel, interestLabel, interestOn, int
 import { saveInterest, addMatchToInterest } from "@/lib/deal-interest-actions";
 import { matchInvestors } from "@/lib/investor-match";
 import { istDay } from "@/lib/stages";
+import { DealResearch } from "@/components/DealResearch";
 
 type Me = { id: number; role: string };
 
@@ -35,6 +36,8 @@ export async function DeskWorkspace({ d, me, back }: { d: DeskDeal; me: Me; back
           <span className="fine">{d.stageAt ? `At this stage since ${fmtT(d.stageAt)}. ` : ""}The stage is the desk&apos;s own; it does not publish or open anything.</span>
         </div>}
       </div>
+
+      {!d.land && <DealResearch d={d} back={back} work={work} />}
 
       <div className="chart" id="desk-interest" style={{ marginBottom: 16 }}>
         <span className="k">Interest · {interest.length ? interestSummary(interest) : "nobody yet"}</span>
