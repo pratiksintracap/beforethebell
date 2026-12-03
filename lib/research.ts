@@ -68,7 +68,7 @@ async function runModel(system: string, prompt: string, maxSearches: number, use
 }
 
 /** Drops citation markup the model sometimes writes into its text ("<cite index="3-1">…</cite>"), keeping the words. */
-const uncite = (t: string) => t.replace(/\(?<?cite(\s+index="[^"]*")?\s*>/g, "").replace(/<\/cite>\)?/g, "").replace(/\s{2,}/g, " ");
+const uncite = (t: string) => t.replace(/<\/cite>\)?/g, "").replace(/\(?<?cite(\s+index="[^"]*")?\s*>/g, "").replace(/\s{2,}/g, " ");
 function cleanDeep<T>(v: T): T {
   if (typeof v === "string") return uncite(v) as T;
   if (Array.isArray(v)) return v.map(cleanDeep) as T;
