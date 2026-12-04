@@ -11,6 +11,7 @@ import { dealHref, stageLabel } from "@/lib/stages";
 import { TYPE_LABEL, type InvestorType } from "@/lib/investor";
 import { TaskRow } from "@/components/DeskBits";
 import { waitingOnUs } from "@/lib/waiting";
+import { funnel } from "@/lib/funnel";
 
 const fmtT = (d: Date) => d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
@@ -33,7 +34,7 @@ export default async function AdminHome() {
   const opts = { members: members.map((m) => ({ id: m.id, name: m.name })), deals: [...nm.deal.values()].map((x) => ({ id: x.id, name: x.company })), offices: [...nm.office.entries()].map(([id, name]) => ({ id, name })) };
   const myOver = desk.myTasks.filter((t) => t.dueOn && t.dueOn < new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10)).length;
   // Who to call today: offices ranked by what they did lately (lib/call-list), the same list as the phone desk.
-  const [toCall, waiting] = await Promise.all([callList(me, { limit: 10 }), waitingOnUs(40)]);
+  const [toCall, waiting, fun] = await Promise.all([callList(me, { limit: 10 }), waitingOnUs(40), funnel(12)]);
   const late = waiting.filter((w) => w.days >= 2).length;
   const hour = new Date(Date.now() + 5.5 * 36e5).getUTCHours();
   const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -58,6 +59,23 @@ export default async function AdminHome() {
           : <p className="rs-empty">Nothing waiting. Every question, request and warm investor has been answered.</p>}
         {waiting.length > 12 && <p className="fine">and {waiting.length - 12} more: see <a href="/admin/activity">Requests and Q&amp;A</a>.</p>}
       </section>
+      {fun.length > 0 && <section className="chart fun" id="funnel" aria-label="Deal funnel">
+        <div className="wait-h"><span className="k">Deal funnel</span><span className="fine">From each deal&apos;s interest list. Busiest first; the green number is what moved in the last 7 days.</span></div>
+        <div className="cmpwrap"><table className="cmp plain fun-t"><thead><tr><th>Deal</th><th>To pitch</th><th>Pitched</th><th>Engaged</th><th>Call</th><th>Soft</th><th>Committed</th><th>Passed</th><th>Book</th></tr></thead><tbody>
+          {fun.map((f) => {
+            const cell = (v: number, of: number) => <td><b>{v}</b>{of > 0 && v > 0 && <i className="fun-bar" style={{ width: `${Math.max(6, Math.round((v / of) * 100))}%` }} aria-hidden="true" />}</td>;
+            return (<tr key={f.id}>
+              <th scope="row"><a href={`/admin/deals/${f.id}#desk-interest`}>{f.company}</a>{f.hint && <div><span className="pill mid">{f.hint}</span></div>}</th>
+              <td>{f.target || "—"}</td>
+              <td><b>{f.pitched}</b>{f.weekPitched > 0 && <em className="fun-wk">+{f.weekPitched}</em>}</td>
+              <td><b>{f.engaged}</b>{f.weekMoved > 0 && <em className="fun-wk">+{f.weekMoved}</em>}{f.pitched > 0 && <i className="fun-bar" style={{ width: `${Math.max(f.engaged ? 6 : 0, Math.round((f.engaged / f.pitched) * 100))}%` }} aria-hidden="true" />}</td>
+              {cell(f.call, f.pitched)}{cell(f.soft, f.pitched)}{cell(f.committed, f.pitched)}
+              <td className="fine">{f.passed || "—"}</td>
+              <td className="fine">{f.softCr || f.committedCr ? `₹${+(f.softCr).toFixed(2)} Cr soft${f.committedCr ? `, ₹${f.committedCr} Cr firm` : ""}` : "—"}{f.roundCr ? ` of ₹${f.roundCr} Cr` : ""}</td>
+            </tr>);
+          })}
+        </tbody></table></div>
+      </section>}
       <section className="chart my-desk" aria-label="Your desk" style={{ marginBottom: 22 }}>
         <span className="k">Your desk · {me.name} · {ROLE_LABEL[me.role as DeskRole]}</span>
         <div className="md-grid">

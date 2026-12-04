@@ -65,3 +65,39 @@ export async function addProspect(f: FormData) {
   await log(me, `Desk interest · ${o.name}: To pitch (from research)`, dealId, { entity: "interest", entityId: row.id });
   return done(back, `${o.name} added to the CRM and to this deal as To pitch.`);
 }
+
+// ---------------------------------------------------------------- outreach (lib/outreach.ts)
+export async function outreachAct(f: FormData) {
+  const me = await requirePerm("workflow");
+  const { approveOutreach, saveOutreach, skipRest } = await import("@/lib/outreach");
+  const { outreach } = await import("@/db/schema");
+  const id = Number(f.get("id")) || 0, dealId = Number(f.get("dealId")) || 0, act = str(f, "act", 20);
+  const back = deskBack(f, `/admin/deals/${dealId}#rs-outreach`);
+  const edit = { subject: str(f, "subject", 200), body: String(f.get("body") ?? "").slice(0, 4000), toEmail: str(f, "toEmail", 200) };
+  if (act === "save") { const r = await saveOutreach(id, edit); return "error" in r ? fail(back, r.error!) : done(back, `Saved the email to ${r.name}.`); }
+  if (act === "approve") {
+    const saved = await saveOutreach(id, edit); if ("error" in saved) return fail(back, saved.error!);
+    const r = await approveOutreach(id, me, edit);
+    return "error" in r ? fail(back, r.error!) : done(back, r.sent ? `Sent to ${r.name}.` : `Approved. It goes to ${r.name} at 9 AM on the next working day.`);
+  }
+  if (act === "skip") {
+    const db = await getDb();
+    const [row] = await db.select().from(outreach).where(eq(outreach.id, id));
+    if (!row) return fail(back, "That email is gone.");
+    await skipRest(row.interestId, `stopped by ${me.name}`);
+    await log(me, `Outreach stopped · ${row.toName}`, row.dealId, { entity: "deal", entityId: row.dealId });
+    return done(back, `No more emails to ${row.toName} on this deal.`);
+  }
+  if (act === "approveAll") {
+    const db = await getDb();
+    const rows = await db.select().from(outreach).where(and(eq(outreach.dealId, dealId), eq(outreach.status, "draft")));
+    let sent = 0, queued = 0, noEmail = 0;
+    for (const r of rows) {
+      if (!r.toEmail) { noEmail++; continue; }
+      const x = await approveOutreach(r.id, me);
+      if ("error" in x) continue; if (x.sent) sent++; else queued++;
+    }
+    return done(back, `${sent} sent${queued ? `, ${queued} approved for 9 AM` : ""}${noEmail ? `. ${noEmail} still need an email address` : ""}.`);
+  }
+  return fail(back, "Unknown action.");
+}

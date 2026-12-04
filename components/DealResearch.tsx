@@ -1,12 +1,15 @@
 // Research and diligence on one deal (desk only): prospective investors found on the web, a competitive report with a
 // competitor table, and the basic diligence checklist with an AI first pass. Runs start from here (app/api/admin/research)
 // and land back here a few minutes later; the page refreshes itself while one runs.
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { deskFiles, documents, offices } from "@/db/schema";
 import { researchFor, type CompetitiveReport, type InvestorsReport, type ResearchRow } from "@/lib/research";
 import { DD_STATUS, ddItems, ddProgress, type DdAi } from "@/lib/dd";
-import { saveDdSection, addProspect } from "@/lib/research-actions";
+import { saveDdSection, addProspect, outreachAct } from "@/lib/research-actions";
+import { outreachFor, type OutreachRow } from "@/lib/outreach";
+import type { PackText } from "@/lib/pack";
+import { dealInterest } from "@/db/schema";
 import { aiReady } from "@/lib/ai";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import type { DeskDeal } from "@/lib/desk";
@@ -26,22 +29,30 @@ function Status({ latest, done }: { latest: ResearchRow | null; done: ResearchRo
   return <span className="rs-st">Not run yet</span>;
 }
 
-function RunButton({ id, kind, back, again, ready }: { id: number; kind: string; back: string; again: boolean; ready: boolean }) {
+function RunButton({ id, kind, back, again, ready, label }: { id: number; kind: string; back: string; again: boolean; ready: boolean; label?: string }) {
   return (
     <form method="post" action={`/api/admin/research/${id}`} className="rs-run">
       <input type="hidden" name="kind" value={kind} /><input type="hidden" name="back" value={back} />
-      <button className="btn sm primary" type="submit" disabled={!ready}>{again ? "Run again" : "Run"}</button>
+      <button className="btn sm primary" type="submit" disabled={!ready}>{label ?? (again ? "Run again" : "Run")}</button>
     </form>
   );
 }
 
 export async function DealResearch({ d, back, work }: { d: DeskDeal; back: string; work: boolean }) {
   const db = await getDb();
-  const [r, docs, files] = await Promise.all([
+  const [r, docs, files, mail, targets] = await Promise.all([
     researchFor(d.id),
     db.select({ title: documents.title }).from(documents).where(eq(documents.dealId, d.id)),
     db.select({ title: deskFiles.title }).from(deskFiles).where(eq(deskFiles.dealId, d.id)),
+    outreachFor(d.id),
+    db.select({ id: dealInterest.id }).from(dealInterest).where(and(eq(dealInterest.dealId, d.id), eq(dealInterest.status, "target"))),
   ]);
+  const pack = r.pack.done?.data as PackText | undefined;
+  const withMail = new Set(mail.map((m) => m.interestId));
+  const toWrite = targets.filter((t) => !withMail.has(t.id)).length;
+  const byInvestor = [...mail.reduce((m, x) => m.set(x.interestId, [...(m.get(x.interestId) ?? []), x]), new Map<number, OutreachRow[]>()).values()];
+  const drafts = mail.filter((m) => m.status === "draft");
+  const sentCount = mail.filter((m) => m.status === "sent").length;
   const ready = aiReady() && work;
   const inv = r.investors.done?.data as InvestorsReport | undefined;
   const comp = r.competitive.done?.data as CompetitiveReport | undefined;
@@ -140,6 +151,47 @@ export async function DealResearch({ d, back, work }: { d: DeskDeal; back: strin
             <dl className="rs-qa">{comp.objections.map((o, i) => <div key={i}><dt>{o.objection}</dt><dd>{o.answer}</dd></div>)}</dl></div>}
           {comp.sources.length > 0 && <p className="fine rs-src">Sources: {comp.sources.slice(0, 12).map((s, i) => <span key={i}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title || s.url}</a> : s.title}{i < Math.min(comp.sources.length, 12) - 1 ? " · " : ""}</span>)}</p>}
         </> : <p className="rs-empty">No report yet. Run it before the first investor call on this deal.</p>}
+      </details>
+
+      {/* ---------------------------------------------------------------- outreach */}
+      <details className="rs-panel" id="rs-outreach" open={drafts.length > 0 || toWrite > 0}>
+        <summary><b>Outreach</b><span className="rs-st">{drafts.length ? <><b className="rs-due">{drafts.length} to approve</b> · </> : null}{sentCount} sent · {byInvestor.length} investors{toWrite ? ` · ${toWrite} at To pitch without emails` : ""}</span></summary>
+        <div className="rs-bar-row"><p className="fine">The assistant writes a first email and two follow-ups for each investor at To pitch, using why the research picked them. Nothing goes out until someone here approves it: in working hours it sends at once, otherwise at 9 AM. Follow-ups come up for approval 3 and 7 working days after the first email, and stop once you move the investor past Pitched. Replies come to whoever approved.</p>
+          {work && <div className="rs-acts">
+            {toWrite > 0 && <RunButton id={d.id} kind="outreach" back={b("rs-outreach")} again={false} ready={ready} label={`Write emails for ${toWrite}`} />}
+            {drafts.some((x) => x.toEmail) && <form action={outreachAct}><input type="hidden" name="act" value="approveAll" /><input type="hidden" name="dealId" value={d.id} /><input type="hidden" name="back" value={b("rs-outreach")} /><button className="btn sm" type="submit">Approve all with an address ({drafts.filter((x) => x.toEmail).length})</button></form>}
+          </div>}</div>
+        <p className="fine"><Status latest={r.outreach.latest} done={r.outreach.done} /></p>
+        {byInvestor.length ? <div className="ob-list">{byInvestor.map((rows) => {
+          const first = rows[0], draft = rows.find((x) => x.status === "draft");
+          return (
+            <div key={first.interestId} className="ob-card">
+              <div className="ob-h"><b>{first.toName}</b><span className="fine">{first.toEmail || <span className="bad">no email address yet</span>}</span>
+                <span className="ob-steps">{rows.map((x) => <span key={x.id} className={`ob-step s-${x.status}`} title={x.skipReason ?? ""}>{x.step === 1 ? "Email" : `Follow-up ${x.step - 1}`}: {x.status === "sent" ? `sent ${x.sentAt ? ago(x.sentAt) : ""}` : x.status === "planned" ? (x.dueOn ? `due ${x.dueOn}` : "after the first") : x.status === "approved" ? "approved, 9 AM" : x.status === "draft" ? "to approve" : "stopped"}</span>)}</span></div>
+              {draft && work && <form action={outreachAct} className="ob-form">
+                <input type="hidden" name="id" value={draft.id} /><input type="hidden" name="dealId" value={d.id} /><input type="hidden" name="back" value={b("rs-outreach")} />
+                <label>To<input name="toEmail" type="email" defaultValue={draft.toEmail ?? ""} placeholder="name@firm.com" /></label>
+                <label>Subject<input name="subject" defaultValue={draft.subject} maxLength={140} /></label>
+                <label>Email<textarea name="body" defaultValue={draft.body} rows={Math.min(14, 4 + draft.body.split("\n").length)} /></label>
+                <div className="ob-btns"><button className="btn sm primary" name="act" value="approve" type="submit">Approve and send</button><button className="btn sm" name="act" value="save" type="submit">Save</button><button className="btn sm ghost" name="act" value="skip" type="submit">Stop emails to them</button></div>
+              </form>}
+              {!draft && rows.filter((x) => x.status === "planned" || x.status === "sent").length > 0 && <details className="ob-prev"><summary className="fine">Read the emails</summary>{rows.filter((x) => x.status !== "skipped").map((x) => <div key={x.id}><p className="fine"><b>{x.subject}</b> · {x.status}</p><p className="ob-body">{x.body}</p></div>)}</details>}
+            </div>);
+        })}</div> : <p className="rs-empty">{toWrite ? "Write the emails to start." : "Add investors at To pitch first: from the research list above (Add), or on the interest list below."}</p>}
+      </details>
+
+      {/* ---------------------------------------------------------------- investor pack */}
+      <details className="rs-panel" id="rs-pack" open={!!pack}>
+        <summary><b>Investor pack</b><Status latest={r.pack.latest} done={r.pack.done} /></summary>
+        <div className="rs-bar-row"><p className="fine">One PDF for any investor who asks: the story, highlights, financials, listed peers, terms, the questions investors ask with fair answers, risks, and how far diligence has got (statuses only; never desk notes). Built from the room and the competitive report{comp ? "" : " (run the competitive report first for the peer table)"}. Read it before you send it.</p>
+          {work && <RunButton id={d.id} kind="pack" back={b("rs-pack")} again={!!pack} ready={ready} label={pack ? "Rebuild" : "Build the pack"} />}</div>
+        {pack ? <>
+          <p><a className="btn sm primary" href={`/api/admin/pack/${d.id}`} target="_blank" rel="noopener">Open the PDF</a></p>
+          <div className="rs-grid2">
+            <div className="rs-box"><span className="k">Highlights</span><ul className="rs-ul up">{pack.highlights.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+            <div className="rs-box"><span className="k">Questions investors ask</span><dl className="rs-qa">{pack.faq.map((q, i) => <div key={i}><dt>{q.q}</dt><dd>{q.a}</dd></div>)}</dl></div>
+          </div>
+        </> : <p className="rs-empty">No pack yet.</p>}
       </details>
 
       {/* ---------------------------------------------------------------- diligence */}

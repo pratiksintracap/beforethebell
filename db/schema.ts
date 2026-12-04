@@ -795,3 +795,27 @@ export const dealResearch = pgTable("deal_research", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 }, (t) => [index("deal_research_deal_idx").on(t.dealId, t.kind)]);
+
+// ---------------------------------------------------------------- investor outreach per deal (desk approves every email)
+// The assistant drafts a first email for each investor at "To pitch" on a deal, plus two follow-ups. Nothing goes out until
+// someone on the desk approves it. The first email goes on approval (in sending hours; otherwise at 9 AM). Each follow-up
+// waits as "planned" until its day (3 and 7 working days after the first email), then becomes a draft to approve, and is
+// dropped if the investor has replied (their status on the deal moved past Pitched).
+export const outreach = pgTable("outreach", {
+  id: serial("id").primaryKey(),
+  dealId: integer("deal_id").notNull(),
+  interestId: integer("interest_id").notNull(),  // the deal_interest row (the investor on this deal)
+  officeId: integer("office_id"),
+  toName: text("to_name").notNull(),
+  toEmail: text("to_email"),
+  step: integer("step").notNull(),               // 1 first email, 2 first follow-up, 3 last follow-up
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),                  // plain text; the sign-off is added when sent
+  status: text("status").notNull(),              // planned | draft | approved | sent | skipped
+  dueOn: text("due_on"),                         // YYYY-MM-DD (IST) a follow-up becomes a draft
+  approvedBy: text("approved_by"), approverId: integer("approver_id"),
+  skipReason: text("skip_reason"),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("outreach_deal_idx").on(t.dealId), index("outreach_status_idx").on(t.status, t.dueOn), uniqueIndex("outreach_interest_step_uq").on(t.interestId, t.step)]);

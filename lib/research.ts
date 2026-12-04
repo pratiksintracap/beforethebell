@@ -9,8 +9,8 @@ import { DD, type DdAi, type DdSheet } from "@/lib/dd";
 // background (two to five minutes): prospective investors found on the web, a competitive report, and a first pass over the
 // diligence checklist. Results are kept in deal_research and never reach an investor-facing page.
 
-export type ResearchKind = "investors" | "competitive" | "dd_ai";
-export const RESEARCH_KINDS: ResearchKind[] = ["investors", "competitive", "dd_ai"];
+export type ResearchKind = "investors" | "competitive" | "dd_ai" | "outreach" | "pack";
+export const RESEARCH_KINDS: ResearchKind[] = ["investors", "competitive", "dd_ai", "outreach", "pack"];
 const MODEL = () => process.env.AI_MODEL || "claude-sonnet-5-5";
 
 export type Prospect = { name: string; type: string; city?: string; ticket?: string; why: string; evidence?: string; contact?: string; website?: string; source?: string; fit: number };
@@ -25,7 +25,7 @@ export type CompetitiveReport = {
 type DealRow = typeof deals.$inferSelect;
 
 /** What the AI is told about the deal: the room, the desk's notes and the titles of what is in the data room. */
-async function dealBrief(d: DealRow) {
+export async function dealBrief(d: DealRow) {
   const db = await getDb();
   const [notes, docs, files] = await Promise.all([
     db.select({ body: deskNotes.body, at: deskNotes.createdAt }).from(deskNotes).where(eq(deskNotes.dealId, d.id)).orderBy(desc(deskNotes.createdAt)).limit(25),
@@ -43,13 +43,13 @@ async function dealBrief(d: DealRow) {
   };
 }
 
-async function runModel(system: string, prompt: string, maxSearches: number, userId: number) {
+export async function runModel(system: string, prompt: string, maxSearches: number, userId: number) {
   const client = new Anthropic();
   const messages: Anthropic.Messages.MessageParam[] = [{ role: "user", content: prompt }];
   let input = 0, output = 0, searches = 0, text = "", stop = "";
   for (let turn = 0; turn < 8; turn++) {
     const msg = await client.messages.stream({ model: MODEL(), max_tokens: 32000, system, messages,
-      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: maxSearches, user_location: { type: "approximate", country: "IN", timezone: "Asia/Kolkata" } }] }).finalMessage();
+      ...(maxSearches > 0 ? { tools: [{ type: "web_search_20250305" as const, name: "web_search" as const, max_uses: maxSearches, user_location: { type: "approximate" as const, country: "IN", timezone: "Asia/Kolkata" } }] } : {}) }).finalMessage();
     input += msg.usage.input_tokens; output += msg.usage.output_tokens;
     searches += (msg.usage as { server_tool_use?: { web_search_requests?: number } }).server_tool_use?.web_search_requests ?? 0;
     text = msg.content.filter((b): b is Anthropic.Messages.TextBlock => b.type === "text").map((b) => b.text).join("");
@@ -168,7 +168,7 @@ async function runDd(d: DealRow, userId: number): Promise<DdAi> {
 }
 
 // ---------------------------------------------------------------- running and reading
-export const KIND_LABEL: Record<ResearchKind, string> = { investors: "Prospective investors", competitive: "Competitive report", dd_ai: "Diligence first pass" };
+export const KIND_LABEL: Record<ResearchKind, string> = { investors: "Prospective investors", competitive: "Competitive report", dd_ai: "Diligence first pass", outreach: "Outreach drafts", pack: "Investor pack" };
 
 /** Starts a run row; returns null when one of the same kind is already running (started in the last 10 minutes). */
 export async function startRun(dealId: number, kind: ResearchKind, by: { id: number; name: string }) {
@@ -185,9 +185,11 @@ export async function finishRun(runId: number, dealId: number, kind: ResearchKin
   try {
     const [d] = await db.select().from(deals).where(eq(deals.id, dealId));
     if (!d) throw new Error("Deal not found");
-    const data = kind === "investors" ? await runInvestors(d, by.id) : kind === "competitive" ? await runCompetitive(d, by.id) : await runDd(d, by.id);
-    await db.update(dealResearch).set({ status: "done", data: data as unknown as Record<string, unknown>, finishedAt: new Date() }).where(eq(dealResearch.id, runId));
-    const what = kind === "investors" ? `${(data as InvestorsReport).investors.length} prospective investors found` : kind === "competitive" ? `competitive report written (${(data as CompetitiveReport).competitors.length} competitors)` : "diligence first pass done";
+    const data: Record<string, unknown> = kind === "investors" ? await runInvestors(d, by.id) : kind === "competitive" ? await runCompetitive(d, by.id)
+      : kind === "outreach" ? await (await import("@/lib/outreach")).draftOutreach(d, by) : kind === "pack" ? await (await import("@/lib/pack")).writePack(d, by.id) : await runDd(d, by.id);
+    await db.update(dealResearch).set({ status: "done", data, finishedAt: new Date() }).where(eq(dealResearch.id, runId));
+    const what = kind === "investors" ? `${(data as InvestorsReport).investors.length} prospective investors found` : kind === "competitive" ? `competitive report written (${(data as CompetitiveReport).competitors.length} competitors)`
+      : kind === "outreach" ? `outreach emails drafted for ${data.drafted} investors, waiting for approval` : kind === "pack" ? "investor pack written" : "diligence first pass done";
     await db.insert(deskNotes).values({ dealId, body: `Research: ${what}. See Research and diligence on the deal page.`, userId: by.id, who: `${by.name} (AI research)` }).catch(() => 0);
   } catch (e) {
     await db.update(dealResearch).set({ status: "failed", error: (e as Error).message.slice(0, 500), finishedAt: new Date() }).where(eq(dealResearch.id, runId));
@@ -206,6 +208,8 @@ export async function researchFor(dealId: number) {
     investors: { latest: latest("investors"), done: lastDone("investors") },
     competitive: { latest: latest("competitive"), done: lastDone("competitive") },
     dd: { latest: latest("dd_ai"), done: lastDone("dd_ai"), sheet: (sheetRow?.data as DdSheet | undefined) ?? null, sheetId: sheetRow?.id ?? null },
+    outreach: { latest: latest("outreach"), done: lastDone("outreach") },
+    pack: { latest: latest("pack"), done: lastDone("pack") },
     running: rows.some((r) => r.status === "running" && Date.now() - +r.createdAt < 10 * 60e3),
   };
 }
