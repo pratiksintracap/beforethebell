@@ -102,6 +102,7 @@ export const deals = pgTable("deals", {
   listingLabel: text("listing_label").notNull(),// "Sept 2028" or "To be confirmed"
   listingMonth: text("listing_month"),          // "2028-09" for the runway and sorting
   listingNote: text("listing_note"),            // "main board"
+  board: text("board"),                         // where it will list: "main" (NSE/BSE main board) | "sme" (NSE Emerge / BSE SME) | null not decided
   roundLabel: text("round_label"),              // gated: "₹50 Cr"
   preMoney: text("pre_money"),                  // gated: "₹1,200 Cr"
   peLabel: text("pe_label"),                    // gated: "35x · 18x"

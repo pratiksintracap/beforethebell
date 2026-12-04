@@ -386,6 +386,13 @@
       "when": 1796351441666,
       "tag": "0054_outreach",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796372279997,
+      "tag": "0055_deal_board",
+      "breakpoints": true
     }
   ]
 }

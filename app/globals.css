@@ -2076,3 +2076,11 @@ body:not(:has(.adm)) .tt2::before{content:" "}
 .adm .fun-t .fun-wk{font-style:normal;font-size:11.5px;font-weight:600;color:var(--c-ok);margin-left:6px}
 .adm .fun-t .fun-bar{display:block;height:4px;border-radius:99px;background:var(--accent);opacity:.55;margin-top:5px;max-width:100%}
 .adm .fun-t th .pill{margin-top:4px}
+/* SME / Main Board tag: under the structure tag on the picture */
+.tag.board{top:44px;left:12px;right:auto;background:#0e1c3d;color:#fff;border-color:#0e1c3d;font-weight:600}
+.tag.board.b-sme{background:#6d28d9;border-color:#6d28d9}
+.board-on{font-size:12px;font-weight:600;color:var(--ink3)}
+.boardf{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.boardf a{padding:6px 14px;border:1px solid var(--line2);border-radius:99px;font-size:14px;text-decoration:none;color:var(--ink2);background:var(--bg2)}
+.boardf a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ws-head .k .pill{margin-left:8px}

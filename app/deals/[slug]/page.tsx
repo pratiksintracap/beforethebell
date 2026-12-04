@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { boardLabel, boardLong } from "@/lib/board";
 import { pageMeta, crumbsLd, ld } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/auth";
@@ -56,7 +57,7 @@ export default async function Overview({ params }: P) {
         <div className="rv inview">
           <div style={{ position: "relative" }}>
             <figure className="deal-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d.art || "" }} />
-            <span className="tag">{d.category}</span><span className="tag stage">{d.stage}</span>
+            <span className="tag">{d.category}</span>{boardLabel(d.board) && <span className={`tag board b-${d.board}`}>{boardLabel(d.board)}</span>}<span className="tag stage">{d.stage}</span>
           </div>
           <span className="eyebrow" style={{ display: "block", marginTop: 22 }}>{d.category}</span>
           <h1>{registered ? d.company : d.title}</h1>
@@ -70,6 +71,7 @@ export default async function Overview({ params }: P) {
         <aside className="side rv inview" style={{ ["--d" as string]: ".1s" }}>
           <dl className="facts">
             <div><dt>Target listing</dt><dd className="big">{d.listingLabel}</dd></div>
+            {boardLong(d.board) && <div><dt>Listing on</dt><dd>{boardLong(d.board)}</dd></div>}
             <div><dt>Structure</dt><dd>{d.category}</dd></div>
             <div><dt>Status</dt><dd>{d.status}</dd></div>
             <div><dt>Shares</dt><dd>Demat · ISIN active</dd></div>

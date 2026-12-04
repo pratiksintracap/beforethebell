@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { boardLabel } from "@/lib/board";
 import { requireDesk } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { listDeals } from "@/lib/deals";
@@ -29,7 +30,7 @@ export default async function AdminDeals() {
       <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", margin: "6px 0 16px" }}><h1 style={{ fontSize: 30, margin: 0 }}>Deals</h1><a className="btn sm primary" href="#add">+ Add a deal</a><span className="fine">Every deal has one phase: in preparation → coming to the desk → announced → room open → round closed. Changing it here sends no announcement; use the deal page for that.</span></div>
       <div className="cmpwrap"><table className="cmp plain"><thead><tr><th>Company</th><th>Public title</th><th>Structure</th><th>Listing</th><th>Desk Score</th><th title="Last 30 days">Overview views</th><th title="Offices, last 30 days">Rooms opened</th><th>NDAs</th><th title={`Offices shown the company this financial year, excluding SEBI-registered AIFs. Companies Act limit: ${OFFEREE_LIMIT} per year.`}>Offerees {off.fy}</th><th>Allocation requests</th><th>Phase</th><th /></tr></thead><tbody>
         {deals.map((d) => { return (
-          <tr key={d.id}><th scope="row">{d.company}</th><td>{d.title}</td><td>{d.category}</td><td>{d.listingLabel}</td><td>{d.score != null ? d.score.toFixed(1) : "—"}</td><td>{views.get(d.id) ?? 0}</td><td>{rooms.get(d.id) ?? 0}</td><td>{ndaN.get(d.id) ?? 0}</td><td>{(() => { const n = off.counts.get(d.id) ?? 0, l = offereeLevel(n); return <span className={l === "ok" ? "" : "pill " + (l === "over" ? "bad" : "mid")}>{n} / {OFFEREE_LIMIT}</span>; })()}</td><td>{asks.get(d.id) ?? 0}</td>
+          <tr key={d.id}><th scope="row">{d.company}</th><td>{d.title}</td><td>{d.category}{boardLabel(d.board) && <> <span className="pill">{boardLabel(d.board)}</span></>}</td><td>{d.listingLabel}</td><td>{d.score != null ? d.score.toFixed(1) : "—"}</td><td>{views.get(d.id) ?? 0}</td><td>{rooms.get(d.id) ?? 0}</td><td>{ndaN.get(d.id) ?? 0}</td><td>{(() => { const n = off.counts.get(d.id) ?? 0, l = offereeLevel(n); return <span className={l === "ok" ? "" : "pill " + (l === "over" ? "bad" : "mid")}>{n} / {OFFEREE_LIMIT}</span>; })()}</td><td>{asks.get(d.id) ?? 0}</td>
             <td><PhaseTag phase={d.phase} /></td>
             <td><div style={{ display: "flex", gap: 6 }}><a className="btn sm primary" href={`/admin/deals/${d.id}`}>Edit</a><a className="btn sm" href={`/admin/pipeline?deal=${d.slug}`}>Pipeline</a><a className="btn sm" href={`/room/${d.slug}`}>Room</a>
               {can(me, "deals.publish") && <form action={setDealPhase} className="ph-move"><input type="hidden" name="id" value={d.id} />

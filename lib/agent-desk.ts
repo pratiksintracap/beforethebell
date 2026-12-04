@@ -1,4 +1,5 @@
 import { dealCheck } from "@/lib/agent-dealcheck";
+import { isBoard } from "@/lib/board";
 import ART from "@/lib/deal-art.json";
 import "server-only";
 import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
@@ -270,6 +271,7 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     if (label) { set.listingLabel = label; changes.listingLabel = [cur.listingLabel, label]; }
     if (month) { if (!/^\d{4}-\d{2}$/.test(month)) return ({ error: "Month must be YYYY-MM." }); set.listingMonth = month; changes.listingMonth = [cur.listingMonth, month]; }
     if (note !== undefined) { set.listingNote = note || null; changes.listingNote = [cur.listingNote, note || null]; }
+    if (b.board !== undefined) { const v = b.board === null || b.board === "" || b.board === "none" ? null : String(b.board); if (v !== null && !isBoard(v)) return ({ error: "board is main, sme or none." }); set.board = v; changes.board = [cur.board, v]; }
     const months = Number(b.scenarioMonths);
     if (b.scenarioMonths !== undefined) {
       if (!Number.isInteger(months) || months < 1 || months > 120) return ({ error: "scenarioMonths must be a whole number of months." });
