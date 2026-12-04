@@ -343,6 +343,46 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await log(WHO, `Assistant added the investor ${name} for ${owner.name} (no registration link sent)`, null, { entity: "investor", entityId: row.id, officeId: row.id });
     return ({ ok: true, id: row.id, name, addedFor: owner.name });
   }
+  // { action: "listed_add", company, dealType?, side?, sizeCr?, exchange?, ticker?, sector?, summary?, owner? } — adds a
+  // listed-company deal to After the Bell (desk only; never on the site), as Pratik asks.
+  if (b.action === "listed_add") {
+    const company = s(b.company, 200);
+    if (company.length < 2) return ({ error: "Give the company's name." });
+    const { LISTED_TYPES } = await import("@/lib/stages");
+    const dealType = LISTED_TYPES.find((t) => t.toLowerCase() === s(b.dealType, 40).toLowerCase()) ?? "Other";
+    const side = ["Buy side", "Sell side", "Both"].find((t) => t.toLowerCase() === s(b.side, 20).toLowerCase());
+    const size = parseFloat(String(b.sizeCr ?? "").replace(/[₹,\s]/g, ""));
+    const info = { dealType, ...(side ? { side } : {}), ...(s(b.exchange, 60) ? { exchange: s(b.exchange, 60) } : {}),
+      ...(s(b.ticker, 30) ? { ticker: s(b.ticker, 30).toUpperCase() } : {}), ...(s(b.sector, 120) ? { sector: s(b.sector, 120) } : {}),
+      sizeCr: isFinite(size) && size > 0 ? size : null };
+    const team = await deskMembers();
+    const want = s(b.owner, 80).toLowerCase();
+    const owner = (want ? team.filter((u) => u.name.toLowerCase().includes(want)) : team.filter((u) => u.role === "admin"))[0];
+    const slug = `atb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    const [row] = await db.insert(deals).values({
+      slug, company, title: info.sector || "Listed company", category: dealType, headline: s(b.summary, 600),
+      listingLabel: [info.exchange, info.ticker].filter(Boolean).join(": ") || "Listed", phase: "preparing", listed: true, listedInfo: info, sort: 500,
+      pipelineStage: "sourced", stageAt: new Date(), ownerId: owner?.id ?? null,
+      room: { lede: "", why: "", round: "", ticket: "", snapshot: [], risks: [], feed: [], multiples: [], terms: [], path: [], checks: [], mine: [], interest: { min: 0, max: 0, step: 0, def: 0, note: "" }, alerts: [], passReasons: [] },
+    }).returning({ id: deals.id });
+    await log(WHO, `Assistant added the listed company ${company} (After the Bell)`, row.id, { entity: "deal", entityId: row.id });
+    return ({ ok: true, id: row.id, company });
+  }
+  // { action: "interest_move", from, to, name } — moves one investor on a deal's interest list to another deal (put on the
+  // wrong one). Refused if the target deal already lists that name.
+  if (b.action === "interest_move") {
+    const { dealInterest } = await import("@/db/schema");
+    const from = await findDeal(s(b.from, 120)), to = await findDeal(s(b.to, 120));
+    if (!from || from === "ambiguous" || !to || to === "ambiguous") return ({ error: "Name one deal in from and one in to." });
+    const name = s(b.name, 160).toLowerCase();
+    const [row] = await db.select().from(dealInterest).where(and(eq(dealInterest.dealId, from.id), sql`lower(${dealInterest.name}) = ${name}`));
+    if (!row) return ({ error: `${b.name} is not on ${from.company}'s interest list.` });
+    const [dup] = await db.select({ id: dealInterest.id }).from(dealInterest).where(and(eq(dealInterest.dealId, to.id), sql`lower(${dealInterest.name}) = ${name}`));
+    if (dup) return ({ error: `${to.company} already lists ${row.name}.` });
+    await db.update(dealInterest).set({ dealId: to.id, updatedAt: new Date() }).where(eq(dealInterest.id, row.id));
+    await log(WHO, `Assistant moved ${row.name} from ${from.company} to ${to.company}`, to.id, { entity: "interest", entityId: row.id });
+    return ({ ok: true, name: row.name, from: from.company, to: to.company });
+  }
   // { action: "remove_empty", id } — deletes a deal added twice or by mistake, only while it is unpublished and has no
   // history of any kind (no task, note, file, NDA, document, question, view or link). Anything else is refused.
   if (b.action === "remove_empty") {
