@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { boardLabel } from "@/lib/board";
+import { boardLabel, issueTag } from "@/lib/board";
 import { track } from "@/lib/track";
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq, gt, like, or, ne } from "drizzle-orm";
@@ -101,7 +101,7 @@ export default async function Room({ params }: P) {
         <div className="roomwrap">
           <div className="roomhead">
             <div>
-              <span className="eyebrow live">Deal room · {d.category}{boardLabel(d.board) ? ` · ${boardLabel(d.board)}` : ""}</span>
+              <span className="eyebrow live">Deal room · {d.category}{boardLabel(d.board) ? ` · ${boardLabel(d.board)}` : ""}{issueTag(d.issue, d.category) ? ` · ${issueTag(d.issue, d.category)}` : ""}</span>
               <h1>{d.company}</h1>
               <p className="lede">{r.lede}</p>
               {passedNow && <p className="passnote"><span className="pill off">Passed</span> Your office passed on {fmtD(passedNow.createdAt)}: “{passedNow.reason}”. The room stays open to you; you can still ask questions or request an allocation.</p>}

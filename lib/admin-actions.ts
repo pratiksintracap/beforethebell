@@ -1,5 +1,5 @@
 "use server";
-import { isBoard } from "@/lib/board";
+import { isBoard, isIssue } from "@/lib/board";
 import { DEFAULT_PROMISES } from "@/lib/promises";
 import { track } from "@/lib/track";
 import { startSeries, backfill, preview } from "@/lib/onboarding";
@@ -224,7 +224,7 @@ export async function saveDeal(f: FormData) {
     applyUrl: (() => { const v = s(f, "ipo_applyUrl", 500); return /^https:\/\//.test(v) ? v : undefined; })() };
   const vals = {
     company: s(f, "company", 200), title: s(f, "title", 200), category: s(f, "category", 80),
-    headline: s(f, "headline", 600), listingLabel: s(f, "listingLabel", 80), listingMonth: s(f, "listingMonth", 7) || null, listingNote: s(f, "listingNote", 200) || null, board: isBoard(f.get("board")) ? (f.get("board") as string) : null,
+    headline: s(f, "headline", 600), listingLabel: s(f, "listingLabel", 80), listingMonth: s(f, "listingMonth", 7) || null, listingNote: s(f, "listingNote", 200) || null, board: isBoard(f.get("board")) ? (f.get("board") as string) : null, issue: isIssue(f.get("issue")) ? (f.get("issue") as string) : null,
     score: total ?? manual, scoreParts: Object.keys(parts).length ? parts : null,
     roundLabel: s(f, "roundLabel", 80) || null, preMoney: s(f, "preMoney", 80) || null, peLabel: s(f, "peLabel", 80) || null,
     phase: cur.ipoOnly ? "preparing" : pub && isPhase(f.get("phase")) ? (f.get("phase") as Phase) : cur.phase, sort: n(f, "sort") || 100, asOf: s(f, "asOf", 40) || null,
@@ -237,7 +237,7 @@ export async function saveDeal(f: FormData) {
     room, updatedAt: new Date(),
   };
   await db.update(deals).set(vals).where(eq(deals.id, id));
-  const diff = changes(cur, vals, ["company", "title", "category", "headline", "listingLabel", "listingMonth", "board", "score", "roundLabel", "preMoney", "peLabel",
+  const diff = changes(cur, vals, ["company", "title", "category", "headline", "listingLabel", "listingMonth", "board", "issue", "score", "roundLabel", "preMoney", "peLabel",
     "phase", "roundCr", "dataRoomUrl", "ndaVersion", "sort", "asOf"]);
   if (JSON.stringify(cur.room) !== JSON.stringify(room)) diff.room = ["…", "room content edited"];
   if (JSON.stringify(cur.ipo) !== JSON.stringify(ipo)) diff.ipo = [cur.ipo, ipo];

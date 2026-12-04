@@ -1,6 +1,6 @@
 // The desk's workspace on one deal: pipeline stage and owner, tasks, notes, internal files and the change trail.
 // Desk only; none of it reaches investors (the visibility switches in the deal editor stay separate).
-import { boardLabel } from "@/lib/board";
+import { boardLabel, issueLabel } from "@/lib/board";
 import type { DeskDeal } from "@/lib/desk";
 import { workspace, deskMembers, names } from "@/lib/desk";
 import { setDealStage, setDealOwner, saveDeskNote, saveDeskFile } from "@/lib/desk-actions";
@@ -24,7 +24,7 @@ export async function DeskWorkspace({ d, me, back }: { d: DeskDeal; me: Me; back
   return (
     <section className="ws" id="desk" aria-label="Desk workspace">
       <div className="ws-head">
-        <span className="k">Desk workspace · only the desk sees this{boardLabel(d.board) ? <span className="pill">{boardLabel(d.board)}</span> : null}</span>
+        <span className="k">Desk workspace · only the desk sees this{boardLabel(d.board) ? <span className="pill">{boardLabel(d.board)}</span> : null}{issueLabel(d.issue) ? <span className="pill">{issueLabel(d.issue)}</span> : null}</span>
         <ol className="ws-stages" aria-label={`Stage: ${stageLabel(d.pipelineStage)}`}>{DEAL_STAGES.map((s, i) => (
           <li key={s.id} className={i < idx ? "past" : i === idx ? "now" : ""} title={s.hint}>{s.label}</li>))}</ol>
         {work && <div className="ws-ctl">

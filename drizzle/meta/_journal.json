@@ -393,6 +393,13 @@
       "when": 1796372279997,
       "tag": "0055_deal_board",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796376037069,
+      "tag": "0056_deal_issue",
+      "breakpoints": true
     }
   ]
 }

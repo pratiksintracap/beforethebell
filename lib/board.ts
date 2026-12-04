@@ -8,3 +8,21 @@ export type Board = (typeof BOARDS)[number]["id"];
 export const isBoard = (v: unknown): v is Board => BOARDS.some((b) => b.id === v);
 export const boardLabel = (b: string | null | undefined) => BOARDS.find((x) => x.id === b)?.label ?? null;
 export const boardLong = (b: string | null | undefined) => BOARDS.find((x) => x.id === b)?.long ?? null;
+
+// What the round sells: new shares (the money goes to the company) or existing shares (the money goes to the sellers).
+export const ISSUES = [
+  { id: "primary", label: "Primary", long: "Primary: new shares, the money goes to the company" },
+  { id: "secondary", label: "Secondary", long: "Secondary: existing shares bought from holders" },
+  { id: "mixed", label: "Primary + secondary", long: "Primary and secondary in one round" },
+] as const;
+export type Issue = (typeof ISSUES)[number]["id"];
+export const isIssue = (v: unknown): v is Issue => ISSUES.some((b) => b.id === v);
+export const issueLabel = (b: string | null | undefined) => ISSUES.find((x) => x.id === b)?.label ?? null;
+export const issueLong = (b: string | null | undefined) => ISSUES.find((x) => x.id === b)?.long ?? null;
+/** The issue tag only when the deal type does not already say it ("Pre-IPO primary" needs no "Primary" tag). */
+export const issueTag = (issue: string | null | undefined, category: string) => {
+  const l = issueLabel(issue);
+  return l && !(issue !== "mixed" && category.toLowerCase().includes(issue ?? "")) ? l : null;
+};
+/** Filter test: "primary" and "secondary" both include mixed rounds. */
+export const issueMatch = (issue: string | null | undefined, want: string) => issue === want || (issue === "mixed" && (want === "primary" || want === "secondary"));

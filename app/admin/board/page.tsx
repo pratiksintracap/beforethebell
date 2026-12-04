@@ -1,5 +1,5 @@
 // The deal pipeline: every deal on the desk (pre-IPO, listed and debt) by the desk's own stage. Desk only.
-import { boardLabel } from "@/lib/board";
+import { boardLabel, issueLabel, issueMatch } from "@/lib/board";
 import { requireDesk } from "@/lib/auth";
 import { can } from "@/lib/perm";
 import { deskDeals, deskMembers, listTasks } from "@/lib/desk";
@@ -10,9 +10,10 @@ import { interestFor, isWarm, who as interestWho } from "@/lib/deal-interest";
 
 export const dynamic = "force-dynamic";
 
-export default async function Board({ searchParams }: { searchParams: Promise<{ who?: string; kind?: string; view?: string; s?: string; lb?: string }> }) {
+export default async function Board({ searchParams }: { searchParams: Promise<{ who?: string; kind?: string; view?: string; s?: string; lb?: string; is?: string }> }) {
   const me = await requireDesk();
-  const { who, kind, view, s: find = "", lb } = await searchParams;
+  const { who, kind, view, s: find = "", lb, is } = await searchParams;
+  const isOk = (d: { issue: string | null; listed: boolean; debt: boolean; land: boolean }, v = is) => !v || (v === "none" ? !d.issue && !d.listed && !d.debt && !d.land : issueMatch(d.issue, v));
   const lbOk = (d: { board: string | null; listed: boolean; debt: boolean; land: boolean }, v = lb) => !v || (v === "none" ? !d.board && !d.listed && !d.debt && !d.land : d.board === v);
   const terms = find.toLowerCase().split(/\s+/).filter(Boolean);
   // Search: every word must appear somewhere in the deal's name, sector, type, headline, listing or debt terms.
@@ -24,13 +25,13 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
   const warmLine = (id: number) => { const l = (interest.get(id) ?? []).filter((x) => isWarm(x.status)); const pitched = (interest.get(id) ?? []).filter((x) => x.status === "pitched").length;
     return l.length ? `${l.slice(0, 3).map(interestWho).join(", ")}${l.length > 3 ? ` +${l.length - 3}` : ""}` : pitched ? `${pitched} pitched, none warm yet` : ""; };
   const ownerFilter = who === "me" ? me.id : who === "none" ? null : who ? Number(who) : undefined;
-  const list = all.filter((d) => (ownerFilter === undefined || d.ownerId === ownerFilter) && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : kind === "land" ? d.land : !d.listed && !d.debt && !d.land)) && terms.every((t) => hay(d).includes(t)) && lbOk(d));
+  const list = all.filter((d) => (ownerFilter === undefined || d.ownerId === ownerFilter) && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : kind === "land" ? d.land : !d.listed && !d.debt && !d.land)) && terms.every((t) => hay(d).includes(t)) && lbOk(d) && isOk(d));
   // Live deals in each book under the current owner filter and search (archived ones left out), for the type chips.
   const kindCount = (k: string) => all.filter((d) => d.pipelineStage !== "archived" && (ownerFilter === undefined || d.ownerId === ownerFilter) && terms.every((t) => hay(d).includes(t))
     && (!k || (k === "listed" ? d.listed : k === "debt" ? d.debt : k === "land" ? d.land : !d.listed && !d.debt && !d.land))).length;
   const name = new Map(members.map((m) => [m.id, m.name]));
   const work = can(me, "workflow");
-  const q = (k: string, v: string) => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (board) p.set("view", "board"); if (find) p.set("s", find); if (lb) p.set("lb", lb); if (v) p.set(k, v); else p.delete(k); const s = p.toString(); return `/admin/board${s ? `?${s}` : ""}`; };
+  const q = (k: string, v: string) => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (board) p.set("view", "board"); if (find) p.set("s", find); if (lb) p.set("lb", lb); if (is) p.set("is", is); if (v) p.set(k, v); else p.delete(k); const s = p.toString(); return `/admin/board${s ? `?${s}` : ""}`; };
   const back = q("x", "");
   const archivedN = list.filter((d) => d.pipelineStage === "archived").length;
   return (
@@ -48,7 +49,10 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
       <div className="adm-filter">{[["", "All deals"], ["private", "Before the Bell"], ["listed", "After the Bell"], ["debt", "Debt desk"], ["land", "Land Desk"]].map(([k, l]) =>
         <a key={`k${k}`} href={q("kind", k)} className={(kind || "") === k ? "on" : ""}>{l} ({kindCount(k)})</a>)}</div>
       <div className="adm-filter">{([["", "Any listing"], ["main", "Main Board"], ["sme", "SME"], ["none", "Not decided"]] as const).map(([k, l]) =>
-        <a key={`b${k}`} href={q("lb", k)} className={(lb || "") === k ? "on" : ""}>{l}{k ? ` (${all.filter((d) => d.pipelineStage !== "archived" && lbOk(d, k)).length})` : ""}</a>)}</div>
+        <a key={`b${k}`} href={q("lb", k)} className={(lb || "") === k ? "on" : ""}>{l}{k ? ` (${all.filter((d) => d.pipelineStage !== "archived" && lbOk(d, k)).length})` : ""}</a>)}
+        <span className="fine" aria-hidden="true">·</span>
+        {([["", "Any round"], ["primary", "Primary"], ["secondary", "Secondary"], ["none", "Not set"]] as const).map(([k, l]) =>
+        <a key={`i${k}`} href={q("is", k)} className={(is || "") === k ? "on" : ""}>{l}{k ? ` (${all.filter((d) => d.pipelineStage !== "archived" && isOk(d, k)).length})` : ""}</a>)}</div>
       <div className="adm-filter" style={{ alignItems: "center" }}>{[["", "Sections"], ["board", "Board"]].map(([k, l]) =>
         <a key={`v${k}`} href={q("view", k)} className={(view || "") === k ? "on" : ""}>{l}</a>)}
         <a href={`/admin/board/export${(() => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (find) p.set("s", find); const x = p.toString(); return x ? `?${x}` : ""; })()}`} className="btn sm" style={{ marginLeft: "auto" }} download>Export to Excel</a>
@@ -61,7 +65,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
               <tbody>{cs.map((d) => { const t = open.filter((x) => x.dealId === d.id).length; return (
                 <tr key={d.id}>
                   <th scope="row"><a href={dealHref(d)}>{d.company}</a><br />{d.listed ? <span className="pill">Listed · desk only</span> : d.debt ? <span className="pill">Debt · desk only</span> : d.land ? <span className="pill">Land · desk only</span> : d.published ? <span className="pill ok">On the site</span> : <span className="pill">Desk only</span>}</th>
-                  <td>{d.listed ? [d.listedInfo?.dealType, d.listedInfo?.ticker].filter(Boolean).join(" · ") || "Listed company" : d.debt ? [d.debtInfo?.facility, d.debtInfo?.amountCr ? `₹${d.debtInfo.amountCr} Cr` : ""].filter(Boolean).join(" · ") || "Debt" : <>{d.category}{boardLabel(d.board) && <> <span className="pill">{boardLabel(d.board)}</span></>}</>}</td>
+                  <td>{d.listed ? [d.listedInfo?.dealType, d.listedInfo?.ticker].filter(Boolean).join(" · ") || "Listed company" : d.debt ? [d.debtInfo?.facility, d.debtInfo?.amountCr ? `₹${d.debtInfo.amountCr} Cr` : ""].filter(Boolean).join(" · ") || "Debt" : <>{d.category}{boardLabel(d.board) && <> <span className="pill">{boardLabel(d.board)}</span></>}{issueLabel(d.issue) && <> <span className="pill">{issueLabel(d.issue)}</span></>}</>}</td>
                   <td>{d.ownerId ? name.get(d.ownerId) ?? "—" : <span className="fine">No owner</span>}</td>
                   <td className="fine" style={{ maxWidth: 260 }}>{warmLine(d.id) ? <a href={`${dealHref(d)}#desk-interest`}>{warmLine(d.id)}</a> : "—"}</td>
                   <td>{t ? <a href={dealHref(d)}>{t}</a> : "—"}</td>
@@ -80,7 +84,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
             <ul>{cs.length ? cs.map((d) => { const t = open.filter((x) => x.dealId === d.id).length; return (
               <li key={d.id} className="pl-card">
                 <div className="pl-top"><a href={dealHref(d)}><b>{d.company}</b></a>{d.listed ? <span className="pill">Listed</span> : d.debt ? <span className="pill">Debt</span> : d.land ? <span className="pill">Land</span> : d.published ? <span className="pill ok">On the site</span> : <span className="pill">Desk only</span>}</div>
-                <small className="fine">{d.listed ? [d.listedInfo?.dealType, d.listedInfo?.ticker].filter(Boolean).join(" · ") || "Listed company" : d.debt ? [d.debtInfo?.facility, d.debtInfo?.amountCr ? `₹${d.debtInfo.amountCr} Cr` : ""].filter(Boolean).join(" · ") || "Debt" : <>{d.category}{boardLabel(d.board) ? ` · ${boardLabel(d.board)}` : ""}</>}</small>
+                <small className="fine">{d.listed ? [d.listedInfo?.dealType, d.listedInfo?.ticker].filter(Boolean).join(" · ") || "Listed company" : d.debt ? [d.debtInfo?.facility, d.debtInfo?.amountCr ? `₹${d.debtInfo.amountCr} Cr` : ""].filter(Boolean).join(" · ") || "Debt" : <>{d.category}{boardLabel(d.board) ? ` · ${boardLabel(d.board)}` : ""}{issueLabel(d.issue) ? ` · ${issueLabel(d.issue)}` : ""}</>}</small>
                 <small className="fine">{d.ownerId ? name.get(d.ownerId) ?? "—" : "No owner"}{t ? ` · ${t} open task${t === 1 ? "" : "s"}` : ""}{d.stageAt ? ` · since ${fmtT(d.stageAt)}` : ""}</small>
                 {warmLine(d.id) && <small className="fine">Interest: {warmLine(d.id)}</small>}
                 {work && <form action={setDealStage} className="inline deal-move"><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={back} />

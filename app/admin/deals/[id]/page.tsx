@@ -1,5 +1,5 @@
 import { dealHref } from "@/lib/stages";
-import { BOARDS } from "@/lib/board";
+import { BOARDS, ISSUES } from "@/lib/board";
 import { requireDesk } from "@/lib/auth";
 import { isSuper } from "@/lib/perm";
 import { notFound, redirect } from "next/navigation";
@@ -96,7 +96,7 @@ export default async function EditDeal({ params, searchParams }: { params: Promi
           <div className="row"><IN name="score" label="Score entered by hand (only until the rubric is complete)" value={d.score ?? ""} ph="8.4" hint={`${DESK_BAR.toFixed(1)} to 10. Leave empty to show 'assessment in progress'.`} /><span /></div>
         </div>
         <div className="row"><IN name="listingLabel" label="Target listing (label)" value={d.listingLabel} ph="Sept 2028" /><IN name="listingMonth" label="Target listing month" value={d.listingMonth} ph="2028-09" hint="YYYY-MM; leave empty if not set" /></div>
-        <div className="row"><label>Listing on<select name="board" defaultValue={d.board ?? ""}><option value="">Not decided</option>{BOARDS.map((b) => <option key={b.id} value={b.id}>{b.long}</option>)}</select></label><IN name="listingNote" label="Listing note" value={d.listingNote} ph="exchange, merchant banker" /><IN name="sort" label="Order on the shelf" value={d.sort} /></div>
+        <div className="row"><label>Listing on<select name="board" defaultValue={d.board ?? ""}><option value="">Not decided</option>{BOARDS.map((b) => <option key={b.id} value={b.id}>{b.long}</option>)}</select></label><label>Round sells<select name="issue" defaultValue={d.issue ?? ""}><option value="">Not set</option>{ISSUES.map((b) => <option key={b.id} value={b.id}>{b.long}</option>)}</select></label><IN name="listingNote" label="Listing note" value={d.listingNote} ph="exchange, merchant banker" /><IN name="sort" label="Order on the shelf" value={d.sort} /></div>
         <div className="row"><IN name="roundLabel" label="Round (registered offices)" value={d.roundLabel} /><IN name="preMoney" label="Pre-money" value={d.preMoney} /></div>
         <div className="row"><IN name="roundCr" label="Round size, ₹ crore (allocation book)" value={d.roundCr ?? ""} ph="50" hint="Used for coverage in the Pipeline; read from the round label when empty" /><span /></div>
         <div className="row"><IN name="peLabel" label="P/E trailing · forward" value={d.peLabel} /></div>
