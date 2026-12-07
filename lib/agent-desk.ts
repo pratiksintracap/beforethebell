@@ -83,6 +83,16 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     const { landImport } = await import("@/lib/land/server/import");
     return landImport();
   }
+  // A Land Desk bundle (lib/land/server/agent/inbox.ts): a deal read from WhatsApp, 7/12s, layouts; or intel.
+  // { action: "land_bundle", manifest: { v: 1, id, kind: "deal" | "intel" | "intake", ... }, files?: [{ path, b64 }] }
+  if (b.action === "land_bundle") {
+    const { processJsonBundle } = await import("@/lib/land/server/agent/inbox");
+    try {
+      return { ok: true, ...(await processJsonBundle(b.manifest, b.files, { runId: `exchange-${new Date().toISOString()}` })) };
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : String(e) };
+    }
+  }
   if (b.action === "task") {
     const title = s(b.title, 200);
     if (!title) return ({ error: "A title is needed." });

@@ -178,6 +178,26 @@ async function applyIntel(a: AgentActor, m: Manifest) {
 
 export async function processBundle(zip: Buffer, meta: { runId: string }) {
   const { manifest, files } = readBundle(zip);
+  return processManifest(manifest, files, meta);
+}
+
+/**
+ * The same bundle sent through Before the Bell's agent exchange (agent action "land_bundle"): the manifest as JSON and
+ * any files base64-encoded beside it. The exchange caps a request at 256 KB, so bigger files go in later requests that
+ * name the same deal.
+ */
+export async function processJsonBundle(manifest: unknown, files: unknown, meta: { runId: string }) {
+  const m = manifest as Manifest;
+  if (m?.v !== 1 || typeof m.id !== "string" || !/^[A-Za-z0-9._-]{3,80}$/.test(m.id)) throw new ValidationError("Bad manifest id or version");
+  const map = new Map<string, Buffer>();
+  for (const f of arr<{ path?: unknown; b64?: unknown }>(files)) {
+    if (typeof f.path !== "string" || typeof f.b64 !== "string") throw new ValidationError("Each file needs a path and b64");
+    map.set(f.path, Buffer.from(f.b64, "base64"));
+  }
+  return processManifest(m, map, meta);
+}
+
+async function processManifest(manifest: Manifest, files: Map<string, Buffer>, meta: { runId: string }) {
   if (await alreadyImported(manifest.id)) return { id: manifest.id, status: "already imported" };
   const a: AgentActor = { kind: "agent", runId: meta.runId };
   let result: Record<string, unknown>;
