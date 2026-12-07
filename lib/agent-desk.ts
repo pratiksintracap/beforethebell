@@ -158,6 +158,15 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
   }
   // { action: "interest", company, name, firm?, status?, amountCr?, channel?, contact?, note?, lastOn? } — records who is
   // interested in a deal (as Pratik relays it from calls, WhatsApp, email). Matched by deal + name, so a resend updates.
+  // { action: "interest_list", company } — a deal's interest list as the desk has it (read-only).
+  if (b.action === "interest_list") {
+    const { dealInterest } = await import("@/db/schema");
+    const d = await findDeal(s(b.company, 120));
+    if (!d || d === "ambiguous") return ({ error: "Name one deal." });
+    const rows = await db.select({ name: dealInterest.name, firm: dealInterest.firm, status: dealInterest.status, amountCr: dealInterest.amountCr, note: dealInterest.note, lastOn: dealInterest.lastOn })
+      .from(dealInterest).where(eq(dealInterest.dealId, d.id));
+    return ({ company: d.company, interest: rows });
+  }
   if (b.action === "interest") {
     const { dealInterest } = await import("@/db/schema");
     const { CHANNELS, interestLabel, isInterestStatus } = await import("@/lib/deal-interest");
