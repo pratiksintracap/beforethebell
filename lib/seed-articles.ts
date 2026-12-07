@@ -1,6 +1,177 @@
 // The desk's opening articles. Edit or add more in /admin/articles.
 export const SEED_ARTICLES = [
   {
+    slug: "matangi-monomark-swara-week-ahead-7-december",
+    title: "218 times, 140 times and two-thirds: last week's books, and the IPO calendar for 7–14 December",
+    dek: "Two small issues that were mostly or entirely fresh money drew books in the hundreds, while Swara Baby Products closed about two-thirds covered and was cut to ₹631.69 Cr. This week seven main-board issues open, three of them from lenders.",
+    publishedAt: "2026-12-08T09:00:00+05:30",
+    published: false,
+    body: `Last week's three main-board books could hardly have been further apart. This week seven main-board issues seeking close to ₹6,000 Cr open between 7 and 10 December.
+
+## Matangi Rubber and Monomark Engineering: books in the hundreds
+
+- Matangi Rubber's ₹125.16 Cr issue, priced at ₹163 to ₹172, closed on 3 December subscribed 218.26 times. Non-institutional investors bid 527.15 times their portion, institutions 166.19 times and retail 115.63 times. Of the 72.77 lakh shares on offer, 15.15 lakh were offered for sale by existing holders; the rest is fresh issue. Listing is due on 8 December.
+- Monomark Engineering's ₹175.5 Cr issue, priced at ₹60 to ₹65 and entirely fresh, closed on 4 December at 139.82 times. Non-institutional investors were at 270.71 times, institutions at 133.27 times and retail at 87.35 times. Listing is due on 9 December.
+
+## Swara Baby Products: two-thirds covered, then resized
+
+Swara Baby Products, a FirstCry-backed diaper maker, came to market at ₹105 to ₹111 with an issue of up to ₹800 Cr: a fresh issue of ₹500 Cr and an offer for sale of ₹300 Cr. It raised ₹239.62 Cr from anchors. The book closed on 4 December at 0.66 times, with the retail portion under a third covered.
+
+On 6 December the parent, Brainbees Solutions, said the issue had been cut to ₹631.69 Cr: a fresh issue of ₹450 Cr and an offer for sale of ₹181.69 Cr. Brainbees' own share of the sale fell from ₹150 Cr to ₹90.84 Cr. Listing was expected on 9 December.
+
+## Foodlink F&B Holdings: a flat debut
+
+Foodlink's issue closed 3.08 times subscribed, with retail at 7.1 times, non-institutional investors at 2.89 times and institutions at 1.78 times. It opened on 3 December at ₹192 on the NSE against an issue price of ₹191, a premium of 0.52%.
+
+## Still to list this week
+
+- Encube Ethicals: ₹2,830.79 Cr at ₹625 to ₹657, entirely an offer for sale by the promoter (up to ₹1,830 Cr) and Frontier Investment Holdings (up to ₹1,000 Cr). Bidding closed on 7 December; listing is due on 10 December.
+- Integris Medtech (₹1,112.60 Cr), Travelstack Tech (₹662.65 Cr) and TMC Transformers (₹549.79 Cr) close on 8 December and are due to list on 11 December.
+
+## Opening this week
+
+- Gujarat Victory Forging: 7 to 9 December, ₹142 to ₹152, ₹281.20 Cr. Fresh issue ₹98.80 Cr, offer for sale ₹182.40 Cr. Fresh money is for expanding the Vadodara plant and repaying debt.
+- Milestone Gears, a precision components maker: 8 to 10 December, ₹211 to ₹222, ₹975 Cr. Fresh issue ₹800 Cr, offer for sale ₹175 Cr, for debt repayment and a greenfield project.
+- Mehta Hitech Industries: 8 to 10 December, ₹225 to ₹240, ₹153.50 Cr, all fresh, for a proposed plant at Sanand GIDC and working capital.
+- Veritas Finance, a non-deposit-taking NBFC: 9 to 11 December, ₹333 to ₹351, ₹1,183.57 Cr. Fresh issue ₹900 Cr to strengthen its capital base, offer for sale ₹283.57 Cr.
+- InCred Holdings, holding company of InCred Financial Services: 9 to 11 December, ₹123 to ₹130, ₹1,494.05 Cr. Fresh issue ₹750 Cr for Tier-I capital in the lending subsidiary, offer for sale ₹744.05 Cr.
+- Lalbaba Engineering: 10 to 14 December, ₹967 Cr. Fresh issue ₹680 Cr, offer for sale ₹287 Cr. Price band not announced as of 6 December.
+- Social Worth Technologies, which operates as Fibe: 10 to 14 December. Fresh issue ₹750 Cr for onward lending through a subsidiary, plus an offer for sale of 3.73 crore shares. Price band not announced as of 6 December.
+
+## What it means if you invest before an IPO
+
+- Last week the two deepest books came from issues under ₹200 Cr where most or all of the money went to the company. Read the split between fresh issue and offer for sale before reading the subscription number.
+- An issue that falls short of full subscription can still list at a smaller size. At Swara the offer for sale was cut by about 39% and the fresh issue by 10%. The sellers' exit was the part that shrank most.
+- This week's mix is mostly money for the companies. Across the six issues with both figures announced, about two-thirds of the amount is fresh issue.
+- Three of the seven are lenders raising capital to lend. Their margins depend on what money costs them, and the RBI raised the repo rate to 6% on 4 December.`,
+    sources: [
+      { title: "Seven companies to launch IPOs next week, eyeing nearly ₹6,000 crore (Business Standard / PTI, 6 December 2026)", url: "https://www.business-standard.com/amp/markets/ipo/seven-ipos-to-hit-primary-market-next-week-to-raise-rs-6-000-cr-126120600181_1.html" },
+      { title: "Upcoming IPOs this week: InCred Holdings, Veritas Finance among 7 mainboard issues (Outlook Money, 6 December 2026)", url: "https://www.outlookmoney.com/invest/upcoming-ipos-this-week-incred-holdings-veritas-finance-milestone-gears-december-2026" },
+      { title: "Matangi Rubber IPO final subscription (IPO Guru, 3 December 2026)", url: "https://www.ipoguru.in/news/matangi-rubber-ipo-final-subscription" },
+      { title: "Monomark Engineering IPO final subscription (IPO Guru, 4 December 2026)", url: "https://www.ipoguru.in/news/monomark-engineering-ipo-final-subscription" },
+      { title: "IPO rush in first week of December: 7 issues to open (ETV Bharat, 1 December 2026)", url: "https://www.etvbharat.com/en/business/ipo-alert-matangi-rubber-swara-baby-products-encube-ethicals-among-7-issues-to-open-enn26120102741" },
+      { title: "FirstCry parent cuts Swara Baby Products' IPO size to ₹632 cr from ₹800 cr (Business Standard, 6 December 2026)", url: "https://www.business-standard.com/companies/news/firstcry-parent-cuts-swara-baby-products-ipo-size-to-632-cr-from-800-cr-126120600242_1.html" },
+      { title: "Brainbees Solutions cuts Swara Baby Products' IPO size to ₹632 crore (Upstox, 6 December 2026)", url: "https://upstox.com/news/market-news/ipo/first-cry-parent-brainbees-solutions-cuts-swara-baby-products-ipo-size-to-632-crore-here-s-what-investors-need-to-know/article-204535/" },
+      { title: "Foodlink F&B listing price: ₹192 on NSE, +0.52% (IPO Guru, 3 December 2026)", url: "https://www.ipoguru.in/news/foodlink-fb-holdings-ipo-listing-price-nse" },
+      { title: "Encube Ethicals IPO day 3 subscription (Univest, 7 December 2026)", url: "https://univest.in/blogs/encube-ethicals-initial-public-offering-day-3-subscription-7-december-2026" },
+      { title: "RBI hikes repo rate by 50 bps to 6%; retains calibrated tightening stance (Business Standard, 4 December 2026)", url: "https://www.business-standard.com/amp/finance/news/rbi-mpc-december-2026-repo-rate-hike-inflation-growth-gdp-sanjay-malhotra-126120400168_1.html" },
+    ],
+  },
+  {
+    slug: "rbi-repo-six-percent-record-fpi-november",
+    title: "A 50 basis-point hike and a record month of foreign buying: the two numbers behind December's IPO window",
+    dek: "The RBI raised the repo rate to 6% on 4 December, its second hike in two months, and opened its corporate-debt market wider to foreign investors. In November foreign investors put a record ₹1.56 lakh crore into Indian equities.",
+    publishedAt: "2026-12-09T09:00:00+05:30",
+    published: false,
+    body: `Two numbers from the last fortnight frame the IPO market this month. Money got dearer at home, and foreign money came back in size.
+
+## The rate decision
+
+On 4 December the Monetary Policy Committee raised the repo rate by 50 basis points to 6.00%. The vote was unanimous and the stance stayed at "calibrated tightening".
+
+- The standing deposit facility is now 5.75%, and the marginal standing facility and bank rate are 6.25%.
+- It is the second hike in a row, after 25 basis points on 7 October, and the first 50 basis-point move since September 2022.
+- Retail inflation was 6.09% in October, above the 6% upper tolerance limit. Core inflation rose from 3.7% at the start of the year to 4.5% in October.
+- Growth gave the committee room. GDP grew 7.9% in the September quarter, and the FY27 growth projection was raised to 7.5% from 7.1%.
+- CPI inflation is projected at 6.3% for the December quarter and 6.1% for the March quarter. The governor said headline inflation would stay above or close to 6% for the next three quarters.
+
+The rupee was at about 92.84 to the dollar before the announcement. The next meeting is on 3 to 5 February 2027.
+
+## The debt market opens wider
+
+The same policy changed how foreign money can buy Indian corporate debt.
+
+- A Single Access Route replaces the General Route and the Voluntary Retention Route for fresh investments by foreign portfolio investors, excluding money market instruments.
+- The 15% cap, issue-wise limits and the minimum residual maturity requirement are withdrawn.
+- NRIs and OCIs may invest in all corporate debt open to foreign portfolio investors, without limits.
+
+## Foreign equity money: a record November
+
+According to NSDL data, foreign portfolio investors put a net ₹1.56 lakh crore into Indian equities in November, a record month. After net purchases of ₹10,146 Cr on 1 December, the FY27 total turned positive, at ₹2,611 Cr.
+
+The turn was sharp. About ₹2.95 lakh crore had left in the first eight months of the year. Since 16 October foreign investors were net sellers on only 3 of 60 sessions.
+
+## Where the two meet
+
+This week seven main-board issues seeking close to ₹6,000 Cr open for bidding. Three of them, Veritas Finance, InCred Holdings and Social Worth Technologies (Fibe), are lenders raising fresh capital to lend. A higher policy rate reaches them first, through what they pay for money.
+
+## What it means if you invest before an IPO
+
+- The repo rate has gone up by 75 basis points since early October. For a company with floating-rate working capital lines, check that the projections in the room use today's rates.
+- Higher rates raise the return investors ask for. A round priced against peer multiples from earlier in the year may be pricing in cheaper money.
+- Foreign flows can turn quickly in both directions. About ₹2.95 lakh crore left over eight months, and roughly half of it came back in November alone. It can leave as quickly. Plan an exit around the lock-in, not around the flow data.
+- The listing window is open now, but a six-month lock-in on pre-IPO shares runs well past the February meeting. Rates at the time you can sell may not be today's rates.`,
+    sources: [
+      { title: "RBI hikes repo rate by 50 bps to 6%; retains calibrated tightening stance (Business Standard, 4 December 2026)", url: "https://www.business-standard.com/amp/finance/news/rbi-mpc-december-2026-repo-rate-hike-inflation-growth-gdp-sanjay-malhotra-126120400168_1.html" },
+      { title: "RBI Monetary Policy Review Report (December 2026): repo rate hiked by 50 bps to 6% (Angel One, 4 December 2026)", url: "https://www.angelone.in/news/research/rbi-monetary-policy-review-report-december-2026-repo-rate-hiked-by-50-bps-to-6-growth-and-inflation-projections" },
+      { title: "RBI Monetary Policy December 2026: repo rate raised to 6% and key regulatory measures (TaxGuru, 6 December 2026)", url: "https://taxguru.in/chartered-accountant/rbi-monetary-policy-december-2026-repo-rate-raised-6-percent-key-regulatory-measures.html" },
+      { title: "FPI inflows into Indian equities turn positive for 1st time in FY27 after Nov buying spree (IANS via TenNews, 2 December 2026)", url: "https://tennews.in/fpi-inflows-into-indian-equities-turn-positive-for-1st-time-in-fy27-after-nov-buying-spree/" },
+      { title: "FPIs turn net buyers for FY27 after record ₹1.56 lakh crore Nov (NationPress, 2 December 2026)", url: "https://www.nationpress.com/business/fpis-turn-net-buyers-for-fy27-after-record-nov" },
+      { title: "Seven companies to launch IPOs next week, eyeing nearly ₹6,000 crore (Business Standard / PTI, 6 December 2026)", url: "https://www.business-standard.com/amp/markets/ipo/seven-ipos-to-hit-primary-market-next-week-to-raise-rs-6-000-cr-126120600181_1.html" },
+    ],
+  },
+  {
+    slug: "undersubscribed-ipo-90-percent-rule-sellers-exit",
+    title: "When an IPO book falls short: the 90% rule, and what it does to the sellers' exit",
+    dek: "An IPO needs bids for at least 90% of the offer and at least 1,000 allottees. Two recent issues that fell short were resized rather than withdrawn, and in both the offer for sale took the larger cut.",
+    publishedAt: "2026-12-10T09:00:00+05:30",
+    published: false,
+    body: `Most IPO coverage is about books covered dozens of times. Last week one was not. Swara Baby Products' issue of up to ₹800 Cr closed with bids for about two-thirds of the shares on offer, and two days later it was cut to ₹631.69 Cr. A year earlier KSH International went through the same thing. For anyone who plans to sell in an offer for sale, both cases are worth reading.
+
+## The rules
+
+The SEBI ICDR Regulations, 2018 set the floor:
+
+- Minimum subscription. Regulation 45 requires the issue to receive at least 90% of the offer, except in the case of an offer for sale. The lead managers' general information document notes that where an issue is only an offer for sale, the minimum subscription may not apply.
+- Refunds. If the minimum is not received, the money must be refunded not later than four days from the close of the issue. The limit was 15 days until January 2022.
+- Interest. Where allotment or refunds run late, the issuer undertakes to pay interest at 15% a year.
+- Allottees. Regulation 49 bars allotment if there would be fewer than 1,000 allottees.
+- Who can sell. Regulation 8 allows only shares held for at least one year before the draft offer document is filed to be offered for sale.
+
+## KSH International, December 2025
+
+KSH International's ₹710 Cr issue had a fresh issue of ₹420 Cr and an offer for sale of ₹290 Cr. It raised ₹213 Cr from 10 anchors and was priced at ₹384, the top of the band.
+
+The book closed on 18 December 2025 at 83%. Institutions bid 1.06 times their portion, but non-institutional investors were at 42% and retail at 86%. The offer for sale was cut to ₹224.4 Cr, the fresh issue was left at ₹420 Cr, and the issue went ahead at ₹644.45 Cr. The shares listed on 23 December at ₹370 on both exchanges, 3.7% below the issue price.
+
+## Swara Baby Products, December 2026
+
+Swara's issue had a fresh issue of ₹500 Cr and an offer for sale of ₹300 Cr, at ₹105 to ₹111. It raised ₹239.62 Cr from anchors before opening. The book closed on 4 December at 0.66 times.
+
+On 6 December the parent, Brainbees Solutions, announced the revised size:
+
+- Fresh issue: ₹450 Cr, or 4.05 crore shares, against ₹500 Cr.
+- Offer for sale: ₹181.69 Cr, or 1.63 crore shares, against ₹300 Cr.
+- Brainbees' own portion of the sale: ₹90.84 Cr, against ₹150 Cr.
+
+The shares were due to list on 9 December.
+
+## What the two cases show
+
+- Neither issue was withdrawn. Both were resized and taken to listing: KSH listed on 23 December 2025, and Swara was due to list on 9 December 2026.
+- In both, the offer for sale took the larger cut. KSH's sale fell by about 23% and its fresh issue not at all. Swara's sale fell by about 39% and its fresh issue by 10%.
+- An anchor book did not prevent either shortfall. Anchors bid a day early, at the top of the band, and the rest of the book is a separate question.
+
+## What it means if you invest before an IPO
+
+- If your exit plan is to sell in the offer for sale, that is the part of the deal most likely to shrink when demand is thin. Ask how many shares you will be allowed to offer, and what happens to that number if the book is short.
+- Shares you do not sell stay with you, and they are locked in. Pre-issue capital held by selling shareholders is locked in for six months from the IPO allotment.
+- Read the selling-shareholder table in the red herring prospectus. It shows who is selling how much, and that is the table that changed in both cases.
+- The one-year holding rule decides whether your shares can be offered for sale at all. Count it from the date you were allotted, against the expected DRHP filing date.
+- A resized issue is a fact about demand at that price on those three days. It is not, by itself, a judgement on the company.`,
+    sources: [
+      { title: "SEBI (Issue of Capital and Disclosure Requirements) Regulations, 2018, amended to March 2026 (SEBI text, via IPO Platform)", url: "https://www.ipoplatform.com/pdf/SEBI-ICDR.pdf" },
+      { title: "General Information Document for investing in public issues (J.P. Morgan India, Meesho issue)", url: "https://indiaipo.jpmorgan.com/content/dam/jpmorgan/documents/india-private-limited/meesho-limited-gid.pdf" },
+      { title: "Offer for sale by existing shareholders in an IPO (Verist Law, 6 April 2026)", url: "https://www.veristlaw.in/post/copy-of-offer-for-sale-by-existing-shareholders-in-an-ipo" },
+      { title: "KSH International cuts IPO to ₹644 crore for 90% subscription (Techstory, 23 December 2025)", url: "https://techstory.in/ksh-international-cuts-ipo-to-rs-644-crore-for-90-subscription-lists-december-23/" },
+      { title: "KSH International makes muted debut, lists at 4% discount (Business Standard, 23 December 2025)", url: "https://www.business-standard.com/amp/markets/news/ksh-international-makes-muted-debut-lists-at-4-discount-misses-gmp-125122300201_1.html" },
+      { title: "KSH International IPO undersubscribed: allotment date today (Outlook Money, 19 December 2025)", url: "https://www.outlookmoney.com/invest/equity/ksh-international-ipo-undersubscribed-allotment-date-today-subscription-details" },
+      { title: "FirstCry parent cuts Swara Baby Products' IPO size to ₹632 cr from ₹800 cr (Business Standard, 6 December 2026)", url: "https://www.business-standard.com/companies/news/firstcry-parent-cuts-swara-baby-products-ipo-size-to-632-cr-from-800-cr-126120600242_1.html" },
+      { title: "Brainbees Solutions cuts Swara Baby Products' IPO size to ₹632 crore (Upstox, 6 December 2026)", url: "https://upstox.com/news/market-news/ipo/first-cry-parent-brainbees-solutions-cuts-swara-baby-products-ipo-size-to-632-crore-here-s-what-investors-need-to-know/article-204535/" },
+      { title: "Upcoming IPOs this week: InCred Holdings, Veritas Finance among 7 mainboard issues (Outlook Money, 6 December 2026)", url: "https://www.outlookmoney.com/invest/upcoming-ipos-this-week-incred-holdings-veritas-finance-milestone-gears-december-2026" },
+    ],
+  },
+  {
     slug: "mahanadi-crystal-crop-listings-week-ahead-1-december",
     title: "One listed below its price, one above: the IPO calendar for 1–7 December",
     dek: "Mahanadi Coalfields, an offer for sale by its parent, listed about 1.5% below its issue price, while Crystal Crop Protection, mostly a fresh issue, listed about 2% above. This week four main-board issues and two SME issues open.",
