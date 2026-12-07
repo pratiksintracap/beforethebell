@@ -71,7 +71,8 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     if (!name) return null;
     const n = name.toLowerCase();
     const rows = (await deskDeals()).filter((d) => d.company.toLowerCase().includes(n)).map((d) => ({ id: d.id, company: d.company, stage: d.pipelineStage }));
-    return rows.length === 1 ? rows[0] : rows.length > 1 ? "ambiguous" : null;
+    const exact = rows.filter((d) => d.company.toLowerCase() === n);
+    return rows.length === 1 ? rows[0] : exact.length === 1 ? exact[0] : rows.length > 1 ? "ambiguous" : null;
   };
   // The one-off move of NBFC Desk's data into /credit (lib/credit/server/import.ts). Resumable: call until done.
   if (b.action === "credit_import") {
