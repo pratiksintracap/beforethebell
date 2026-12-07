@@ -413,6 +413,24 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await log(WHO, `Assistant added the listed company ${company} (After the Bell)`, row.id, { entity: "deal", entityId: row.id });
     return ({ ok: true, id: row.id, company });
   }
+  // { action: "listed_update", company, dealType?, side?, sizeCr?, price?, headline? } — edits an After the Bell deal's terms.
+  if (b.action === "listed_update") {
+    const d = await findDeal(s(b.company, 120));
+    if (!d || d === "ambiguous") return ({ error: "Name one deal." });
+    const cur = (await deskDeals()).find((x) => x.id === d.id);
+    if (!cur?.listed) return ({ error: "Only After the Bell deals." });
+    const { LISTED_TYPES } = await import("@/lib/stages");
+    const info = { ...(cur.listedInfo ?? {}) };
+    if (b.dealType !== undefined) { const t = LISTED_TYPES.find((x) => x.toLowerCase() === s(b.dealType, 40).toLowerCase()); if (!t) return ({ error: `dealType is one of ${LISTED_TYPES.join(", ")}.` }); info.dealType = t; }
+    if (b.side !== undefined) { const v = ["Buy side", "Sell side", "Both"].find((x) => x.toLowerCase() === s(b.side, 20).toLowerCase()); if (!v) return ({ error: "side is Buy side, Sell side or Both." }); info.side = v; }
+    if (b.sizeCr !== undefined) { const n = parseFloat(String(b.sizeCr).replace(/[₹,\s]/g, "")); info.sizeCr = isFinite(n) && n > 0 ? n : null; }
+    if (b.price !== undefined) info.price = s(b.price, 60) || undefined;
+    const set: Record<string, unknown> = { listedInfo: info, updatedAt: new Date() };
+    if (b.headline !== undefined) set.headline = s(b.headline, 600);
+    await db.update(deals).set(set).where(eq(deals.id, d.id));
+    await log(WHO, `Assistant updated the terms of ${d.company} (After the Bell)`, d.id, { entity: "deal", entityId: d.id, detail: { changes: { listedInfo: [JSON.stringify(cur.listedInfo ?? {}), JSON.stringify(info)] } } });
+    return ({ ok: true, company: d.company, listedInfo: info });
+  }
   // { action: "interest_move", from, to, name } — moves one investor on a deal's interest list to another deal (put on the
   // wrong one). Refused if the target deal already lists that name.
   if (b.action === "interest_move") {
