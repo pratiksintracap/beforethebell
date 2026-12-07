@@ -272,6 +272,18 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { after } = await import("next/server"); after(job); } catch { void job(); }
     return ({ ok: true, started: kind, deal: d.company, runId: run });
   }
+  // { action: "sell_sheet" } — every live pre-IPO deal with the numbers a salesperson needs (terms, price, financials,
+  // multiples), for the desk's sell sheet. Desk only; read-only.
+  if (b.action === "sell_sheet") {
+    const all = (await deskDeals()).filter((d) => !d.listed && !d.debt && !d.land && !d.ipoOnly && d.pipelineStage !== "archived");
+    return ({ deals: all.map((d) => { const r = d.room; return {
+      id: d.id, company: d.company, sector: d.title, category: d.category, board: d.board, issue: d.issue, priority: d.priority, stage: d.pipelineStage,
+      published: d.published, phase: d.phase, headline: d.headline, roundLabel: d.roundLabel, roundCr: d.roundCr, preMoney: d.preMoney, peLabel: d.peLabel,
+      minTicket: d.minTicket, listingLabel: d.listingLabel, listingMonth: d.listingMonth, listingNote: d.listingNote, dataRoom: d.dataRoomUrl,
+      round: r.round, ticket: r.ticket, committed: r.committed, fill: r.fill, stake: r.stake, fin: r.fin, pe: r.pe, multiples: r.multiples, snapshot: r.snapshot,
+      terms: r.terms, scenario: r.scenario, price: r.interest?.price, sharesCr: r.interest?.sharesCr ?? r.scenario?.sharesCr, postCr: r.interest?.postCr ?? r.scenario?.postCr,
+    }; }) });
+  }
   // { action: "priority", company, priority: "p1"|"p2"|"p3"|"none" } — the desk's own priority on a deal (desk only).
   if (b.action === "priority") {
     const { isPriority, priorityLabel } = await import("@/lib/board");
