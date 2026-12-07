@@ -51,6 +51,20 @@ export async function setDealStage(f: FormData) {
     : `${d.company} is at ${stageLabel(stage)}. Nothing on the site changes with the stage.`);
 }
 
+export async function setDealPriority(f: FormData) {
+  const me = await requirePerm("workflow");
+  const d = await dealRow(n(f, "id"));
+  if (!d) return refuse(f, "/admin/board", "Deal not found.");
+  const { isPriority, priorityLabel } = await import("@/lib/board");
+  const v = s(f, "priority", 4);
+  const p = isPriority(v) ? v : null;
+  if (p === (d.priority ?? null)) return refuse(f, dealPage(d), "No change.");
+  const db = await getDb();
+  await db.update(deals).set({ priority: p }).where(eq(deals.id, d.id));
+  await log(me, `Desk set ${d.company} to ${priorityLabel(p) ?? "no priority"}`, d.id, { entity: "deal", entityId: d.id, detail: { changes: { priority: [priorityLabel(d.priority) ?? "none", priorityLabel(p) ?? "none"] } } });
+  back(f, dealPage(d), `${d.company} is ${priorityLabel(p) ?? "without a priority"}.`);
+}
+
 export async function setDealOwner(f: FormData) {
   const me = await requirePerm("workflow");
   const d = await dealRow(n(f, "id"));

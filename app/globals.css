@@ -2088,3 +2088,10 @@ body:not(:has(.adm)) .tt2::before{content:" "}
 .boardf .sep{width:1px;background:var(--line2);margin:4px 6px}
 .boardf a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ws-head .k .pill{margin-left:8px}
+
+/* desk priority tags */
+.pill.pri{font-weight:700;letter-spacing:.02em}
+.pill.pri.p1{background:#fde2e1;color:#9b1c1c;border-color:#f5b5b2}
+.pill.pri.p2{background:#fff1d6;color:#8a5300;border-color:#f3d39a}
+.pill.pri.p3{background:#eceef2;color:#4b5563;border-color:#d5d9e0}
+@media (prefers-color-scheme:dark){.pill.pri.p1{background:#4a1d1d;color:#fecaca;border-color:#7f2a2a}.pill.pri.p2{background:#43330f;color:#fde68a;border-color:#6b5317}.pill.pri.p3{background:#2b2f36;color:#cbd5e1;border-color:#3f4550}}

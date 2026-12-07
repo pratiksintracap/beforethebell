@@ -271,6 +271,19 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { after } = await import("next/server"); after(job); } catch { void job(); }
     return ({ ok: true, started: kind, deal: d.company, runId: run });
   }
+  // { action: "priority", company, priority: "p1"|"p2"|"p3"|"none" } — the desk's own priority on a deal (desk only).
+  if (b.action === "priority") {
+    const { isPriority, priorityLabel } = await import("@/lib/board");
+    const d = await findDeal(s(b.company, 120));
+    if (!d || d === "ambiguous") return ({ error: `Name one deal (${s(b.company, 120)}).` });
+    const v = b.priority === null || b.priority === "" || b.priority === "none" ? null : String(b.priority).toLowerCase();
+    if (v !== null && !isPriority(v)) return ({ error: "priority is p1, p2, p3 or none." });
+    const cur = (await deskDeals()).find((x) => x.id === d.id);
+    if ((cur?.priority ?? null) === v) return ({ ok: true, company: d.company, unchanged: true });
+    await db.update(deals).set({ priority: v }).where(eq(deals.id, d.id));
+    await log(WHO, `Assistant set ${d.company} to ${priorityLabel(v) ?? "no priority"}${b.why ? ` (${s(b.why, 200)})` : ""}`, d.id, { entity: "deal", entityId: d.id, detail: { changes: { priority: [priorityLabel(cur?.priority) ?? "none", priorityLabel(v) ?? "none"] } } });
+    return ({ ok: true, company: d.company, priority: priorityLabel(v) });
+  }
   if (b.action === "listing") {
     const d = await findDeal(s(b.company, 120));
     if (!d || d === "ambiguous") return ({ error: "Name one deal." });

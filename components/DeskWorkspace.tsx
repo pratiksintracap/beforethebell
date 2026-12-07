@@ -1,9 +1,9 @@
 // The desk's workspace on one deal: pipeline stage and owner, tasks, notes, internal files and the change trail.
 // Desk only; none of it reaches investors (the visibility switches in the deal editor stay separate).
-import { boardLabel, issueLabel } from "@/lib/board";
+import { boardLabel, issueLabel, priorityLabel, PRIORITIES } from "@/lib/board";
 import type { DeskDeal } from "@/lib/desk";
 import { workspace, deskMembers, names } from "@/lib/desk";
-import { setDealStage, setDealOwner, saveDeskNote, saveDeskFile } from "@/lib/desk-actions";
+import { setDealStage, setDealOwner, setDealPriority, saveDeskNote, saveDeskFile } from "@/lib/desk-actions";
 import { DEAL_STAGES, stageLabel } from "@/lib/stages";
 import { can } from "@/lib/perm";
 import { Changes, TaskRow, TaskForm, fmtT } from "@/components/DeskBits";
@@ -24,13 +24,16 @@ export async function DeskWorkspace({ d, me, back }: { d: DeskDeal; me: Me; back
   return (
     <section className="ws" id="desk" aria-label="Desk workspace">
       <div className="ws-head">
-        <span className="k">Desk workspace · only the desk sees this{boardLabel(d.board) ? <span className="pill">{boardLabel(d.board)}</span> : null}{issueLabel(d.issue) ? <span className="pill">{issueLabel(d.issue)}</span> : null}</span>
+        <span className="k">Desk workspace · only the desk sees this{priorityLabel(d.priority) ? <span className={`pill pri ${d.priority}`}>{priorityLabel(d.priority)}</span> : null}{boardLabel(d.board) ? <span className="pill">{boardLabel(d.board)}</span> : null}{issueLabel(d.issue) ? <span className="pill">{issueLabel(d.issue)}</span> : null}</span>
         <ol className="ws-stages" aria-label={`Stage: ${stageLabel(d.pipelineStage)}`}>{DEAL_STAGES.map((s, i) => (
           <li key={s.id} className={i < idx ? "past" : i === idx ? "now" : ""} title={s.hint}>{s.label}</li>))}</ol>
         {work && <div className="ws-ctl">
           <form action={setDealStage} className="inline"><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={back} />
             <label className="fine">Stage <select name="stage" defaultValue={d.pipelineStage}>{DEAL_STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
             <button className="btn sm" type="submit">Move</button></form>
+          <form action={setDealPriority} className="inline"><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={back} />
+            <label className="fine">Priority <select name="priority" defaultValue={d.priority ?? ""}><option value="">Not set</option>{PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.long}</option>)}</select></label>
+            <button className="btn sm" type="submit">Set</button></form>
           <form action={setDealOwner} className="inline"><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={back} />
             <label className="fine">Owner <select name="ownerId" defaultValue={d.ownerId ?? ""}><option value="">Nobody</option>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
             <button className="btn sm" type="submit">Set</button></form>

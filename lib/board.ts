@@ -26,3 +26,16 @@ export const issueTag = (issue: string | null | undefined, category: string) => 
 };
 /** Filter test: "primary" and "secondary" both include mixed rounds. */
 export const issueMatch = (issue: string | null | undefined, want: string) => issue === want || (issue === "mixed" && (want === "primary" || want === "secondary"));
+
+// The desk's own priority on a deal, so the team works the P1s first instead of reading 50 deals every day. Desk only:
+// never shown to investors.
+export const PRIORITIES = [
+  { id: "p1", label: "P1", long: "P1: push now" },
+  { id: "p2", label: "P2", long: "P2: working, steady" },
+  { id: "p3", label: "P3", long: "P3: parked, check monthly" },
+] as const;
+export type Priority = (typeof PRIORITIES)[number]["id"];
+export const isPriority = (v: unknown): v is Priority => PRIORITIES.some((b) => b.id === v);
+export const priorityLabel = (b: string | null | undefined) => PRIORITIES.find((x) => x.id === b)?.label ?? null;
+/** Sort key: P1 first, unset last. */
+export const priorityRank = (b: string | null | undefined) => (b === "p1" ? 0 : b === "p2" ? 1 : b === "p3" ? 2 : 3);
