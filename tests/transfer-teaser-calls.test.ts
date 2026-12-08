@@ -33,7 +33,7 @@ test("a teaser never carries the company's name, and carries the sharer's code",
   assert.ok(!/krasny defence/i.test(t.text));
   assert.ok(t.url.endsWith("/deals/naval-defence-secondary?ref=abc23xyz"));
   assert.ok(t.wa.startsWith("https://wa.me/?text="));
-  assert.ok(/Desk Score 8\.4\/10/.test(t.text));
+  assert.ok(!/Desk Score/.test(t.text)); // the Desk Score is retired from teasers
 });
 
 test("the call list ranks fresh allocation requests and repeat deck reads, and drops offices the desk can't see", async () => {
