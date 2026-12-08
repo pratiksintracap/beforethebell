@@ -335,6 +335,17 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await log(WHO, `Assistant updated the target listing of ${d.company}`, d.id, { entity: "deal", entityId: d.id, detail: { changes } });
     return ({ ok: true, company: d.company, changes });
   }
+  // { action: "task_done", taskId? , match?, note? } — finishes an open task, by id or by a title fragment that matches one open task.
+  if (b.action === "task_done") {
+    const id = Number(b.taskId), m = s(b.match, 120).toLowerCase();
+    const open = await db.select({ id: tasks.id, title: tasks.title, dealId: tasks.dealId, notes: tasks.notes }).from(tasks).where(eq(tasks.status, "open"));
+    const hits = Number.isInteger(id) && id > 0 ? open.filter((t) => t.id === id) : m ? open.filter((t) => t.title.toLowerCase().includes(m)) : [];
+    if (hits.length !== 1) return ({ error: hits.length ? `Several open tasks match: ${hits.map((t) => `#${t.id} ${t.title}`).join(" | ")}` : "No open task matches." });
+    const t = hits[0], note = s(b.note, 500);
+    await db.update(tasks).set({ status: "done", doneAt: new Date(), doneBy: WHO.name, ...(note ? { notes: [t.notes, note].filter(Boolean).join("\n") } : {}) }).where(eq(tasks.id, t.id));
+    await log(WHO, `Assistant finished the task "${t.title}"${note ? `: ${note}` : ""}`, t.dealId, { entity: "task", entityId: t.id });
+    return ({ ok: true, taskId: t.id, title: t.title });
+  }
   // { action: "task_due", taskId, dueOn: "YYYY-MM-DD" } — moves an open task's due date.
   if (b.action === "task_due") {
     const id = Number(b.taskId), due = s(b.dueOn, 10);
