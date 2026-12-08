@@ -17,7 +17,7 @@ export async function dealCheck(name: string) {
   const n = name.toLowerCase();
   const all = await db.select().from(deals);
   const hits = all.filter((d) => d.company.toLowerCase().includes(n) || d.slug.includes(n));
-  if (hits.length !== 1) return { error: hits.length ? `Several match: ${hits.map((d) => d.company).join(", ")}` : "No deal matches." };
+  if (hits.length !== 1) return { error: hits.length ? `Several match: ${hits.map((d) => `#${d.id} ${d.company} (${d.pipelineStage})`).join(", ")}` : "No deal matches." };
   const d = hits[0];
   const docs = await db.select().from(documents).where(eq(documents.dealId, d.id)).orderBy(asc(documents.sort));
   const artKind = !d.art ? "EMPTY" : d.art.startsWith("<img") ? `uploaded picture (${d.art.match(/deal-art\/(\d+)/)?.[1]})`

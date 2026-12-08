@@ -69,6 +69,9 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
   const s = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
   const findDeal = async (name: string) => {
     if (!name) return null;
+    // "#123" names a deal by id, for when two deals share a company name.
+    const byId = /^#(\d+)$/.exec(name.trim());
+    if (byId) { const d = (await deskDeals()).find((x) => x.id === Number(byId[1])); return d ? { id: d.id, company: d.company, stage: d.pipelineStage } : null; }
     const n = name.toLowerCase();
     const rows = (await deskDeals()).filter((d) => d.company.toLowerCase().includes(n)).map((d) => ({ id: d.id, company: d.company, stage: d.pipelineStage }));
     const exact = rows.filter((d) => d.company.toLowerCase() === n);
