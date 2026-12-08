@@ -1,6 +1,6 @@
 // Research and diligence on one deal (desk only): prospective investors found on the web, a competitive report with a
 // competitor table, and the basic diligence checklist with an AI first pass. Runs start from here (app/api/admin/research)
-// and land back here a few minutes later; the page refreshes itself while one runs.
+// and are queued for the research assistant (a scheduled Claude task, weekday mornings), which saves each result back here.
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { deskFiles, documents, offices } from "@/db/schema";
@@ -10,8 +10,6 @@ import { saveDdSection, addProspect, outreachAct } from "@/lib/research-actions"
 import { outreachFor, type OutreachRow } from "@/lib/outreach";
 import type { PackText } from "@/lib/pack";
 import { dealInterest } from "@/db/schema";
-import { aiReady } from "@/lib/ai";
-import { AutoRefresh } from "@/components/AutoRefresh";
 import type { DeskDeal } from "@/lib/desk";
 
 const ago = (d: Date) => {
@@ -23,7 +21,7 @@ const pc = (v: number | null | undefined) => (v == null ? "—" : `${+v.toFixed(
 const VERDICT: Record<string, [string, string]> = { ok: ["Looks fine", "ok"], gap: ["Ask for it", "mid"], flag: ["Flag", "bad"], unknown: ["Can't tell", ""] };
 
 function Status({ latest, done }: { latest: ResearchRow | null; done: ResearchRow | null }) {
-  if (latest?.status === "running" && Date.now() - +latest.createdAt < 10 * 60e3) return <span className="rs-st run"><i aria-hidden="true" />Running · started {ago(latest.createdAt)} by {latest.who}</span>;
+  if (latest?.status === "queued") return <span className="rs-st run"><i aria-hidden="true" />Queued {ago(latest.createdAt)} by {latest.who} · the research assistant runs it on the next weekday morning{done ? ` · showing the run from ${ago(done.createdAt)}` : ""}</span>;
   if (latest?.status === "failed") return <span className="rs-st bad">Last run failed: {latest.error}{done ? ` · showing the run from ${ago(done.createdAt)}` : ""}</span>;
   if (done) return <span className="rs-st">Last run {ago(done.finishedAt ?? done.createdAt)} by {done.who}</span>;
   return <span className="rs-st">Not run yet</span>;
@@ -33,7 +31,7 @@ function RunButton({ id, kind, back, again, ready, label }: { id: number; kind: 
   return (
     <form method="post" action={`/api/admin/research/${id}`} className="rs-run">
       <input type="hidden" name="kind" value={kind} /><input type="hidden" name="back" value={back} />
-      <button className="btn sm primary" type="submit" disabled={!ready}>{label ?? (again ? "Run again" : "Run")}</button>
+      <button className="btn sm primary" type="submit" disabled={!ready}>{label ?? (again ? "Queue again" : "Queue")}</button>
     </form>
   );
 }
@@ -53,7 +51,7 @@ export async function DealResearch({ d, back, work }: { d: DeskDeal; back: strin
   const byInvestor = [...mail.reduce((m, x) => m.set(x.interestId, [...(m.get(x.interestId) ?? []), x]), new Map<number, OutreachRow[]>()).values()];
   const drafts = mail.filter((m) => m.status === "draft");
   const sentCount = mail.filter((m) => m.status === "sent").length;
-  const ready = aiReady() && work;
+  const ready = work;
   const inv = r.investors.done?.data as InvestorsReport | undefined;
   const comp = r.competitive.done?.data as CompetitiveReport | undefined;
   const ai = r.dd.done?.data as DdAi | undefined;
@@ -68,9 +66,8 @@ export async function DealResearch({ d, back, work }: { d: DeskDeal; back: strin
 
   return (
     <section className="rs" id="research" aria-label="Research and diligence">
-      {r.running && <AutoRefresh every={20} />}
       <div className="rs-head">
-        <div><h2>Research and diligence</h2><p className="fine">Desk only. The AI reads this deal&apos;s room, the desk notes and the data-room titles, and searches the web. Check anything before it goes to an investor.</p></div>
+        <div><h2>Research and diligence</h2><p className="fine">Desk only. Queue a run and the research assistant (weekday mornings) reads this deal&apos;s room, the desk notes and the data-room titles, and searches the web. Check anything before it goes to an investor.</p></div>
       </div>
 
       <div className="rs-cards">

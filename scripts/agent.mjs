@@ -4,6 +4,7 @@
 //   node scripts/agent.mjs ask '[{"action":"brief"}]'
 //   node scripts/agent.mjs ask '[{"action":"task","title":"…","company":"…","dueOn":"2026-11-20","assignee":"Puneet"}]'
 //   node scripts/agent.mjs ask '[{"action":"stage","company":"…","stage":"docs","note":"term sheet sent"}]'
+//   node scripts/agent.mjs ask @/tmp/actions.json   (reads the actions from a file: for large payloads; keep the file outside the repo)
 //
 // "ask" seals the request to the site's key (agent/site.pub), pushes it to the "agent" branch, waits for the agent
 // workflow to relay it, and prints the opened answer as JSON. Run it from a clone of the repository with push access.
@@ -107,5 +108,5 @@ async function relay() {
 }
 
 const [cmd, arg] = process.argv.slice(2);
-(cmd === "ask" ? ask(arg ?? '[{"action":"brief"}]') : cmd === "relay" ? relay() : Promise.reject(new Error("Use: ask '<json>' | relay")))
+(cmd === "ask" ? ask(arg?.startsWith("@") ? readFileSync(arg.slice(1), "utf8") : arg ?? '[{"action":"brief"}]') : cmd === "relay" ? relay() : Promise.reject(new Error("Use: ask '<json>' | relay")))
   .catch((e) => { console.error(e.message); process.exit(1); });

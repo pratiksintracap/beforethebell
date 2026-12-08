@@ -1,17 +1,17 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { aiUsage, dealInterest, dealResearch, deals, deskFiles, deskNotes, documents, offices } from "@/db/schema";
+import { dealInterest, dealResearch, deals, deskFiles, deskNotes, documents, offices } from "@/db/schema";
 import { DD, type DdAi, type DdSheet } from "@/lib/dd";
 
-// Research and diligence on one deal, for the desk only. Three AI runs, each started from the deal page and finished in the
-// background (two to five minutes): prospective investors found on the web, a competitive report, and a first pass over the
-// diligence checklist. Results are kept in deal_research and never reach an investor-facing page.
+// Research and diligence on one deal, for the desk only: prospective investors found on the web, a competitive report, a first
+// pass over the diligence checklist, investor outreach drafts and the investor pack. The site makes no AI calls for these: a
+// request is queued here ("queued"), the desk's scheduled research assistant (a Claude task, weekday mornings) reads each job
+// through the relay (ai_jobs: the instructions and the deal data), does the research, and saves the JSON back (ai_job_save),
+// where it is checked and stored exactly as before. Results are kept in deal_research and never reach an investor-facing page.
 
 export type ResearchKind = "investors" | "competitive" | "dd_ai" | "outreach" | "pack";
 export const RESEARCH_KINDS: ResearchKind[] = ["investors", "competitive", "dd_ai", "outreach", "pack"];
-const MODEL = () => process.env.AI_MODEL || "claude-sonnet-5-5";
 
 export type Prospect = { name: string; type: string; city?: string; ticket?: string; why: string; evidence?: string; contact?: string; website?: string; source?: string; fit: number };
 export type InvestorsReport = { summary: string; approach: string[]; investors: Prospect[]; sources?: { title: string; url?: string }[] };
@@ -43,28 +43,18 @@ export async function dealBrief(d: DealRow) {
   };
 }
 
-export async function runModel(system: string, prompt: string, maxSearches: number, userId: number) {
-  const client = new Anthropic();
-  const messages: Anthropic.Messages.MessageParam[] = [{ role: "user", content: prompt }];
-  let input = 0, output = 0, searches = 0, text = "", stop = "";
-  for (let turn = 0; turn < 8; turn++) {
-    const msg = await client.messages.stream({ model: MODEL(), max_tokens: 32000, system, messages,
-      ...(maxSearches > 0 ? { tools: [{ type: "web_search_20250305" as const, name: "web_search" as const, max_uses: maxSearches, user_location: { type: "approximate" as const, country: "IN", timezone: "Asia/Kolkata" } }] } : {}) }).finalMessage();
-    input += msg.usage.input_tokens; output += msg.usage.output_tokens;
-    searches += (msg.usage as { server_tool_use?: { web_search_requests?: number } }).server_tool_use?.web_search_requests ?? 0;
-    text = msg.content.filter((b): b is Anthropic.Messages.TextBlock => b.type === "text").map((b) => b.text).join("");
-    stop = msg.stop_reason ?? "";
-    if (msg.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: msg.content }); continue; }
-    break;
-  }
-  const db = await getDb();
-  await db.insert(aiUsage).values({ userId, inputTokens: input, outputTokens: output, searches }).catch(() => 0);
-  // The answer is one JSON object, sometimes after a line of prose or inside a code fence: try each opening brace.
+/** What the assistant is asked to do for one job: the rules, the deal data and question, and how many web searches to allow. */
+export type Job = { system: string; prompt: string; maxSearches: number };
+
+/** The assistant's answer: one JSON object, given as an object or as text that holds one (perhaps after prose or in a fence). */
+export function parseOut(v: unknown): Record<string, unknown> {
+  if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, unknown>;
+  const text = typeof v === "string" ? v : "";
   const end = text.lastIndexOf("}");
   for (let i = text.indexOf("{"); i >= 0 && i < end; i = text.indexOf("{", i + 1)) {
     try { return JSON.parse(text.slice(i, end + 1)) as Record<string, unknown>; } catch { /* try the next brace */ }
   }
-  throw new Error(stop === "max_tokens" ? "The research ran out of room before it finished. Run it again." : "The research did not come back in the expected shape. Run it again.");
+  throw new Error("The research did not come back in the expected shape (one JSON object).");
 }
 
 /** Drops citation markup the model sometimes writes into its text ("<cite index="3-1">…</cite>"), keeping the words. */
@@ -92,15 +82,20 @@ Return ONLY one JSON object:
   "investors": { "name": string, "type": "Family office"|"Fund / AIF"|"PMS"|"Syndicate / angel network"|"Strategic"|"Wealth platform"|"Lender", "city": string, "ticket": string, "why": string (<= 200 chars), "evidence": string (a comparable deal they did, with year), "contact": string, "website": string, "source": string (url), "fit": number (1-100) }[]  (15-20 rows, best fit first),
   "sources": { "title": string, "url": string }[] }`;
 
-async function runInvestors(d: DealRow, userId: number): Promise<InvestorsReport> {
+async function knownInvestors(d: DealRow) {
   const db = await getDb();
-  const [brief, crm, list] = await Promise.all([
-    dealBrief(d),
+  const [crm, list] = await Promise.all([
     db.select({ name: offices.name }).from(offices).where(ne(offices.approval, "rejected")).limit(600),
     db.select({ name: dealInterest.name, firm: dealInterest.firm }).from(dealInterest).where(eq(dealInterest.dealId, d.id)),
   ]);
-  const known = [...new Set([...crm.map((x) => x.name), ...list.flatMap((x) => [x.name, x.firm ?? ""])].filter(Boolean))];
-  const out = await runModel(INVESTORS, `Today is ${new Date().toISOString().slice(0, 10)}.\nThe deal:\n${JSON.stringify(brief)}\n\nAlready in our CRM (leave these out): ${known.join("; ").slice(0, 12000)}\n\nFind the investors now. Output the JSON object only.`, 20, userId);
+  return [...new Set([...crm.map((x) => x.name), ...list.flatMap((x) => [x.name, x.firm ?? ""])].filter(Boolean))];
+}
+async function investorsJob(d: DealRow): Promise<Job> {
+  const [brief, known] = await Promise.all([dealBrief(d), knownInvestors(d)]);
+  return { system: INVESTORS, maxSearches: 20, prompt: `Today is ${new Date().toISOString().slice(0, 10)}.\nThe deal:\n${JSON.stringify(brief)}\n\nAlready in our CRM (leave these out): ${known.join("; ").slice(0, 12000)}\n\nFind the investors now. Output the JSON object only.` };
+}
+async function investorsApply(d: DealRow, out: Record<string, unknown>): Promise<InvestorsReport> {
+  const known = await knownInvestors(d);
   const investors = arr(out.investors).map((x) => {
     const o = (x ?? {}) as Record<string, unknown>;
     return { name: str(o.name, 160), type: str(o.type, 40), city: str(o.city, 80), ticket: str(o.ticket, 80), why: str(o.why, 400), evidence: str(o.evidence, 400), contact: str(o.contact, 200), website: str(o.website, 300), source: str(o.source, 400), fit: Math.max(1, Math.min(100, Math.round(num(o.fit) ?? 50))) };
@@ -122,9 +117,11 @@ Return ONLY one JSON object:
   "risks": string[] (4-6),
   "sources": { "title": string, "url": string }[] }`;
 
-async function runCompetitive(d: DealRow, userId: number): Promise<CompetitiveReport> {
+async function competitiveJob(d: DealRow): Promise<Job> {
   const brief = await dealBrief(d);
-  const out = await runModel(COMPETITIVE, `Today is ${new Date().toISOString().slice(0, 10)}.\nThe deal:\n${JSON.stringify(brief)}\n\nWrite the report now. Output the JSON object only.`, 18, userId);
+  return { system: COMPETITIVE, maxSearches: 18, prompt: `Today is ${new Date().toISOString().slice(0, 10)}.\nThe deal:\n${JSON.stringify(brief)}\n\nWrite the report now. Output the JSON object only.` };
+}
+function competitiveApply(out: Record<string, unknown>): CompetitiveReport {
   const m = (out.market ?? {}) as Record<string, unknown>, sub = (out.subject ?? {}) as Record<string, unknown>;
   const list = (v: unknown, n = 400) => arr(v).map((x) => str(x, n)).filter(Boolean);
   return {
@@ -152,10 +149,12 @@ Return ONLY one JSON object:
   "questions": string[] (8-12 questions to send the company, most important first),
   "redFlags": string[] (0-6, only real findings with their source) }`;
 
-async function runDd(d: DealRow, userId: number): Promise<DdAi> {
+async function ddJob(d: DealRow): Promise<Job> {
   const brief = await dealBrief(d);
   const items = DD.flatMap((s) => s.items.map((i) => `${i.key}: ${s.label} / ${i.label} (${i.hint})`));
-  const out = await runModel(DD_AI, `Today is ${new Date().toISOString().slice(0, 10)}.\nThe deal:\n${JSON.stringify(brief)}\n\nThe checklist (key: section / item (what to check)):\n${items.join("\n")}\n\nDo the first pass now. Output the JSON object only.`, 15, userId);
+  return { system: DD_AI, maxSearches: 15, prompt: `Today is ${new Date().toISOString().slice(0, 10)}.\nThe deal:\n${JSON.stringify(brief)}\n\nThe checklist (key: section / item (what to check)):\n${items.join("\n")}\n\nDo the first pass now. Output the JSON object only.` };
+}
+function ddApply(out: Record<string, unknown>): DdAi {
   const raw = (out.items ?? {}) as Record<string, Record<string, unknown>>;
   const keys = new Set(DD.flatMap((s) => s.items.map((i) => i.key)));
   const res: DdAi["items"] = {};
@@ -170,29 +169,78 @@ async function runDd(d: DealRow, userId: number): Promise<DdAi> {
 // ---------------------------------------------------------------- running and reading
 export const KIND_LABEL: Record<ResearchKind, string> = { investors: "Prospective investors", competitive: "Competitive report", dd_ai: "Diligence first pass", outreach: "Outreach drafts", pack: "Investor pack" };
 
-/** Starts a run row; returns null when one of the same kind is already running (started in the last 10 minutes). */
-export async function startRun(dealId: number, kind: ResearchKind, by: { id: number; name: string }) {
+/** Every kind the research assistant can be asked for: the five research runs plus a deal room's peer comparison draft. */
+export type JobKind = ResearchKind | "peers";
+export const JOB_LABEL: Record<JobKind, string> = { ...KIND_LABEL, peers: "Peer comparison draft" };
+const STALE = 7 * 864e5; // a request nobody picked up in a week is shown as lapsed and may be queued again
+
+/** Queues a request for the research assistant. Returns null when the same request is already waiting on this deal. */
+export async function queueRun(dealId: number, kind: JobKind, by: { id: number; name: string }) {
   const db = await getDb();
   const [busy] = await db.select({ id: dealResearch.id, at: dealResearch.createdAt }).from(dealResearch)
-    .where(and(eq(dealResearch.dealId, dealId), eq(dealResearch.kind, kind), eq(dealResearch.status, "running"))).orderBy(desc(dealResearch.createdAt)).limit(1);
-  if (busy && Date.now() - +busy.at < 10 * 60e3) return null;
-  const [row] = await db.insert(dealResearch).values({ dealId, kind, status: "running", userId: by.id, who: by.name }).returning({ id: dealResearch.id });
+    .where(and(eq(dealResearch.dealId, dealId), eq(dealResearch.kind, kind), inArray(dealResearch.status, ["queued", "running"]))).orderBy(desc(dealResearch.createdAt)).limit(1);
+  if (busy && Date.now() - +busy.at < STALE) return null;
+  const [row] = await db.insert(dealResearch).values({ dealId, kind, status: "queued", userId: by.id, who: by.name }).returning({ id: dealResearch.id });
   return row.id;
 }
 
-export async function finishRun(runId: number, dealId: number, kind: ResearchKind, by: { id: number; name: string }) {
+/** The instructions for one kind on one deal, or a reason to skip it (outreach with nobody left to write to). */
+async function jobFor(kind: JobKind, d: DealRow): Promise<Job | { skip: string }> {
+  if (kind === "investors") return investorsJob(d);
+  if (kind === "competitive") return competitiveJob(d);
+  if (kind === "dd_ai") return ddJob(d);
+  if (kind === "outreach") return (await import("@/lib/outreach")).outreachJob(d);
+  if (kind === "pack") return (await import("@/lib/pack")).packJob(d);
+  return (await import("@/lib/peer-draft")).peerJob(d);
+}
+
+/** Waiting requests, oldest first, each with what the assistant must do. Skippable ones are closed here and left out. */
+export async function queuedJobs(limit = 6) {
   const db = await getDb();
+  const rows = await db.select().from(dealResearch).where(eq(dealResearch.status, "queued")).orderBy(dealResearch.createdAt).limit(40);
+  const out: { id: number; kind: JobKind; label: string; company: string; requestedBy: string | null; requestedAt: Date; job: Job }[] = [];
+  for (const r of rows) {
+    if (out.length >= limit) break;
+    const [d] = await db.select().from(deals).where(eq(deals.id, r.dealId));
+    if (!d) { await failJob(r.id, "Deal not found."); continue; }
+    const kind = r.kind as JobKind;
+    const job = await jobFor(kind, d).catch((e: Error) => ({ skip: e.message }));
+    if ("skip" in job) { await db.update(dealResearch).set({ status: "done", data: { drafted: 0, note: job.skip }, finishedAt: new Date() }).where(eq(dealResearch.id, r.id)); continue; }
+    out.push({ id: r.id, kind, label: JOB_LABEL[kind] ?? kind, company: d.company, requestedBy: r.who, requestedAt: r.createdAt, job });
+  }
+  return { jobs: out, waiting: rows.length };
+}
+
+export async function failJob(id: number, error: string) {
+  const db = await getDb();
+  await db.update(dealResearch).set({ status: "failed", error: error.slice(0, 500), finishedAt: new Date() }).where(eq(dealResearch.id, id));
+}
+
+/** Stores the assistant's answer to one queued request, checked and shaped exactly as the old in-site runs were. */
+export async function saveJob(id: number, answer: unknown, by: { id: number; name: string }) {
+  const db = await getDb();
+  const [row] = await db.select().from(dealResearch).where(eq(dealResearch.id, id));
+  if (!row || !["queued", "running"].includes(row.status)) return { error: "No waiting request with that id." };
+  const [d] = await db.select().from(deals).where(eq(deals.id, row.dealId));
+  if (!d) { await failJob(id, "Deal not found."); return { error: "Deal not found." }; }
+  const kind = row.kind as JobKind, who = { id: row.userId ?? by.id, name: row.who ?? by.name };
   try {
-    const [d] = await db.select().from(deals).where(eq(deals.id, dealId));
-    if (!d) throw new Error("Deal not found");
-    const data: Record<string, unknown> = kind === "investors" ? await runInvestors(d, by.id) : kind === "competitive" ? await runCompetitive(d, by.id)
-      : kind === "outreach" ? await (await import("@/lib/outreach")).draftOutreach(d, by) : kind === "pack" ? await (await import("@/lib/pack")).writePack(d, by.id) : await runDd(d, by.id);
-    await db.update(dealResearch).set({ status: "done", data, finishedAt: new Date() }).where(eq(dealResearch.id, runId));
+    const out = parseOut(answer);
+    if (kind === "peers") {
+      const c = await (await import("@/lib/peer-draft")).applyPeer(d.id, out, who);
+      await db.update(dealResearch).set({ status: "done", data: { peers: c.companies.length - 1 }, finishedAt: new Date() }).where(eq(dealResearch.id, id));
+      return { ok: true, id, kind, company: d.company, peers: c.companies.length - 1 };
+    }
+    const data: Record<string, unknown> = kind === "investors" ? await investorsApply(d, out) : kind === "competitive" ? competitiveApply(out)
+      : kind === "outreach" ? await (await import("@/lib/outreach")).applyOutreach(d, out) : kind === "pack" ? (await import("@/lib/pack")).applyPack(out) : ddApply(out);
+    await db.update(dealResearch).set({ status: "done", data, finishedAt: new Date() }).where(eq(dealResearch.id, id));
     const what = kind === "investors" ? `${(data as InvestorsReport).investors.length} prospective investors found` : kind === "competitive" ? `competitive report written (${(data as CompetitiveReport).competitors.length} competitors)`
       : kind === "outreach" ? `outreach emails drafted for ${data.drafted} investors, waiting for approval` : kind === "pack" ? "investor pack written" : "diligence first pass done";
-    await db.insert(deskNotes).values({ dealId, body: `Research: ${what}. See Research and diligence on the deal page.`, userId: by.id, who: `${by.name} (AI research)` }).catch(() => 0);
+    await db.insert(deskNotes).values({ dealId: d.id, body: `Research: ${what}. See Research and diligence on the deal page.`, userId: who.id, who: `${who.name} (research assistant)` }).catch(() => 0);
+    return { ok: true, id, kind, company: d.company, result: what };
   } catch (e) {
-    await db.update(dealResearch).set({ status: "failed", error: (e as Error).message.slice(0, 500), finishedAt: new Date() }).where(eq(dealResearch.id, runId));
+    await failJob(id, (e as Error).message);
+    return { error: (e as Error).message, id };
   }
 }
 
@@ -210,6 +258,7 @@ export async function researchFor(dealId: number) {
     dd: { latest: latest("dd_ai"), done: lastDone("dd_ai"), sheet: (sheetRow?.data as DdSheet | undefined) ?? null, sheetId: sheetRow?.id ?? null },
     outreach: { latest: latest("outreach"), done: lastDone("outreach") },
     pack: { latest: latest("pack"), done: lastDone("pack") },
-    running: rows.some((r) => r.status === "running" && Date.now() - +r.createdAt < 10 * 60e3),
+    running: false,
+    queued: rows.filter((r) => r.status === "queued").map((r) => r.kind),
   };
 }

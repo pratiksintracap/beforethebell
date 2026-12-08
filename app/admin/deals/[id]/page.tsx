@@ -67,8 +67,8 @@ export default async function EditDeal({ params, searchParams }: { params: Promi
       <p className="fine" style={{ marginBottom: 16 }}>Lists take one item per line, with fields separated by a vertical bar ( | ). Statuses are done, in progress or pending. Never put the floor valuation, fees or confidential process detail anywhere here.</p>
 
       <form method="post" action={`/api/admin/peers/${d.id}`} className="adm-aidraft">
-        <button className="btn sm" type="submit">Draft the peer comparison with the AI analyst</button>
-        <span className="fine">Uses the figures in this room and looks up listed peers on the web. Takes a few minutes; the draft waits in the Peer comparison box below until you save.</span>
+        <button className="btn sm" type="submit">Queue a peer comparison draft</button>
+        <span className="fine">The research assistant (weekday mornings) uses the figures in this room and looks up listed peers on the web. The draft waits in the Peer comparison box below until you save.</span>
       </form>
       <form action={saveDeal} className="form adm-form">
         <input type="hidden" name="id" value={d.id} />

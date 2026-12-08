@@ -7,7 +7,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { dealResearch, deals } from "@/db/schema";
-import { runModel, type CompetitiveReport } from "@/lib/research";
+import type { CompetitiveReport, Job } from "@/lib/research";
 import { DD, ddItems, ddProgress, type DdSheet } from "@/lib/dd";
 import type { RoomContent } from "@/lib/types";
 import { DESK_EMAIL, SITE_URL } from "@/lib/site";
@@ -25,14 +25,19 @@ Return ONLY one JSON object:
   "market": string (2-3 sentences on the market and where the company sits),
   "faq": { "q": string, "a": string }[] (6-8 questions a careful investor asks, answered factually in 1-3 sentences; include the hard ones: audit status, margins against peers, customer concentration, listing timeline, use of money, exit) }`;
 
-export async function writePack(d: DealRow, userId: number): Promise<PackText & Record<string, unknown>> {
+/** The research assistant's instructions for the pack text. */
+export async function packJob(d: DealRow): Promise<Job> {
   const db = await getDb();
   const [comp] = await db.select({ data: dealResearch.data }).from(dealResearch)
     .where(and(eq(dealResearch.dealId, d.id), eq(dealResearch.kind, "competitive"), eq(dealResearch.status, "done"))).orderBy(desc(dealResearch.createdAt)).limit(1);
   const r = (d.room ?? {}) as RoomContent;
   const room = { company: d.company, structure: d.category, round: d.roundLabel ?? r.round, preMoney: d.preMoney, listing: d.listingLabel, lede: r.lede, why: r.why,
     snapshot: r.snapshot, fin: r.fin, terms: r.terms, risks: r.risks, path: r.path, feed: r.feed?.slice(0, 6) };
-  const out = await runModel(SYSTEM, `Deal room:\n${JSON.stringify(room).slice(0, 16000)}\n\nDesk research (internal):\n${JSON.stringify(comp?.data ?? {}).slice(0, 14000)}\n\nWrite the pack text now. Output the JSON object only.`, 0, userId);
+  return { system: SYSTEM, maxSearches: 0, prompt: `Deal room:\n${JSON.stringify(room).slice(0, 16000)}\n\nDesk research (internal):\n${JSON.stringify(comp?.data ?? {}).slice(0, 14000)}\n\nWrite the pack text now. Output the JSON object only.` };
+}
+
+/** The pack text, checked and trimmed, from the assistant's answer. */
+export function applyPack(out: Record<string, unknown>): PackText & Record<string, unknown> {
   const s = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const list = (v: unknown, n: number) => (Array.isArray(v) ? v.map((x) => s(x, n)).filter(Boolean) : []);
   return {

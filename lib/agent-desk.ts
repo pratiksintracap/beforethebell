@@ -258,8 +258,9 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
   }
   // { action: "listing", company, label?, month?: "YYYY-MM", note?, scenarioMonths? } — a pre-IPO deal's target listing:
   // the card label, the month the progress bar runs to, the note under it, and the months in the room's exit scenario.
-  // { action: "research", company, kind: "investors"|"competitive"|"dd_ai" } — starts a research run on a deal (prospective
-  // investors from the web, competitive report, or diligence first pass); it finishes in the background in a few minutes.
+  // { action: "research", company, kind: "investors"|"competitive"|"dd_ai"|"outreach"|"pack"|"peers" } — queues a request for
+  // the research assistant (prospective investors, competitive report, diligence first pass, outreach drafts, investor pack,
+  // or the room's peer comparison draft); it is done on the assistant's next run (ai_jobs below).
   // { action: "research_get", company, kind? } — the latest finished run of each kind, and the diligence checklist sheet.
   if (b.action === "research" || b.action === "research_get") {
     const d = await findDeal(s(b.company, 120));
@@ -272,17 +273,31 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
       const k = s(b.kind, 20);
       return ({ deal: d.company, ...(k ? { [k]: pick((r as unknown as Record<string, Parameters<typeof pick>[0]>)[k === "dd_ai" ? "dd" : k]) } : { investors: pick(r.investors), competitive: pick(r.competitive), dd: { ...pick(r.dd), sheet: r.dd.sheet } }) });
     }
-    const kind = s(b.kind, 20) as import("@/lib/research").ResearchKind;
-    if (!R.RESEARCH_KINDS.includes(kind)) return ({ error: "kind is investors, competitive or dd_ai." });
-    const { aiReady } = await import("@/lib/ai");
-    if (!aiReady()) return ({ error: "No AI key on the site." });
+    const kind = s(b.kind, 20) as import("@/lib/research").JobKind;
+    if (![...R.RESEARCH_KINDS, "peers"].includes(kind)) return ({ error: "kind is investors, competitive, dd_ai, outreach, pack or peers." });
     const team = await deskMembers();
     const by = team.find((u) => u.role === "admin") ?? team[0];
-    const run = await R.startRun(d.id, kind, { id: by.id, name: "Assistant" });
-    if (!run) return ({ ok: true, running: true, note: "Already running." });
-    const job = () => R.finishRun(run, d.id, kind, { id: by.id, name: "Assistant" });
-    try { const { after } = await import("next/server"); after(job); } catch { void job(); }
-    return ({ ok: true, started: kind, deal: d.company, runId: run });
+    const run = await R.queueRun(d.id, kind, { id: by.id, name: "Assistant" });
+    if (!run) return ({ ok: true, queued: true, note: "Already queued." });
+    return ({ ok: true, queued: kind, deal: d.company, runId: run, note: "The research assistant runs it on its next weekday-morning run (or now, if this is that run: read ai_jobs)." });
+  }
+  // The research assistant's queue. The site makes no AI calls for research or peer drafts; the scheduled assistant does them.
+  // { action: "ai_jobs", limit? } — waiting requests, oldest first: [{ id, kind, label, company, requestedBy, requestedAt,
+  //   job: { system, prompt, maxSearches } }] and how many wait in all. Do each job exactly as its system text says.
+  // { action: "ai_job_save", id, data } — the answer (one JSON object, as the job asks) for one request; it is checked and
+  //   stored as the deal's research (or the room's peer comparison draft). { action: "ai_job_save", id, error } marks it failed.
+  if (b.action === "ai_jobs") {
+    const R = await import("@/lib/research");
+    return R.queuedJobs(Math.min(10, Math.max(1, Number(b.limit) || 6)));
+  }
+  if (b.action === "ai_job_save") {
+    const R = await import("@/lib/research");
+    const id = Number(b.id);
+    if (!Number.isInteger(id) || id <= 0) return ({ error: "Give the job id." });
+    if (b.error) { await R.failJob(id, `Research assistant: ${s(b.error, 400)}`); return ({ ok: true, id, failed: true }); }
+    const team = await deskMembers();
+    const by = team.find((u) => u.role === "admin") ?? team[0];
+    return R.saveJob(id, b.data, { id: by.id, name: "Assistant" });
   }
   // { action: "sell_sheet" } — every live pre-IPO deal with the numbers a salesperson needs (terms, price, financials,
   // multiples), for the desk's sell sheet. Desk only; read-only.

@@ -33,6 +33,12 @@ const PRICE_IN = () => Number(process.env.AI_PRICE_IN || 2), PRICE_OUT = () => N
 export const costOf = (u: { inputTokens: number; outputTokens: number; searches: number }) =>
   (u.inputTokens * PRICE_IN() + u.outputTokens * PRICE_OUT()) / 1e6 + u.searches * 0.01;
 
+/** The analyst's monthly cap in US$: the budget set in Settings, never above the hard ceiling (AI_MONTHLY_CAP_USD, default
+ *  $10). The analyst is the only thing on the site that calls the API key; research and peer drafts are done by the
+ *  scheduled research assistant instead. */
+export const HARD_CAP = () => Math.max(0, Number(process.env.AI_MONTHLY_CAP_USD || 10));
+export const aiCap = (setting: string | number | null | undefined) => { const b = Number(setting) || 0; return b > 0 ? Math.min(b, HARD_CAP()) : HARD_CAP(); };
+
 /** Estimated spend since the 1st of this month (IST), in US$. */
 export async function monthSpend() {
   const now = new Date(Date.now() + 5.5 * 36e5);
