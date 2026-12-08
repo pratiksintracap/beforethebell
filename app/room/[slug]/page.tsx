@@ -8,7 +8,6 @@ import { getDeal, listDeals, signedDealIds, roomAccess, docAccess, type Deal } f
 import { getDb } from "@/lib/db";
 import { audit, dealPrefs, documents, interests, passes, questions } from "@/db/schema";
 import { Donut, Bars, HBars, Timeline, barSeries } from "@/components/Charts";
-import { ScoreBadge } from "@/components/Score";
 import { GateCard } from "@/components/Gate";
 import { Analyst } from "@/components/Analyst";
 import { aiReady, starters } from "@/lib/ai";
@@ -91,7 +90,7 @@ export default async function Room({ params }: P) {
             {others.length > 0 && <a className="btn sm ghost" href={hrefFor(prevD)} title={prevD.company} aria-label={`Previous deal: ${prevD.company}`}>‹</a>}
             <details className="ds-menu"><summary className="btn sm">Switch deal <span aria-hidden="true">▾</span></summary>
               <div className="ds-list">
-                {myRooms.length > 0 && <><span className="k">Your rooms</span>{myRooms.map((x) => <a key={x.id} href={`/room/${x.slug}`}><b>{x.company}{passedIds.has(x.id) && <> <span className="pill off">Passed</span></>}</b><small>{x.category}{x.score != null ? ` · Desk Score ${x.score.toFixed(1)}` : ""}</small></a>)}</>}
+                {myRooms.length > 0 && <><span className="k">Your rooms</span>{myRooms.map((x) => <a key={x.id} href={`/room/${x.slug}`}><b>{x.company}{passedIds.has(x.id) && <> <span className="pill off">Passed</span></>}</b><small>{x.category}</small></a>)}</>}
                 {rest.length > 0 && <><span className="k">{myRooms.length ? "Rest of the shelf" : "On the shelf"}</span>{rest.map((x) => <a key={x.id} href={hrefFor(x)}><b>{x.company}</b><small>{x.category}{x.open ? " · sign its NDA to open the room" : x.phase === "closed" ? " · round closed" : " · room not open yet"}</small></a>)}</>}
               </div>
             </details>
@@ -117,7 +116,6 @@ export default async function Room({ params }: P) {
                   {r.fill.note && <small>{r.fill.note}</small>}
                 </div>); })() : null}
               <div className="kv"><span>Status</span><b>{d.status}</b></div>
-              {d.score != null && <div className="kv"><span>Desk Score</span><b>{d.score.toFixed(1)} / 10</b></div>}
               <a className="btn primary" href={`/room/${d.slug}/summary`}>Deal summary (one page)</a>
             </div>
           </div>
@@ -142,8 +140,7 @@ export default async function Room({ params }: P) {
               ) : r.fin ? (
                 <div className="chart"><span className="k">{barSeries(r.fin).map((x) => x.label).join(" and ")} · {r.fin.unit}</span><Bars fin={r.fin} /></div>
               ) : null}
-              <div className="chart"><span className="k">Desk Score</span>
-                {d.score != null ? <ScoreBadge score={d.score} size="lg" /> : <p className="fine">The desk is completing its assessment.</p>}
+              <div className="chart">
                 {r.stake && (
                   <div className="stake" style={{ marginTop: 6 }}><span className="k">Stake on offer</span>
                     <div className="bar" role="img" aria-label={`${((r.stake.sizeCr / r.stake.postCr) * 100).toFixed(1)} percent of the company`}><i style={{ width: `${(r.stake.sizeCr / r.stake.postCr) * 100}%` }} /></div>

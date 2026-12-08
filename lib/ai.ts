@@ -48,7 +48,7 @@ const SECTIONS = ["overview", "financials", "valuation_and_peers", "round_and_te
 type Section = (typeof SECTIONS)[number];
 
 export const TOOLS: Anthropic.Messages.ToolUnion[] = [
-  { name: "list_deals", description: "Every company on the desk's shelf, with what this office may see: the anonymised sector, structure, target listing and Desk Score for all; company name, round size, pre-money and P/E once the office is approved; and whether this office has signed that company's NDA (only then can its room be read).", input_schema: { type: "object", properties: {} } },
+  { name: "list_deals", description: "Every company on the desk's shelf, with what this office may see: the anonymised sector, structure, target listing for all; company name, round size, pre-money and P/E once the office is approved; and whether this office has signed that company's NDA (only then can its room be read).", input_schema: { type: "object", properties: {} } },
   { name: "get_room", description: "Read a deal room this office has opened (signed NDA). Sections: overview (company, why it is on the desk, snapshot, stake on offer), financials (P&L table, P/E, scenario inputs), valuation_and_peers (multiples, listed peer set), round_and_terms (terms, price, shares, post-money, largest allocation, commitments), risks, ipo_path (listing milestones), diligence (the desk's checks and status). Ask for only the sections you need.", input_schema: { type: "object", properties: { slug: { type: "string", description: "The deal's slug from list_deals" }, sections: { type: "array", items: { type: "string", enum: [...SECTIONS] } } }, required: ["slug"] } },
   { name: "get_questions", description: "Questions offices asked in a room this office has opened, with the promoter's or desk's answers.", input_schema: { type: "object", properties: { slug: { type: "string" } }, required: ["slug"] } },
   { name: "get_documents", description: "Documents listed in a room this office has opened (titles and types; the analyst cannot read their contents).", input_schema: { type: "object", properties: { slug: { type: "string" } }, required: ["slug"] } },
@@ -59,7 +59,7 @@ export const TOOLS: Anthropic.Messages.ToolUnion[] = [
 function room(d: Deal, sections: Section[]) {
   const r = d.room, out: Record<string, unknown> = { company: d.company, slug: d.slug };
   const want = (s: Section) => !sections.length || sections.includes(s);
-  if (want("overview")) Object.assign(out, { sector: d.title, structure: d.category, targetListing: `${d.listingLabel}${d.listingNote ? `, ${d.listingNote}` : ""}`, deskScore: d.score, asOf: d.asOf, lede: r.lede, whyOnTheDesk: r.why, snapshot: r.snapshot, highlight: r.highlight, stakeOnOffer: r.stake });
+  if (want("overview")) Object.assign(out, { sector: d.title, structure: d.category, targetListing: `${d.listingLabel}${d.listingNote ? `, ${d.listingNote}` : ""}`, asOf: d.asOf, lede: r.lede, whyOnTheDesk: r.why, snapshot: r.snapshot, highlight: r.highlight, stakeOnOffer: r.stake });
   if (want("financials")) Object.assign(out, { financials: r.fin, pe: r.pe, scenario: r.scenario });
   if (want("valuation_and_peers")) Object.assign(out, { multiples: r.multiples, pe: r.pe, peers: r.peers, preMoney: d.preMoney, peLabel: d.peLabel, peerComparison: peerCompareFor(d.slug, r.compare) });
   if (want("round_and_terms")) Object.assign(out, { round: r.round, committed: r.committed, terms: r.terms.filter((t) => !NO_FLOOR.test(t.k + " " + t.v)), stakeOnOffer: r.stake,
@@ -75,7 +75,7 @@ async function runTool(c: Ctx, name: string, input: Record<string, unknown>): Pr
   const locked = (d: Deal | undefined) => !d ? "No deal with that slug is on the desk." : !canOpen(c, d) ? `This office has not signed ${c.names ? d.company : "this company"}'s NDA, so its room is closed to the analyst too. Suggest signing the NDA from the dashboard to open it.` : null;
   if (name === "list_deals") {
     return { label: "Looking at the shelf", text: JSON.stringify(c.deals.map((d) => ({
-      slug: d.slug, sector: d.title, structure: d.category, targetListing: d.listingLabel, deskScore: d.score, roomOpenToThisOffice: canOpen(c, d),
+      slug: d.slug, sector: d.title, structure: d.category, targetListing: d.listingLabel, roomOpenToThisOffice: canOpen(c, d),
       ...(c.names ? { company: d.company, round: d.roundLabel, preMoney: d.preMoney, peTrailingForward: d.peLabel } : { company: "(shown once the desk approves the office)" }),
     }))) };
   }

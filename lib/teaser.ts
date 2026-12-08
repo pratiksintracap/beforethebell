@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 type TeaserDeal = { slug: string; title: string; category: string; headline: string; listingLabel: string; score: number | null; company: string };
 
 /**
- * A blind teaser for forwarding on WhatsApp: the anonymised title, structure, one-liner, target listing and Desk Score,
+ * A blind teaser for forwarding on WhatsApp: the anonymised title, structure, one-liner, target listing,
  * with the sharer's invite code so a registration is credited to them. Never the company's name, round size or price.
  */
 export function teaser(d: TeaserDeal, refCode?: string | null) {
@@ -11,7 +11,7 @@ export function teaser(d: TeaserDeal, refCode?: string | null) {
   const lines = [
     `A pre-IPO company on Before the Bell: ${d.title} (${d.category}).`,
     d.headline,
-    `Target listing: ${d.listingLabel}.${d.score != null ? ` Desk Score ${d.score.toFixed(1)}/10.` : ""}`,
+    `Target listing: ${d.listingLabel}.`,
     `The company's name, round and pitch deck open to approved investors: ${url}`,
   ];
   let text = lines.filter(Boolean).join("\n\n");

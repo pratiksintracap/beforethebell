@@ -253,7 +253,6 @@ export default async function Dashboard({ searchParams }: P) {
               <div><dt>Pre-money</dt><dd>{d.preMoney || "—"}</dd></div>
               <div><dt>P/E</dt><dd>{d.peLabel || "—"}</dd></div>
               <div><dt>Listing</dt><dd>{d.listingLabel}{d.listingNote ? ` · ${d.listingNote}` : ""}</dd></div>
-              {d.score != null && <div><dt>Desk Score</dt><dd>{d.score.toFixed(1)}</dd></div>}
             </dl>
             <div className="dr-acts">
               {primary && (primary.deck
@@ -596,9 +595,9 @@ export default async function Dashboard({ searchParams }: P) {
               <div><button className="btn" type="submit">Save</button></div>
             </form>
           )}
-          <span className="k">Highest Desk Scores on the shelf</span>
+          <span className="k">Open on the shelf</span>
           <ul className="roomlist">{[...deals].filter((d) => d.open).sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 3).map((d) => (
-            <li key={d.id}><div><b>{d.company}</b><small>{d.category}{d.score != null ? ` · Desk Score ${d.score.toFixed(1)}` : ""}</small></div>{deckDeals.has(d.id) ? <a className="btn sm primary" href={`/deals/${d.slug}#deck`}>Pitch deck</a> : <a className="btn sm primary" href={`/deals/${d.slug}#sign`}>Sign NDA</a>}</li>))}</ul>
+            <li key={d.id}><div><b>{d.company}</b><small>{d.category}</small></div>{deckDeals.has(d.id) ? <a className="btn sm primary" href={`/deals/${d.slug}#deck`}>Pitch deck</a> : <a className="btn sm primary" href={`/deals/${d.slug}#sign`}>Sign NDA</a>}</li>))}</ul>
           <p className="fine" style={{ marginTop: 12 }}>Tell the desk what you look for in <a href="#Profile" data-close-welcome="">your investment profile</a> and the shelf will mark the deals that fit.</p>
           <form method="dialog"><button className="btn ghost sm">I&apos;ll look around first</button></form>
         </dialog>

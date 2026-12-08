@@ -20,7 +20,7 @@ type Step = { key: string; anchor: "register" | "approved"; days: number; name: 
   subject: (c: Ctx) => string; preheader: (c: Ctx) => string; body: (c: Ctx) => string; skip?: (c: Ctx) => string | null; signature?: string };
 
 const first = (c: Ctx) => c.user.name.split(" ")[0];
-const dealList = (list: Ctx["deals"]) => list.map((d) => E.deal(d.title, `${d.category} · target listing ${d.listingLabel}`, d.score, `/deals/${d.slug}`)).join("");
+const dealList = (list: Ctx["deals"]) => list.map((d) => E.deal(d.title, `${d.category} · target listing ${d.listingLabel}`, null, `/deals/${d.slug}`)).join("");
 
 export const SERIES: Step[] = [
   { key: "welcome", anchor: "register", days: 0, name: "Welcome", purpose: "Confirms the registration and says what happens next",
@@ -39,7 +39,7 @@ export const SERIES: Step[] = [
     preheader: () => "Names, rounds and valuations are open. Sign a company's NDA on screen to open its room.",
     body: (c) => E.h("Your office is approved")
       + E.p(`${first(c)}, the desk has approved <b>${c.office.name}</b>. Every company on the desk now opens to you by name, with its round, valuation and trailing and forward P/E.`)
-      + E.p("The highest Desk Scores on the desk today:") + dealList(c.deals.slice(0, 3))
+      + E.p("On the desk today:") + dealList(c.deals.slice(0, 3))
       + E.p("To open a company's deal room, sign its NDA on screen. Each NDA covers that one company, and the signed copy is emailed to you as a PDF.")
       + E.btn("See every company by name", "/deals") },
   { key: "first_room", anchor: "approved", days: 2, name: "Open your first room", purpose: "Nudge to sign a first NDA",
@@ -50,17 +50,17 @@ export const SERIES: Step[] = [
       return E.h("Your first deal room is one signature away")
         + E.p(`${first(c)}, every company on the desk has a deal room laid out the same way, so you can compare them side by side. Inside each one:`)
         + E.list(["Audited numbers and projections, side by side", "The round, the terms and the path to listing", "The risks the desk sees, in plain words, with the source", "The data room, and questions to the promoter answered for every office"])
-        + (d ? E.p("A good place to start is the highest-scored company on the desk:") + dealList([d]) : "")
+        + (d ? E.p("A good place to start:") + dealList([d]) : "")
         + E.btn("Open a deal room", d ? `/deals/${d.slug}` : "/deals"); } },
-  { key: "how_we_pick", anchor: "approved", days: 5, name: "How a company gets on the desk", purpose: "Builds trust in the curation and the Desk Score",
+  { key: "how_we_pick", anchor: "approved", days: 5, name: "How a company gets on the desk", purpose: "Builds trust in the curation",
     subject: () => "How a company gets on the desk",
-    preheader: () => "Site and plant visits, customer orders vetted, and a Desk Score for every company.",
+    preheader: () => "Promoter meetings, site and plant visits, and customer orders vetted before a company gets a room.",
     body: (c) => E.h("Vetted before you see it")
       + E.p(`${first(c)}, most companies the desk meets never reach you. Before one gets a room, the desk does its own diligence on it:`)
       + E.list(["Promoter and management meetings", "Site, factory and plant visits", "Customer orders verified, and customer and supplier feedback taken", "Audited numbers reconciled across sources, and the valuation set against listed peers"])
-      + E.p("Every company then carries a <b>Desk Score</b> out of 10: the desk's own view of how strongly it fits a first institutional round ahead of its listing. It is not a rating or a recommendation; the findings behind it are in the room.")
+      + E.p("What the desk found, the risks it sees and the documents behind them are all in the company's room, under NDA.")
       + E.p("Before the Bell is operated by SintraCap, a family office that invests its own capital.")
-      + E.btn("See the scores on the desk", "/deals") },
+      + E.btn("See the companies on the desk", "/deals") },
   { key: "team_app", anchor: "approved", days: 9, name: "Your team, and the app", purpose: "Add CIO/CFO/CA; install the app",
     subject: () => "Bring your CIO, CFO or CA, and put the desk on your phone",
     preheader: () => "Add your team as viewers, and install the app in a few taps.",

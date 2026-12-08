@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { getDeal, roomAccess } from "@/lib/deals";
 import { Bars, barSeries } from "@/components/Charts";
-import { ScoreBadge } from "@/components/Score";
 import { GateCard } from "@/components/Gate";
 import { isDesk } from "@/lib/perm";
 
@@ -33,7 +32,6 @@ export default async function Summary({ params }: P) {
         <section><h2>Numbers</h2>
           <div className="charts even" style={{ marginBottom: 12 }}>
             {r.fin && <div className="chart"><span className="k">{barSeries(r.fin).map((x) => x.label).join(" and ")} · {r.fin.unit}</span><Bars fin={r.fin} /></div>}
-            {d.score != null && <div className="chart"><span className="k">Desk Score</span><ScoreBadge score={d.score} /></div>}
           </div>
           <div className="snap compact">{r.snapshot.map((s, i) => <div key={i} className="snapcell"><span className="k">{s.k}</span><b>{s.v}</b>{s.s && <small>{s.s}</small>}</div>)}</div>
           {r.multiples.length > 0 && <div className="snap compact" style={{ marginTop: 10 }}>{r.multiples.map((s, i) => <div key={i} className="snapcell"><span className="k">{s.k}</span><b>{s.v}</b></div>)}</div>}

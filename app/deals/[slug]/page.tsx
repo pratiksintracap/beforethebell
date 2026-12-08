@@ -4,7 +4,6 @@ import { pageMeta, crumbsLd, ld } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { getDeal, listDeals, signedDealIds, canSeeNames } from "@/lib/deals";
-import { ScoreBadge } from "@/components/Score";
 import { Journey } from "@/components/Journey";
 import { Founders } from "@/components/Founders";
 import { getDb } from "@/lib/db";
@@ -136,18 +135,6 @@ export default async function Overview({ params }: P) {
           })}</ul>
         )}
         <Journey at={layer} slug={d.slug} canSign={canSign} open={d.open} />
-      </section>
-
-      <section className="sec tight" style={{ paddingTop: 0 }} id="desk-score">
-        <div className="sec-head rv inview"><div>
-          <span className="eyebrow">Curated by the desk</span>
-          <h2 style={{ fontSize: 26 }}>How this company scores</h2>
-          <p>Before it gets a room, every company goes through Before the Bell&apos;s proprietary diligence: site, factory and plant visits, customer orders verified, customer and supplier feedback taken and the numbers reconciled. The findings, the risks and the documents behind the score open in the room, under NDA. The desk invests its own capital in every company it lists.</p>
-        </div></div>
-        <div className="chart rv inview">
-          {d.score != null ? <ScoreBadge score={d.score} /> : <p className="fine">The desk is completing its assessment of this company.</p>}
-          {d.asOf && <p className="fine" style={{ marginTop: 10 }}>As of {d.asOf}.</p>}
-        </div>
       </section>
 
       {others.length > 0 && (

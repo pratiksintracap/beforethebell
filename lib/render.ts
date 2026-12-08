@@ -38,9 +38,8 @@ export function scoreSvg(score: number, px = 44) {
 }
 
 /** The score line on a deal card (replaces the old checks and risks counts). */
-export function scoreHtml(d: Pick<Deal, "score">) {
-  if (d.score == null) return `<div class="pscore none"><span class="pk">Desk Score</span><span class="ps">Assessment in progress</span></div>`;
-  return `<div class="pscore" title="${esc(SCORE_NOTE)}">${scoreSvg(d.score)}<div><span class="pk">Desk Score</span><span class="ps"><b>${d.score.toFixed(1)}</b> / 10 · proprietary</span></div></div>`;
+export function scoreHtml(_d: Pick<Deal, "score">) {
+  return ""; // The Desk Score is retired from every page (Dec 2026).
 }
 
 const SAVE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.5L5 17z"></path></svg>';
