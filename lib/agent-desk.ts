@@ -367,9 +367,8 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     const d = await findDeal(s(b.company, 200)), to = s(b.newName, 200);
     if (!d || d === "ambiguous") return ({ error: "Name one deal (or use #id)." });
     if (!to) return ({ error: "Give newName." });
-    const [row] = await db.select({ company: deals.company, headline: deals.headline }).from(deals).where(eq(deals.id, d.id));
-    const from = row.company, swap = (v: string | null) => (v ? v.split(from).join(to) : v);
-    await db.update(deals).set({ company: to, headline: swap(row.headline) ?? "" }).where(eq(deals.id, d.id));
+    const from = d.company, swap = (v: string | null) => (v ? v.split(from).join(to) : v);
+    await db.update(deals).set({ company: to, headline: sql`replace(${deals.headline}, ${from}, ${to})` }).where(eq(deals.id, d.id));
     const open = await db.select({ id: tasks.id, title: tasks.title, notes: tasks.notes }).from(tasks).where(and(eq(tasks.dealId, d.id), eq(tasks.status, "open")));
     let n = 0;
     for (const t of open) if (t.title.includes(from) || (t.notes ?? "").includes(from)) { await db.update(tasks).set({ title: swap(t.title)!, notes: swap(t.notes) }).where(eq(tasks.id, t.id)); n++; }
