@@ -4,7 +4,7 @@ import ART from "@/lib/deal-art.json";
 import "server-only";
 import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { audit, deals, leads, offices, questions, tasks, users } from "@/db/schema";
+import { audit, deals, deskNotes, leads, offices, questions, tasks, users } from "@/db/schema";
 import { asStage, dealKind, istDay, stageLabel } from "@/lib/stages";
 import { log } from "@/lib/auth";
 import { deskDeals, deskMembers } from "@/lib/desk";
@@ -360,6 +360,22 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await db.update(tasks).set({ status: "done", doneAt: new Date(), doneBy: WHO.name, ...(note ? { notes: [t.notes, note].filter(Boolean).join("\n") } : {}) }).where(eq(tasks.id, t.id));
     await log(WHO, `Assistant finished the task "${t.title}"${note ? `: ${note}` : ""}`, t.dealId, { entity: "task", entityId: t.id });
     return ({ ok: true, taskId: t.id, title: t.title });
+  }
+  // { action: "deal_rename", company, newName } — corrects a deal's company name: the deal, its headline, and the titles and
+  // notes of its open tasks (where the old name appears). History and desk notes keep what they said; a desk note records the change.
+  if (b.action === "deal_rename") {
+    const d = await findDeal(s(b.company, 200)), to = s(b.newName, 200);
+    if (!d || d === "ambiguous") return ({ error: "Name one deal (or use #id)." });
+    if (!to) return ({ error: "Give newName." });
+    const [row] = await db.select({ company: deals.company, headline: deals.headline }).from(deals).where(eq(deals.id, d.id));
+    const from = row.company, swap = (v: string | null) => (v ? v.split(from).join(to) : v);
+    await db.update(deals).set({ company: to, headline: swap(row.headline) ?? "" }).where(eq(deals.id, d.id));
+    const open = await db.select({ id: tasks.id, title: tasks.title, notes: tasks.notes }).from(tasks).where(and(eq(tasks.dealId, d.id), eq(tasks.status, "open")));
+    let n = 0;
+    for (const t of open) if (t.title.includes(from) || (t.notes ?? "").includes(from)) { await db.update(tasks).set({ title: swap(t.title)!, notes: swap(t.notes) }).where(eq(tasks.id, t.id)); n++; }
+    await db.insert(deskNotes).values({ dealId: d.id, body: `Company name corrected: ${from} → ${to}.`, userId: null, who: WHO.name }).catch(() => 0);
+    await log(WHO, `Assistant renamed the deal ${from} to ${to}`, d.id, { entity: "deal", entityId: d.id });
+    return ({ ok: true, id: d.id, from, to, tasksUpdated: n });
   }
   // { action: "task_due", taskId, dueOn: "YYYY-MM-DD" } — moves an open task's due date.
   if (b.action === "task_due") {
