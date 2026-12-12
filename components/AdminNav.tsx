@@ -6,6 +6,7 @@ const GROUPS: [string, [string, string, string][]][] = [
   ["Desk", [
     ["/admin", "Overview", "M3 12l9-8 9 8M5 10v10h14V10"],
     ["/admin/board", "Deal pipeline", "M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v6h-4z"],
+    ["/admin/portfolio", "Portfolio companies", "M3 7h18v13H3zM8 7V4h8v3M3 12h18"],
     ["/admin/tasks", "Tasks", "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"],
     ["/admin/reports", "Day report", "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6M10 8h2"],
     ["/admin/one-pager", "One-pager", "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"],

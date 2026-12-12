@@ -22,6 +22,17 @@ import { poolMark, poolNext, poolStats, upsertPool, type PoolRow } from "@/lib/p
 
 const WHO = { id: 0, name: "Claude (assistant)", officeId: null };
 
+/** Open portfolio value-add actions whose next step is due today or earlier (no holdings). */
+async function portfolioDue(today: string) {
+  const { portfolioActions, portfolioCompanies } = await import("@/db/schema");
+  const db = await getDb();
+  const desk = await deskMembers();
+  const rows = await db.select({ id: portfolioActions.id, title: portfolioActions.title, stage: portfolioActions.stage, nextStep: portfolioActions.nextStep, dueOn: portfolioActions.dueOn,
+    ownerId: portfolioActions.ownerId, company: portfolioCompanies.company }).from(portfolioActions).innerJoin(portfolioCompanies, eq(portfolioCompanies.id, portfolioActions.portfolioId))
+    .where(and(inArray(portfolioActions.stage, ["identified", "following", "executing"]), lte(portfolioActions.dueOn, today))).orderBy(portfolioActions.dueOn);
+  return rows.map((r) => ({ ...r, owner: desk.find((u) => u.id === r.ownerId)?.name ?? null, overdue: (r.dueOn ?? today) < today }));
+}
+
 /** What the assistant reads: tasks due, the pipeline with quiet and unowned deals, the last day's leads. */
 export async function deskBrief() {
   const db = await getDb();
@@ -56,6 +67,7 @@ export async function deskBrief() {
     quietDeals: pipeline.filter((p) => p.quiet).map((p) => ({ company: p.company, stage: p.stageLabel, lastActivity: p.lastActivity })),
     last24h: { leads: fresh, newOffices: newOffices.map((o) => o.name) },
     unansweredQuestions: unanswered.length,
+    portfolioDue: await portfolioDue(today),
     deskMembers: desk.map((u) => u.name),
     stages: ["sourced", "diligence", "live", "interest", "docs", "escrow", "closed", "archived"],
   };
@@ -360,6 +372,72 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     await db.update(tasks).set({ status: "done", doneAt: new Date(), doneBy: WHO.name, ...(note ? { notes: [t.notes, note].filter(Boolean).join("\n") } : {}) }).where(eq(tasks.id, t.id));
     await log(WHO, `Assistant finished the task "${t.title}"${note ? `: ${note}` : ""}`, t.dealId, { entity: "task", entityId: t.id });
     return ({ ok: true, taskId: t.id, title: t.title });
+  }
+  // { action: "portfolio_list" } — portfolio companies (with holdings: the relay is Pratik's) and their value-add actions.
+  // { action: "portfolio_set", company, holdingPct?, dealMatch?, contact?, owner?, note?, status?, sort? } — add or update a company.
+  // { action: "portfolio_action", company, title, kind?, stage?, owner?, nextStep?, dueOn?, outcome?, note?, id? } — add a value-add
+  //   action, or update one (matched by id, else by company + title). Kinds and stages: lib/stakes.ts.
+  if (b.action === "portfolio_list") {
+    const P = await import("@/lib/stakes");
+    const team = await deskMembers();
+    const nm = (id: number | null) => team.find((u) => u.id === id)?.name ?? null;
+    return ({ companies: (await P.listPortfolio()).map((c) => ({ id: c.id, company: c.company, holdingPct: c.holdingPct, status: c.status, owner: nm(c.ownerId), contact: c.contact, note: c.note,
+      deals: c.deals.map((d) => `#${d.id} ${d.company}`), actions: c.actions.map((a) => ({ id: a.id, title: a.title, kind: a.kind, stage: a.stage, owner: nm(a.ownerId), nextStep: a.nextStep, dueOn: a.dueOn, outcome: a.outcome })) })),
+      kinds: P.PORTFOLIO_KINDS.map((k) => k.id), stages: P.PORTFOLIO_STAGES.map((x) => x.id) });
+  }
+  if (b.action === "portfolio_set" || b.action === "portfolio_action") {
+    const P = await import("@/lib/stakes");
+    const { portfolioCompanies, portfolioActions } = await import("@/db/schema");
+    const team = await deskMembers();
+    const pick = (v: unknown) => { const w = s(v, 80).toLowerCase(); const m = w ? team.filter((u) => u.name.toLowerCase().includes(w)) : []; return m.length === 1 ? m[0] : null; };
+    const has = (k: string) => b[k] !== undefined;
+    if (b.action === "portfolio_set") {
+      const name = s(b.company, 200);
+      if (!name) return ({ error: "Give company." });
+      const found = await P.findPortfolio(name);
+      if (found === "ambiguous") return ({ error: "Several portfolio companies match; use the full name or #id." });
+      const pct = has("holdingPct") ? (b.holdingPct === null || b.holdingPct === "" ? null : Number(b.holdingPct)) : undefined;
+      if (pct !== undefined && pct !== null && !(pct >= 0 && pct <= 100)) return ({ error: "holdingPct must be 0–100." });
+      const vals = { ...(pct !== undefined ? { holdingPct: pct } : {}), ...(has("dealMatch") ? { dealMatch: s(b.dealMatch, 120) || null } : {}), ...(has("contact") ? { contact: s(b.contact, 300) || null } : {}),
+        ...(has("note") ? { note: s(b.note, 4000) || null } : {}), ...(has("status") ? { status: s(b.status, 20) === "exited" ? "exited" : "active" } : {}), ...(has("sort") ? { sort: Number(b.sort) || 100 } : {}),
+        ...(has("owner") ? { ownerId: pick(b.owner)?.id ?? null } : {}) };
+      if (found) {
+        await db.update(portfolioCompanies).set({ ...vals, ...(has("newName") && s(b.newName, 200) ? { company: s(b.newName, 200) } : {}), updatedAt: new Date() }).where(eq(portfolioCompanies.id, found.id));
+        await log(WHO, `Assistant updated the portfolio company ${found.company}`, null, { entity: "portfolio", entityId: found.id });
+        return ({ ok: true, updated: true, id: found.id, company: found.company });
+      }
+      const [row] = await db.insert(portfolioCompanies).values({ company: name, ...vals }).returning({ id: portfolioCompanies.id });
+      await log(WHO, `Assistant added ${name} to the portfolio`, null, { entity: "portfolio", entityId: row.id });
+      return ({ ok: true, added: true, id: row.id, company: name });
+    }
+    const co = await P.findPortfolio(s(b.company, 200));
+    if (!co || co === "ambiguous") return ({ error: co ? "Several portfolio companies match; use the full name or #id." : "No portfolio company by that name." });
+    const title = s(b.title, 300);
+    const id = Number(b.id);
+    const [prev] = Number.isInteger(id) && id > 0 ? await db.select().from(portfolioActions).where(eq(portfolioActions.id, id))
+      : title ? await db.select().from(portfolioActions).where(and(eq(portfolioActions.portfolioId, co.id), sql`lower(${portfolioActions.title}) = ${title.toLowerCase()}`)) : [];
+    if (!prev && !title) return ({ error: "Give title." });
+    const kind = s(b.kind, 20), stage = s(b.stage, 20);
+    if (kind && !P.isPortfolioKind(kind)) return ({ error: `kind is one of ${P.PORTFOLIO_KINDS.map((k) => k.id).join(", ")}` });
+    if (stage && !P.isPortfolioStage(stage)) return ({ error: `stage is one of ${P.PORTFOLIO_STAGES.map((k) => k.id).join(", ")}` });
+    const owner = has("owner") ? pick(b.owner) : null;
+    if (has("owner") && !owner) return ({ error: "owner must name one desk member." });
+    const due = s(b.dueOn, 10);
+    const vals = { ...(title ? { title } : {}), ...(kind ? { kind } : {}), ...(stage ? { stage } : {}), ...(owner ? { ownerId: owner.id } : {}),
+      ...(has("nextStep") ? { nextStep: s(b.nextStep, 1000) || null } : {}), ...(has("dueOn") ? { dueOn: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null } : {}),
+      ...(has("outcome") ? { outcome: s(b.outcome, 2000) || null } : {}), ...(has("note") ? { note: s(b.note, 4000) || null } : {}) };
+    const closed = stage === "done" || stage === "dropped";
+    if (prev) {
+      await db.update(portfolioActions).set({ ...vals, updatedAt: new Date(), ...(has("dueOn") && vals.dueOn !== prev.dueOn ? { remindedOn: null } : {}),
+        ...(stage ? { doneAt: closed ? prev.doneAt ?? new Date() : null } : {}) }).where(eq(portfolioActions.id, prev.id));
+      await log(WHO, `Assistant updated the ${co.company} action "${vals.title ?? prev.title}"${stage && stage !== prev.stage ? ` (${P.stageName(prev.stage)} → ${P.stageName(stage)})` : ""}`, null, { entity: "portfolio_action", entityId: prev.id });
+      return ({ ok: true, updated: true, id: prev.id, company: co.company });
+    }
+    const by = team.find((u) => u.role === "admin") ?? team[0];
+    const [row] = await db.insert(portfolioActions).values({ portfolioId: co.id, title, kind: kind || "other", stage: stage || "identified", ownerId: owner?.id ?? co.ownerId ?? by?.id ?? null,
+      nextStep: vals.nextStep ?? null, dueOn: vals.dueOn ?? null, outcome: vals.outcome ?? null, note: vals.note ?? null, createdBy: WHO.name, doneAt: closed ? new Date() : null }).returning({ id: portfolioActions.id });
+    await log(WHO, `Assistant added a ${co.company} action: "${title}"`, null, { entity: "portfolio_action", entityId: row.id });
+    return ({ ok: true, added: true, id: row.id, company: co.company });
   }
   // { action: "deal_rename", company, newName } — corrects a deal's company name: the deal, its headline, and the titles and
   // notes of its open tasks (where the old name appears). History and desk notes keep what they said; a desk note records the change.

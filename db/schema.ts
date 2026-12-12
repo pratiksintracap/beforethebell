@@ -822,3 +822,39 @@ export const outreach = pgTable("outreach", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("outreach_deal_idx").on(t.dealId), index("outreach_status_idx").on(t.status, t.dueOn), uniqueIndex("outreach_interest_step_uq").on(t.interestId, t.step)]);
+
+// ---------------------------------------------------------------- portfolio companies (desk only, super admins see holdings)
+// Companies the group holds a stake in. The point is the value we add to them: each company carries a list of actions
+// (introductions, capital, clients, coverage, hiring) that move from identified → following up → executing → done.
+// `dealMatch` ties the company to its deals on the desk by name (e.g. "Vascon Engineers" picks up the QIP and the block).
+export const portfolioCompanies = pgTable("portfolio_companies", {
+  id: serial("id").primaryKey(),
+  company: text("company").notNull(),
+  holdingPct: doublePrecision("holding_pct"),
+  dealMatch: text("deal_match"),
+  contact: text("contact"),                      // who we deal with at the company
+  ownerId: integer("owner_id"),                  // the desk member who looks after the relationship
+  note: text("note"),
+  status: text("status").notNull().default("active"),   // active | exited
+  sort: integer("sort").notNull().default(100),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("portfolio_companies_company_uq").on(t.company)]);
+
+export const portfolioActions = pgTable("portfolio_actions", {
+  id: serial("id").primaryKey(),
+  portfolioId: integer("portfolio_id").notNull(),
+  title: text("title").notNull(),
+  kind: text("kind").notNull().default("other"),        // see PORTFOLIO_KINDS in lib/portfolio.ts
+  stage: text("stage").notNull().default("identified"), // identified | following | executing | done | dropped
+  ownerId: integer("owner_id"),
+  nextStep: text("next_step"),
+  dueOn: text("due_on"),                                 // YYYY-MM-DD (IST); the 9 AM run reminds the owner from this day
+  outcome: text("outcome"),                              // what it achieved, when done (or why dropped)
+  note: text("note"),
+  createdBy: text("created_by"),
+  remindedOn: text("reminded_on"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  doneAt: timestamp("done_at", { withTimezone: true }),
+}, (t) => [index("portfolio_actions_company_idx").on(t.portfolioId, t.stage), index("portfolio_actions_owner_idx").on(t.ownerId, t.dueOn)]);
