@@ -47,29 +47,32 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
     <>
       <h1 style={{ fontSize: 30, margin: "6px 0 4px" }}>Deal pipeline</h1>
       <p className="fine" style={{ marginBottom: 10 }}>Every deal by the desk&apos;s own stage. Moving a card changes nothing on the site: publishing and opening a room stay in the deal itself.{archivedN ? <> <a href="/admin/deals#archived">Archived ({archivedN})</a> are kept on the Deals page.</> : null}</p>
+      {/* One bar: search, view and exports. Then the two main tabs (book, stage). Owner, priority, listing and round sit in one row of dropdowns. */}
       <form action="/admin/board" className="adm-filter" role="search" style={{ alignItems: "center" }}>
-        {who && <input type="hidden" name="who" value={who} />}{kind && <input type="hidden" name="kind" value={kind} />}{board && <input type="hidden" name="view" value="board" />}
-        <input type="search" name="s" defaultValue={find} placeholder="Search deals: name, sector, lender, terms…" aria-label="Search deals" style={{ flex: "1 1 260px", maxWidth: 420 }} />
+        {[["who", who], ["kind", kind], ["view", board ? "board" : ""], ["lb", lb], ["is", is], ["pr", pr], ["st", st]].filter(([, v]) => v).map(([k, v]) => <input key={k} type="hidden" name={k!} value={v!} />)}
+        <input type="search" name="s" defaultValue={find} placeholder="Search deals: name, sector, lender, terms…" aria-label="Search deals" style={{ flex: "1 1 240px", maxWidth: 380 }} />
         <button className="btn sm" type="submit">Search</button>
-        {find && <><span className="fine">{list.length} match{list.length === 1 ? "" : "es"} for “{find}”</span> <a href={q("s", "")}>Clear</a></>}
+        {find && <><span className="fine">{list.length} match{list.length === 1 ? "" : "es"}</span> <a href={q("s", "")}>Clear</a></>}
+        <span style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {[["", "List"], ["board", "Board"]].map(([k, l]) => <a key={`v${k}`} href={q("view", k)} className={(view || "") === k ? "on" : ""}>{l}</a>)}
+          <a href={`/admin/board/export${(() => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (find) p.set("s", find); const x = p.toString(); return x ? `?${x}` : ""; })()}`} className="btn sm" download>Excel</a>
+          <a href={`/admin/board/export${(() => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (find) p.set("s", find); p.set("format", "pdf"); const x = p.toString(); return x ? `?${x}` : ""; })()}`} className="btn sm" download>PDF</a>
+        </span>
       </form>
-      <div className="adm-filter">{[["", "Everyone"], ["me", "Mine"], ["none", "No owner"], ...members.filter((m) => m.id !== me.id).map((m) => [String(m.id), m.name])].map(([k, l]) =>
-        <a key={`w${k}`} href={q("who", k)} className={(who || "") === k ? "on" : ""}>{l}</a>)}</div>
-      <div className="adm-filter">{[["", "All deals"], ["private", "Before the Bell"], ["listed", "After the Bell"], ["debt", "Debt desk"], ["land", "Land Desk"], ["portfolio", "Portfolio companies"]].map(([k, l]) =>
-        <a key={`k${k}`} href={q("kind", k)} className={(kind || "") === k ? "on" : ""}>{l} ({kindCount(k)})</a>)}</div>
-      <div className="adm-filter">{[{ id: "", label: "All stages" }, ...ACTIVE_STAGES].map((x) =>
-        <a key={`st${x.id}`} href={q("st", x.id)} className={(st || "") === x.id ? "on" : ""}>{x.label}{x.id ? ` (${list.filter((d) => d.pipelineStage === x.id).length})` : ""}</a>)}</div>
-      <div className="adm-filter">{([["", "Any priority"], ...PRIORITIES.map((x) => [x.id, x.long] as const), ["none", "No priority"]] as const).map(([k, l]) =>
-        <a key={`p${k}`} href={q("pr", k)} className={(pr || "") === k ? "on" : ""}>{l}{k ? ` (${all.filter((d) => d.pipelineStage !== "archived" && (k === "none" ? !d.priority : d.priority === k)).length})` : ""}</a>)}</div>
-      <div className="adm-filter">{([["", "Any listing"], ["main", "Main Board"], ["sme", "SME"], ["none", "Not decided"]] as const).map(([k, l]) =>
-        <a key={`b${k}`} href={q("lb", k)} className={(lb || "") === k ? "on" : ""}>{l}{k ? ` (${all.filter((d) => d.pipelineStage !== "archived" && lbOk(d, k)).length})` : ""}</a>)}
-        <span className="fine" aria-hidden="true">·</span>
-        {([["", "Any round"], ["primary", "Primary"], ["secondary", "Secondary"], ["none", "Not set"]] as const).map(([k, l]) =>
-        <a key={`i${k}`} href={q("is", k)} className={(is || "") === k ? "on" : ""}>{l}{k ? ` (${all.filter((d) => d.pipelineStage !== "archived" && isOk(d, k)).length})` : ""}</a>)}</div>
-      <div className="adm-filter" style={{ alignItems: "center" }}>{[["", "Sections"], ["board", "Board"]].map(([k, l]) =>
-        <a key={`v${k}`} href={q("view", k)} className={(view || "") === k ? "on" : ""}>{l}</a>)}
-        <a href={`/admin/board/export${(() => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (find) p.set("s", find); const x = p.toString(); return x ? `?${x}` : ""; })()}`} className="btn sm" style={{ marginLeft: "auto" }} download>Export to Excel</a>
-        <a href={`/admin/board/export${(() => { const p = new URLSearchParams(); if (who) p.set("who", who); if (kind) p.set("kind", kind); if (find) p.set("s", find); p.set("format", "pdf"); const x = p.toString(); return x ? `?${x}` : ""; })()}`} className="btn sm" download>Export PDF</a></div>
+      <div className="adm-filter" aria-label="Book"><span className="fine" style={{ minWidth: 48 }}>Book</span>{[["", "All"], ["private", "Before the Bell"], ["listed", "After the Bell"], ["debt", "Debt"], ["land", "Land"], ["portfolio", "Portfolio cos."]].map(([k, l]) =>
+        <a key={`k${k}`} href={q("kind", k)} className={(kind || "") === k ? "on" : ""}>{l} {kindCount(k)}</a>)}</div>
+      <div className="adm-filter" aria-label="Stage"><span className="fine" style={{ minWidth: 48 }}>Stage</span>{[{ id: "", label: "All" }, ...ACTIVE_STAGES].map((x) =>
+        <a key={`st${x.id}`} href={q("st", x.id)} className={(st || "") === x.id ? "on" : ""}>{x.label}{x.id ? ` ${list.filter((d) => d.pipelineStage === x.id).length}` : ""}</a>)}</div>
+      <form action="/admin/board" className="adm-filter" style={{ alignItems: "center" }} aria-label="More filters">
+        {[["kind", kind], ["view", board ? "board" : ""], ["s", find], ["st", st]].filter(([, v]) => v).map(([k, v]) => <input key={k} type="hidden" name={k!} value={v!} />)}
+        <span className="fine" style={{ minWidth: 48 }}>Filter</span>
+        <select name="who" defaultValue={who || ""} aria-label="Owner"><option value="">Any owner</option><option value="me">Mine</option><option value="none">No owner</option>{members.filter((m) => m.id !== me.id).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+        <select name="pr" defaultValue={pr || ""} aria-label="Priority"><option value="">Any priority</option>{PRIORITIES.map((x) => <option key={x.id} value={x.id}>{x.long}</option>)}<option value="none">No priority</option></select>
+        <select name="lb" defaultValue={lb || ""} aria-label="Listing"><option value="">Any listing</option><option value="main">Main Board</option><option value="sme">SME</option><option value="none">Listing not decided</option></select>
+        <select name="is" defaultValue={is || ""} aria-label="Round"><option value="">Any round</option><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="none">Round not set</option></select>
+        <button className="btn sm" type="submit">Apply</button>
+        {(who || pr || lb || is || kind || st || find) && <a href="/admin/board">Clear all</a>}
+      </form>
       {!board && <div className="pl-sections">
         {stages.map((s) => { const cs = list.filter((d) => d.pipelineStage === s.id); return (
           <section key={s.id} className={`pl-sec pl-${s.id}${cs.length ? "" : " empty"}`} aria-label={s.label}>
