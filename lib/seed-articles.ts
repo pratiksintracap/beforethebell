@@ -1,6 +1,173 @@
 // The desk's opening articles. Edit or add more in /admin/articles.
 export const SEED_ARTICLES = [
   {
+    slug: "encube-lender-books-oyo-atomberg-week-ahead-14-december",
+    title: "A 44% debut from an issue with no fresh money, and lender books carried by institutions: the IPO calendar for 14–20 December",
+    dek: "Encube Ethicals, entirely an offer for sale, listed 43.84% above its price while Matangi Rubber's 218-times book listed at par. This week OYO and Atomberg close, nine issues are due to list, and Svatantra Microfin opens.",
+    publishedAt: "2026-12-15T09:00:00+05:30",
+    published: false,
+    body: `Seven companies listed on the main board last week and five more closed their books. Listing results did not follow subscription numbers. IPOs have raised a record ₹1.97 lakh crore so far this calendar year, according to Bloomberg data cited by Business Today, above last year's ₹1.95 lakh crore.
+
+## Last week's listings
+
+- Matangi Rubber, subscribed 218 times, listed on 8 December at ₹173 on the BSE against an issue price of ₹172, a premium of 0.58%. On the NSE it listed at par.
+- Monomark Engineering listed on 9 December at ₹80.60 on the BSE, 24% above its ₹65 issue price.
+- Swara Baby Products opened flat at its ₹111 issue price on the BSE.
+- Encube Ethicals listed on 10 December at ₹950 against ₹657, a premium of 43.84% on the NSE and 44.60% on the BSE. The ₹2,830 Cr issue was entirely an offer for sale and was subscribed 85.96 times: institutions (excluding anchors) 237.95 times, non-institutional investors 66.15 times and retail 8.31 times.
+- On 11 December TMC Transformers listed at ₹700 on the NSE against ₹642, a premium of 9.03%, after a book of about 3.5 times. Integris Medtech listed at ₹480 against ₹473, up 1.48%, after 1.97 times. Travelstack Tech, subscribed 96%, listed at ₹173.90 on the NSE against ₹175.
+
+## Books that closed last week
+
+- Mehta Hitech Industries (₹153.50 Cr, all fresh): 82.93 times, with non-institutional investors at 227.9 times and retail at 35.21 times. Listing is due on 15 December.
+- Gujarat Victory Forging (₹281.20 Cr): 2.98 times. Listing was due on 14 December.
+- Milestone Gears (₹975 Cr, of which ₹800 Cr fresh): fully subscribed at close, with institutions at 2.72 times, non-institutional investors at 0.29 times and retail at 0.33 times. Listing is due on 15 December.
+- InCred Holdings (₹1,494 Cr: ₹750 Cr fresh, ₹744 Cr offer for sale): 4.41 times. Institutions bid 13.05 times, non-institutional investors 1.77 times, and retail 88% of its portion. Listing is due on 16 December.
+- Veritas Finance (₹1,183.57 Cr: ₹900 Cr fresh, ₹283.57 Cr offer for sale): 1.06 times. Institutions 3.07 times, non-institutional investors 0.53 times, retail 0.16 times. Listing is due on 16 December.
+
+## Closing on 14 and 15 December
+
+- Lalbaba Engineering: ₹400 to ₹422, ₹967 Cr (fresh ₹680 Cr, offer for sale ₹287 Cr). After two days it stood at 1.59 times, with retail at 1.97 times and institutions at 0.07 times. Closes 14 December; listing due 17 December.
+- Social Worth Technologies (Fibe): ₹170 to ₹179, about ₹1,418 Cr (fresh ₹750.42 Cr, offer for sale ₹668.39 Cr). After two days it stood at 0.39 times, with institutions at 1.20 times and retail at 0.07 times. Closes 14 December; listing due 17 December.
+- Oravel Stays (OYO): ₹12 to ₹13, ₹3,350 Cr, all fresh. ₹2,512.50 Cr of it is to repay or prepay borrowings of its Singapore subsidiary. Day one closed at 0.40 times. Closes 15 December; listing due 18 December.
+- Atomberg Technologies: ₹120 to ₹127, ₹1,329.57 Cr (fresh ₹425 Cr, offer for sale ₹904.57 Cr). The largest seller is A91 Emerging Fund I, at ₹442.04 Cr. Anchors put in ₹596.41 Cr. Day one: 2.42 times, retail 4.94 times, institutions 0.97 times. Closes 15 December; listing due 18 December.
+
+## Opening this week
+
+- Svatantra Microfin: 16 to 18 December, ₹104 to ₹110, ₹2,116.21 Cr. The fresh issue of ₹1,366.21 Cr is for Tier 1 capital, including onward lending; the offer for sale is ₹750 Cr. Listing is likely on 23 December.
+
+## What it means if you invest before an IPO
+
+- The deepest book of the fortnight, Matangi Rubber's at 218 times, listed at par on the NSE. Encube, with a smaller multiple and no fresh money at all, listed about 44% higher. A subscription multiple is not a forecast of the listing price.
+- Read the institutional line, not the headline. In the three lender books that closed or nearly closed, institutions carried the demand while retail stayed below its portion.
+- Fresh money is not always growth money. At OYO about three-quarters of the fresh issue is earmarked for repaying borrowings. Read the objects of the issue in the offer document of any company you back before its IPO.
+- About 116 companies hold IPO approval and 90 more await it. A company you invest in will compete with them for the same institutional money, so the timing of its listing is not fully in its hands.`,
+    sources: [
+      { title: "Markets next week: crude oil, Budget hopes and IPO rush to steer sentiment (Business Today, 13 December 2026)", url: "https://www.businesstoday.in/markets/stocks/story/markets-next-week-crude-oil-budget-hopes-and-ipo-rush-to-steer-sentiment-what-experts-say-572804-2026-12-12" },
+      { title: "Matangi Rubber shares make a muted stock market debut despite 218x subscription (Business Today, 8 December 2026)", url: "https://www.businesstoday.in/markets/trending-stocks/story/matangi-rubber-shares-make-a-muted-stock-market-debut-despite-218x-subscription-571777-2026-12-08" },
+      { title: "Monomark Engineering soars, Swara Baby Products flat on IPO debut (Daily Jagran, 9 December 2026)", url: "https://www.thedailyjagran.com/business/news/monomark-engineering-vs-swara-baby-ipo-listing-check-who-delivered-big-gains-today-10339208" },
+      { title: "Encube Ethicals shares make stellar debut, list 45% above IPO price (Business Standard, 10 December 2026)", url: "https://www.business-standard.com/markets/news/encube-ethicals-shares-make-stellar-debut-list-45-above-ipo-price-126121000205_1.html" },
+      { title: "3 IPO listings: TMC Transformers debuts at 9% premium, Integris and Travelstack list on muted note (Business Today, 11 December 2026)", url: "https://www.businesstoday.in/markets/trending-stocks/story/3-ipo-listings-tmc-transformers-debuts-at-9-premium-intergris-travelstack-list-on-muted-note-572523-2026-12-11" },
+      { title: "Mehta Hitech Industries IPO final subscription (IPO Guru, 10 December 2026)", url: "https://www.ipoguru.in/news/mehta-hitech-industries-ipo-final-subscription" },
+      { title: "Gujarat Victory Forgings IPO final subscription (IPO Guru, 9 December 2026)", url: "https://www.ipoguru.in/news/gujarat-victory-forgings-ipo-final-subscription" },
+      { title: "Milestone Gears IPO final subscription (IPO Guru, 10 December 2026)", url: "https://www.ipoguru.in/news/milestone-gears-ipo-final-subscription" },
+      { title: "InCred IPO closes with 4.41x oversubscription (Inc42, 11 December 2026)", url: "https://inc42.com/buzz/incred-ipo-subscribed-1-12x-on-final-day-so-far-qibs-lead-demand/" },
+      { title: "Veritas Finance IPO subscription: 1.06x at close (IPO Guru, 11 December 2026)", url: "https://www.ipoguru.in/news/veritas-finance-ipo-final-subscription" },
+      { title: "Lalbaba Engineering IPO day 3 subscription (Univest, 14 December 2026)", url: "https://univest.in/blogs/lalbaba-engineering-initial-public-offering-day-3-subscription-14-december-2026" },
+      { title: "Social Worth Technologies IPO: price band, issue size, dates (Multibagg, 7 December 2026)", url: "https://www.multibagg.ai/market-pulse/articles/ipo/social-worth-technologies-ipo-cmxcv9z5p0000nxmjnv2evlki" },
+      { title: "Social Worth Technologies IPO allotment status, 0.39x subscribed (Univest, 14 December 2026)", url: "https://univest.in/blogs/social-worth-technologies-initial-public-offering-allotment" },
+      { title: "Oravel Stays (OYO) IPO: ₹3,350 crore fresh issue opens December 11 (Multibagg, 7 December 2026)", url: "https://www.multibagg.ai/market-pulse/articles/ipo/oravel-stays-oyo-ipo-cmxd6rimu0000w4nksxttwm69" },
+      { title: "Oravel Stays (OYO) IPO subscription status (IPO Watch, 12 December 2026)", url: "https://ipowatch.in/oravel-stays-ipo-subscription-status/" },
+      { title: "Atomberg Technologies IPO details and subscription (Chittorgarh, 11 December 2026)", url: "https://www.chittorgarh.com/ipo/atomberg-technologies-ipo/3227/" },
+      { title: "Svatantra Microfin IPO to open on 16 December 2026: dates, price band and key details (Angel One, 11 December 2026)", url: "https://www.angelone.in/news/ipos/ananya-birla-backed-svatantra-microfin-ipo-to-open-for-subscription-on-december-16-2026-know-the-dates-price-band-and-key-details" },
+    ],
+  },
+  {
+    slug: "amfi-november-equity-inflows-fall-sip-stoppage",
+    title: "Equity fund inflows fell 79% in November, and more SIPs stopped than started: what it means for the domestic bid",
+    dek: "Net inflows into equity mutual funds dropped to ₹6,929 Cr from ₹32,994 Cr, while gold and silver ETFs took in ₹18,355 Cr. SIPs held near ₹32,000 Cr, but stoppages ran above 100% for a second month.",
+    publishedAt: "2026-12-16T09:00:00+05:30",
+    published: false,
+    body: `Domestic mutual funds buy in anchor books and IPOs, though not in pre-IPO rounds. AMFI's November data, published on 10 December, shows the money coming into equity funds slowed sharply, even as the monthly SIP book held up.
+
+## Equity funds: a 79% drop
+
+- Net inflows into equity mutual funds were ₹6,929 Cr in November, down 79% from ₹32,994 Cr in October.
+- Across all categories, mutual funds saw a net outflow of ₹4,093 Cr, against a net inflow of ₹1.74 lakh crore in October.
+- Industry assets still rose, to about ₹88.9 lakh crore from ₹83.38 lakh crore. Equity fund assets rose to ₹40.95 lakh crore from ₹37.15 lakh crore.
+
+## Where the money went, and where it left
+
+- Small-cap funds took in ₹5,258 Cr, down from ₹6,408 Cr. Mid-cap funds took in ₹3,801 Cr, down 22%.
+- Flexi-cap inflows fell 37% to ₹3,122 Cr, and large and mid-cap funds took in ₹1,264 Cr against ₹8,484 Cr in October.
+- Large-cap funds saw a net outflow of ₹3,521 Cr, after an inflow of ₹1,032 Cr. Thematic funds lost ₹2,245 Cr and ELSS funds ₹1,283 Cr.
+- Gold ETFs took in ₹9,077 Cr, up from ₹3,474 Cr, and silver ETFs ₹9,278 Cr, up from ₹3,092 Cr. Together that is ₹18,355 Cr, more than two and a half times what went into equity funds.
+
+## SIPs: steady flow, shrinking base
+
+- SIP contributions were ₹31,965 Cr in November, against ₹32,162 Cr in October and ₹32,490 Cr in September.
+- 49.62 lakh new SIPs were registered and about 50.87 lakh were discontinued or completed. The stoppage ratio was 102.52%, above 100% for the second month in a row.
+- SIP accounts fell to 9.99 crore from 10 crore. SIP assets were ₹19.47 lakh crore.
+
+## Foreign money moved the other way
+
+According to Business Standard, foreign portfolio investors put a record ₹1.56 lakh crore into Indian equities in November, after withdrawing ₹34,843 Cr in October and ₹35,861 Cr in September. They added a net ₹12,733 Cr in the first four trading days of December. Net foreign outflows for 2026 have narrowed to about ₹1.26 lakh crore, from nearly ₹3 lakh crore a few weeks earlier.
+
+In the week to 11 December, foreign investors were net sellers in two sessions and buyers in three, while domestic institutions bought in four of the five.
+
+## The IPO side
+
+IPOs have raised a record ₹1.97 lakh crore so far this calendar year, according to Bloomberg data cited by Business Today. About 116 companies hold approval for an IPO and another 90 are awaiting clearance.
+
+## What it means if you invest before an IPO
+
+- Mutual funds cannot buy pre-IPO rounds, but they are the deepest buyers at listing. A pre-IPO investor's exit depends on their appetite. One weak month is not a trend, but it is worth watching through the next few releases.
+- The SIP flow is the steadier part of that demand, and it has held near ₹32,000 Cr. The lump-sum money is what moved, out of large-cap and thematic funds and into gold and silver.
+- Small-cap and mid-cap funds, the schemes most likely to buy smaller listings, still took in ₹9,059 Cr between them.
+- Foreign money filled much of the gap in November, but it has shown it can turn quickly. A listing that depends on it can be timed by it.`,
+    sources: [
+      { title: "AMFI reports 79% fall in equity mutual fund inflows in November 2026 (Angel One, 10 December 2026)", url: "https://www.angelone.in/news/mutual-funds/amfi-reports-79-fall-in-equity-mutual-fund-inflows-in-november-2026" },
+      { title: "AMFI November data: SIP contributions fall below ₹32,000 crore in November (Outlook Money, 11 December 2026)", url: "https://www.outlookmoney.com/invest/amfi-november-data-sip-declines-for-straight-third-month" },
+      { title: "FPIs invest ₹12,733 cr in Indian equities in first four trading days of Dec (Business Standard, 6 December 2026)", url: "https://www.business-standard.com/markets/news/fpis-invest-12-733-cr-in-indian-equities-in-first-four-trading-days-of-dec-126120600252_1.html" },
+      { title: "Markets next week: crude oil, Budget hopes and IPO rush to steer sentiment (Business Today, 13 December 2026)", url: "https://www.businesstoday.in/markets/stocks/story/markets-next-week-crude-oil-budget-hopes-and-ipo-rush-to-steer-sentiment-what-experts-say-572804-2026-12-12" },
+    ],
+  },
+  {
+    slug: "nbfc-ipo-tier-1-capital-pre-ipo-lender",
+    title: "Four lenders in ten days: what 'Tier 1 capital' means when an NBFC raises money",
+    dek: "Veritas Finance, InCred, Fibe and Svatantra Microfin are raising more than ₹3,750 Cr of fresh money between them, most of it to build capital for lending. Here is the RBI arithmetic behind that, and what to check before backing a lender ahead of its IPO.",
+    publishedAt: "2026-12-17T09:00:00+05:30",
+    published: false,
+    body: `Between 9 and 18 December four non-bank lenders came to the main board: Veritas Finance, InCred Holdings, Social Worth Technologies (Fibe) and Svatantra Microfin. Their fresh issues add up to more than ₹3,750 Cr, and most of that money is meant to build capital for lending.
+
+- Veritas Finance, which lends to MSMEs and self-employed individuals: fresh issue of ₹900 Cr.
+- InCred Holdings: ₹750 Cr to strengthen the capital base of its lending subsidiary, InCred Financial Services.
+- Fibe: ₹750.42 Cr, of which ₹562.60 Cr goes into its lending subsidiary for onward lending.
+- Svatantra Microfin: ₹1,366.21 Cr for its Tier 1 capital base, including onward lending.
+
+## Why a lender has to keep selling shares
+
+A lender works mostly with borrowed money, and the RBI limits how far it can stretch its own capital. Under the RBI's capital adequacy directions for NBFCs, issued in November 2025:
+
+- An NBFC in the middle layer or above must keep a capital-to-risk-weighted-assets ratio (CRAR) of at least 15%.
+- Its Tier 1 capital, the core of that cushion, must be at least 10% of risk-weighted assets.
+- Tier 2 capital can never exceed 100% of Tier 1.
+
+Every new loan adds to risk-weighted assets, so it needs capital behind it. A lender whose loan book grows faster than its retained profit will run into the floor. The answer is fresh equity, raised in private rounds and then in the IPO. For a lender, the pre-IPO round and the IPO's fresh issue usually do the same job.
+
+Microlenders are treated differently. Some of the capital paragraphs in those directions do not apply to NBFC-MFIs, which have their own provisions. Check which rules apply to the company in front of you.
+
+## The layers, and a rule that forces a listing
+
+The RBI's scale-based framework of October 2021 places NBFCs in four layers, base, middle, upper and top, by size, activity and perceived riskiness.
+
+- Upper-layer NBFCs must keep Common Equity Tier 1 capital of at least 9% of risk-weighted assets.
+- An upper-layer NBFC must list within three years of being identified as one.
+- Middle- and upper-layer NBFCs must run their own internal assessment of capital needs.
+- A loan becomes a non-performing asset once it is overdue for more than 90 days, for all categories of NBFC.
+
+## How the books went this month
+
+Institutions led the demand in the lender issues. Veritas Finance closed at 1.06 times, with institutions at 3.07 times and retail at 0.16 times. InCred closed at 4.41 times, with institutions at 13.05 times and retail at 88% of its portion. All four also carry an offer for sale: ₹283.57 Cr at Veritas, ₹744 Cr at InCred, ₹668.39 Cr at Fibe and ₹750 Cr at Svatantra.
+
+## What to check before investing in a lender before its IPO
+
+- Capital today against the floors. Ask for CRAR and Tier 1 for the last few quarters, and how far above 15% and 10% they sit.
+- How long your money lasts. At the loan growth in the business plan, when does Tier 1 approach the floor again? If the answer is "around the IPO", your round is a bridge to it.
+- Asset quality on the 90-day test. Look at how non-performing assets have moved, not only the latest figure.
+- What the company pays for money. Its borrowing mix and cost decide its margin, and they move with policy rates.
+- Which layer it is in. A lender close to the upper layer may face a listing deadline, which gives a pre-IPO investor a firmer path to the market.
+- Who sells at the IPO. A large offer for sale alongside the fresh issue tells you which early investors plan to leave, and at what price.`,
+    sources: [
+      { title: "Reserve Bank of India (Non-Banking Financial Companies – Prudential Norms on Capital Adequacy) Directions, 2025, updated as on 1 July 2026 (RBI)", url: "https://rbi.org.in/SCRIPTs/BS_ViewMasDirections.aspx?id=12959" },
+      { title: "Scale Based Regulation (SBR): A Revised Regulatory Framework for NBFCs (RBI circular, 22 October 2021)", url: "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12179&Mode=0" },
+      { title: "Upcoming IPOs next week: 11 new IPOs to open, 10 listings (GoodReturns, 6 December 2026)", url: "https://www.goodreturns.in/personal-finance/upcoming-ipos-next-week-11-new-ipos-to-open-10-listings-on-d-street-check-price-band-and-ipo-date-1551773.html" },
+      { title: "Social Worth Technologies IPO: price band, issue size, dates (Multibagg, 7 December 2026)", url: "https://www.multibagg.ai/market-pulse/articles/ipo/social-worth-technologies-ipo-cmxcv9z5p0000nxmjnv2evlki" },
+      { title: "Svatantra Microfin IPO to open on 16 December 2026: dates, price band and key details (Angel One, 11 December 2026)", url: "https://www.angelone.in/news/ipos/ananya-birla-backed-svatantra-microfin-ipo-to-open-for-subscription-on-december-16-2026-know-the-dates-price-band-and-key-details" },
+      { title: "Veritas Finance IPO subscription: 1.06x at close (IPO Guru, 11 December 2026)", url: "https://www.ipoguru.in/news/veritas-finance-ipo-final-subscription" },
+      { title: "InCred IPO closes with 4.41x oversubscription (Inc42, 11 December 2026)", url: "https://inc42.com/buzz/incred-ipo-subscribed-1-12x-on-final-day-so-far-qibs-lead-demand/" },
+    ],
+  },
+  {
     slug: "matangi-monomark-swara-week-ahead-7-december",
     title: "218 times, 140 times and two-thirds: last week's books, and the IPO calendar for 7–14 December",
     dek: "Two small issues that were mostly or entirely fresh money drew books in the hundreds, while Swara Baby Products closed about two-thirds covered and was cut to ₹631.69 Cr. This week seven main-board issues open, three of them from lenders.",
