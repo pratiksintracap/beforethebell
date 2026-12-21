@@ -1,6 +1,160 @@
 // The desk's opening articles. Edit or add more in /admin/articles.
 export const SEED_ARTICLES = [
   {
+    slug: "atomberg-lalbaba-oyo-sagar-defence-week-ahead-21-december",
+    title: "Institutions bid more than 140 times, and the shares opened 26–31% higher: last week's listings, and the IPO calendar for 21–25 December",
+    dek: "Atomberg and Lalbaba Engineering, both with institutional books above 140 times, listed at premiums of about 31% and 26%. Lender books near one or four times listed at or below their price. This week Sagar Defence, Krishna Buildspace and Supreet Chemicals open, and Svatantra Microfin lists.",
+    publishedAt: "2026-12-22T09:00:00+05:30",
+    published: false,
+    body: `Seven main-board companies listed between 15 and 18 December. The two that opened well above their issue price were the two where institutions had bid more than 140 times their portion.
+
+## Last week's listings
+
+- Milestone Gears listed on 15 December at ₹227 on both exchanges against an issue price of ₹222, a premium of 2.25%.
+- InCred Holdings, subscribed 4.41 times, listed on 16 December at ₹129.80 on the NSE and ₹129 on the BSE against ₹130, discounts of 0.15% and 0.77%.
+- Veritas Finance, subscribed about 1.06 times, listed the same day at ₹325 against ₹351, a discount of 7.41%.
+- Lalbaba Engineering listed on 17 December at ₹530.05 on the NSE and ₹530.50 on the BSE against ₹422, premiums of 25.60% and 25.71%. Institutions had bid 141.11 times, non-institutional investors 67.08 times and retail 16.04 times.
+- Social Worth Technologies (Fibe) listed the same day at ₹177.95 on the NSE and ₹175.10 on the BSE against ₹179, discounts of 0.59% and 2.18%.
+- Oravel Stays (OYO) listed on 18 December at ₹13.50 against ₹13, a premium of 3.85%. The ₹3,350 Cr issue was entirely fresh and was subscribed 1.74 times: retail 2.64 times, non-institutional investors 1.46 times and institutions 1.58 times.
+- Atomberg Technologies listed the same day at ₹166 on the NSE and ₹164.90 on the BSE against ₹127, premiums of 30.71% and 29.84%. The book closed at 132.55 times: non-institutional investors 146.41 times, institutions 143.61 times and retail 82.15 times.
+
+## The book that closed
+
+Svatantra Microfin's ₹2,115 Cr issue closed on 18 December at 2.31 times. Institutions bid 5.06 times, non-institutional investors 1.59 times, retail 1.07 times and employees 1.26 times. Anchors had put in about ₹631 Cr on 15 December. Listing is due on 23 December.
+
+## Opening this week: 22 to 24 December
+
+- Sagar Defence Engineering: ₹93 to ₹98, about ₹3,409.50 Cr. The fresh issue is up to ₹1,200 Cr, for manufacturing expansion, research, machinery and general purposes; the offer for sale is up to ₹2,209.50 Cr.
+- Krishna Buildspace: ₹129 to ₹136, ₹134.64 Cr, of which ₹122.40 Cr is fresh and ₹12.24 Cr is an offer for sale.
+- Supreet Chemicals: ₹134 to ₹142, ₹400 Cr, all fresh, for a new manufacturing project, repaying borrowings and general purposes.
+
+The three are due to list on 30 December. On the SME platform, Ecofuel Systems India, Neptune Holidays and Maharaja Polyfab also open.
+
+## Listings this week
+
+Eleven companies are due to list, among them Svatantra Microfin on 23 December and Carlsberg India, whose books close on 21 December, on 24 December. The exchanges are shut on 25 December for Christmas, so it is a four-day week.
+
+## What it means if you invest before an IPO
+
+- Last week the listing price followed the institutional line, not the headline multiple. Atomberg and Lalbaba drew more than 140 times from institutions and opened 26–31% higher; the two lenders, with institutional demand far lower, opened at or below their price.
+- Two weeks ago Matangi Rubber's 218-times book listed at par, so the pattern is not a rule. It is a reason to watch which investors are bidding, not how many times the book is covered.
+- At Sagar Defence about two-thirds of the issue is an offer for sale. In a large offer for sale the IPO is mainly an exit for existing holders, and the pricing reflects what they are willing to accept.
+- A busy week before the year-end break means a company you back competes with many issues for the same anchor and institutional money. That affects when it can list, and at what price.`,
+    sources: [
+      { title: "Atomberg Technologies shares list at a premium after IPO saw strong investor demand (Kotak Neo, 18 December 2026)", url: "https://www.kotakneo.com/news/ipos/atomberg-technologies-shares-list-at-a-premium-on-stock-exchanges-after-ipo-saw-strong-investor-demand/" },
+      { title: "OYO IPO shares list at over 3% premium after 1.74x subscription (Kotak Neo, 18 December 2026)", url: "https://www.kotakneo.com/news/ipos/oravel-stays-oyo-ipo-shares-list-at-over-3-percent-premium-on-the-exchanges-after-1-74-x-subscription-during-bidding/" },
+      { title: "Lalbaba Engineering shares list at over 25% premium (Kotak Neo, 17 December 2026)", url: "https://www.kotakneo.com/news/ipos/lalbaba-engineering-shares-list-at-over-25-percent-premium-on-stock-exchanges-after-ipo-saw-strong-investor-demand/" },
+      { title: "Social Worth Technologies lists below IPO price (Journal Arta, 17 December 2026)", url: "https://journalarta.com/en/2026/12/18/social-worth-technologies-lists-below-ipo-price-after-muted-subscription/" },
+      { title: "Veritas Finance vs InCred Holdings: listing day comparison (Univest, 16 December 2026)", url: "https://univest.in/blogs/veritas-finance-vs-incred-holdings-listing-day-comparison-discount-subscription-financials-initial-public-offering-december-2026" },
+      { title: "Milestone Gears IPO lists at 2.25% premium on NSE, BSE (Groww, 15 December 2026)", url: "https://groww.in/blog/milestone-gears-ipo-lists-at-2-25-premium-on-nse-bse" },
+      { title: "Svatantra Microfin IPO final subscription (IPO Guru, 18 December 2026)", url: "https://www.ipoguru.in/news/svatantra-microfin-ipo-final-subscription" },
+      { title: "Svatantra Microfin IPO subscription status (Kotak Neo, 18 December 2026)", url: "https://www.kotakneo.com/news/ipos/svatantra-microfin-ipo-subscription-status/" },
+      { title: "Upcoming IPOs next week: Sagar Defence Engineering, Krishna Buildspace and Supreet Chemicals among 6 issues to open (Kotak Neo, 18 December 2026)", url: "https://www.kotakneo.com/news/ipos/upcoming-ipos-next-week-sagar-defence-engineering-krishna-buildspace-and-supreet-chemicals-among-6-issues-to-open/" },
+    ],
+  },
+  {
+    slug: "sebi-board-22-december-sme-ipo-proceeds-fpi-disclosure",
+    title: "SME IPOs, IPO money and foreign-investor disclosure: what was on SEBI's board table on 22 December",
+    dek: "SEBI's board met on 22 December with proposals to halve the SME application size, police how IPO money is spent and drop a 2023 disclosure rule for foreign investors. Foreign investors put ₹10,226 Cr into the primary market in the first 19 days of December.",
+    publishedAt: "2026-12-23T09:00:00+05:30",
+    published: false,
+    body: `SEBI's board met on 22 December with proposals drawn from five consultation papers issued between September and December. Three of them bear on companies heading for an IPO and on the investors who back them before it. This piece sets out the proposals as reported going into the meeting; check SEBI's press release for what the board approved.
+
+## The SME platform
+
+Under the 14 October consultation paper and later reports:
+
+- The minimum application in an SME IPO would fall to ₹1 lakh from ₹2 lakh.
+- Eligibility would be tested on post-issue market capitalisation rather than post-issue paid-up capital.
+- A company with a post-issue market capitalisation of up to ₹1,000 Cr would have to list on the SME platform. Between ₹1,000 Cr and ₹4,000 Cr it could choose the SME platform or the main board, with extra conditions.
+- Companies in that ₹1,000 Cr to ₹4,000 Cr band that have not already adopted Ind AS may need restated Ind AS accounts.
+- Limits on institutional investors selling in SME offers for sale may be eased. Reports also list underwriting, market making, lock-in and migration to the main board among the items under review.
+
+## Where the IPO money goes
+
+The 13 October paper carried more than 13 proposals on monitoring and disclosing the use of IPO proceeds under the listing regulations. A working group has suggested:
+
+- monitoring agencies reporting lapses directly to the stock exchanges;
+- fines on companies that default; and
+- in some cases, freezing promoters' demat accounts.
+
+## Foreign investor disclosure
+
+A 20 November paper proposed removing the granular disclosures introduced in August 2023 for higher-risk foreign portfolio investors, which required beneficial ownership, economic interest and control to be disclosed on a full look-through basis. It also proposed recommending that the government raise the anti-money-laundering controlling-ownership threshold for financial institutions, including FPIs, to 25% from 10–15%. Global industry bodies argued that the change would cut compliance costs.
+
+## Exchange governance
+
+The board also had proposals to cap a managing director's tenure at one market institution at eight years, down from ten, and to lower the age limit for public interest directors to 70 from 75.
+
+## The flows behind it
+
+Foreign investors put ₹30,683 Cr into Indian equities in December up to the 19th. Of that, ₹20,457 Cr came through the exchanges and ₹10,226 Cr through the primary market, which is IPOs and other share sales. In debt they were net sellers of about ₹1,246 Cr.
+
+## What it means if you invest before an IPO
+
+- A ₹1,000 Cr market-capitalisation line for the SME platform would decide where many smaller companies list. If you hold shares in one, ask which platform its post-issue value would put it on, and what that does to its lock-in and its pool of buyers.
+- Easier rules for institutions selling in SME offers for sale would widen the exit route for funds that invested early.
+- Tighter checks on how IPO money is spent raise the cost of a vague objects clause. When you invest before an IPO, read how the company plans to describe its use of proceeds, and whether the plan is specific enough to report against.
+- About a third of foreign buying this month went into share sales. Lighter disclosure rules, if approved, could add to that pool of buyers for the companies you back.`,
+    sources: [
+      { title: "SEBI board to take up FPI relief, SME IPO reforms, fund-use norms on Dec 22 (Business Standard, 18 December 2026)", url: "https://www.business-standard.com/markets/news/sebi-board-to-take-up-fpi-relief-sme-ipo-reforms-fund-use-norms-on-dec-22-126121801126_1.html" },
+      { title: "SEBI board to meet on December 22: FPI disclosures, SME IPO rules among key proposals (Business Today, 15 December 2026)", url: "https://www.businesstoday.in/markets/trending-stocks/story/sebi-board-to-meet-on-december-22-fpi-disclosures-sme-ipo-rules-among-key-proposals-573268-2026-12-15" },
+      { title: "SEBI Board 22 December: SME IPO reforms (IPO Guru, 19 December 2026)", url: "https://www.ipoguru.in/news/sebi-board-22-december-sme-ipo-reforms" },
+      { title: "FPIs pour ₹30,683 crore into India in December (NationPress, 20 December 2026)", url: "https://www.nationpress.com/business/fpis-pour-indian-rupee30683-crore-into-india-in-december" },
+    ],
+  },
+  {
+    slug: "ccps-conversion-before-ipo-holding-period-lock-in",
+    title: "Your preference shares must become equity before the IPO. What conversion does to your holding period and lock-in",
+    dek: "Many pre-IPO rounds are written as compulsorily convertible preference shares. SEBI's rules require them to convert before the red herring prospectus is filed, and the timing of that conversion matters less than many investors fear.",
+    publishedAt: "2026-12-24T09:00:00+05:30",
+    published: false,
+    body: `Many private rounds in India are issued as compulsorily convertible preference shares (CCPS) rather than equity. They carry a conversion ratio, sometimes adjustable, and often come with special rights in a shareholders' agreement. Before an IPO all of that has to be turned into plain equity shares. The rules on how that works decide when you can sell and for how long you are locked in.
+
+## Conversion must happen before the red herring prospectus
+
+Regulation 5(2) of SEBI's ICDR Regulations generally bars a company from an IPO while convertible securities or other rights to receive equity are outstanding. There are two main exceptions:
+
+- options under an employee stock option scheme that complies with SEBI's rules; and
+- fully paid-up convertible securities that are converted on or before the filing of the red herring prospectus.
+
+So a fully paid CCPS can stay a CCPS through the draft offer document, but it must be equity by the time the red herring prospectus is filed. Stock appreciation rights must be fully exercised before filing. The company also has to reconcile its share capital after conversion, including the return of allotment (Form PAS-3) with the registrar.
+
+## Your holding period counts from the CCPS
+
+Only fully paid-up equity shares can be offered for sale in an IPO, and they must have been held for a year before the draft offer document is filed. If those shares came from converting fully paid-up compulsorily convertible securities, the holding period of the convertible securities is included in the calculation. A late conversion does not restart the clock.
+
+SEBI's board papers explain the reasoning: the one-year test is meant to show long-term commitment, so it should run from when the invested capital existed.
+
+## Lock-in after listing
+
+Regulation 17 generally locks in the entire pre-issue capital held by persons other than promoters for six months from the date of allotment in the IPO. There are exemptions, including:
+
+- shares held under employee stock option schemes;
+- shares held by venture capital funds, Category I and II alternative investment funds and foreign venture capital investors, which must have held them for at least six months from purchase.
+
+Where fully paid CCPS convert, the period held as CCPS and as equity may be counted together for these tests.
+
+## Promoters are counted on a converted basis
+
+Promoters must generally hold at least 20% of post-issue capital as their minimum contribution, and that is calculated assuming full conversion of convertible securities and exercise of vested options. If your conversion ratio is large, it changes the arithmetic of the promoter's holding, and the company may need to plan for that early.
+
+## Special rights do not simply vanish
+
+Board seats, vetoes, information rights and anti-dilution protection usually sit in the shareholders' agreement, but they can also sit in the articles, side letters or the subscription agreement. After listing, any special right needs shareholders' approval by special resolution, renewed every five years. Terminating the shareholders' agreement alone may not be enough; each right has to be reviewed. Many agreements also provide for rights to come back if the IPO does not happen, but that is a matter of contract, not a regulatory requirement.
+
+## What it means if you invest before an IPO
+
+- Read the conversion clause before you sign. Know the ratio, what adjusts it, and whether the company can require conversion before an IPO.
+- Your one-year clock for selling in an offer for sale starts when you pay for the CCPS, not when they convert.
+- Check whether you fall in an exempt category for the six-month lock-in. Most individuals and family offices investing directly do not.
+- Ask which of your rights end at listing, and whether the agreement restores them if the IPO is withdrawn.`,
+    sources: [
+      { title: "Pre-IPO capital restructuring in India: promoter contribution, shareholder rights and SEBI ICDR (Chambers and Partners, 5 November 2026)", url: "https://chambers.com/articles/pre-ipo-capital-restructuring-in-india-promoter-contribution-shareholder-rights-sebi-icdr" },
+      { title: "Board memorandum: amendments to the SEBI ICDR Regulations and SBEB & SE Regulations to ease public issue requirements (SEBI, June 2025)", url: "https://www.sebi.gov.in/sebi_data/meetingfiles/jun-2025/1750931834298_1.pdf" },
+    ],
+  },
+  {
     slug: "encube-lender-books-oyo-atomberg-week-ahead-14-december",
     title: "A 44% debut from an issue with no fresh money, and lender books carried by institutions: the IPO calendar for 14–20 December",
     dek: "Encube Ethicals, entirely an offer for sale, listed 43.84% above its price while Matangi Rubber's 218-times book listed at par. This week OYO and Atomberg close, nine issues are due to list, and Svatantra Microfin opens.",
