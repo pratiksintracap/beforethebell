@@ -2,18 +2,15 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { Header, Footer, AppBar, APPBAR_CURRENT } from "@/components/Chrome";
 import { AppPromo, InstallGuide } from "@/components/AppPromo";
-import { getUser } from "@/lib/auth";
 import { listDeals, publicData } from "@/lib/deals";
 import { content } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import { getSettings } from "@/lib/settings";
-import { unreadCount } from "@/lib/notify";
-import { isDesk } from "@/lib/perm";
 import { orgLd, ld } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+// No per-request work here: the public marketing pages under app/(site) are cached and rebuilt every few minutes.
+// Who is signed in is read by app/(app)/layout.tsx, which renders the header, footer and app bar for the product.
 
 const DESC = "Pre-IPO rounds in profitable, IPO-bound Indian companies for family offices, funds and qualified investors. Vetted before you see them.";
 
@@ -36,20 +33,15 @@ const THEME = `try{var t=JSON.parse(localStorage.getItem("ud_theme")||"null");if
 try{var nat=/BeforeTheBellApp/.test(navigator.userAgent);if(nat){document.documentElement.classList.add("is-native");var vt=document.createElement("style");vt.textContent="@view-transition{navigation:auto}";document.head.appendChild(vt);document.addEventListener("DOMContentLoaded",function(){var m=document.querySelector("meta[name=viewport]");if(m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1,user-scalable=no"})}if(nat||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){document.documentElement.classList.add("is-app");var p=location.pathname;if(p==="/"||p==="/app"||p==="/how-it-works"||p==="/about"||p==="/founders"||p==="/webinars")location.replace("/dashboard")}}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [user, deals, st] = await Promise.all([getUser(), listDeals(), getSettings()]);
-  const unread = await unreadCount(user);
+  const [deals, st] = await Promise.all([listDeals(), getSettings()]);
   const data = JSON.stringify(publicData(deals)).replace(/</g, "\\u003c");
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /><script type="application/ld+json" dangerouslySetInnerHTML={ld(orgLd())} /></head>
-      <body data-user={user ? (isDesk(user) ? "admin" : "member") : ""}>
+      <body data-user="">
         {st.announcement && (
           <div className="annc"><div className="wrap">{st.announcementLink ? <a href={st.announcementLink}>{st.announcement} <span aria-hidden="true">→</span></a> : st.announcement}</div></div>)}
-        <Header user={user} unread={unread} />
         {children}
-        <Footer user={user} />
-        <AppBar user={user} unread={unread} />
-        <script dangerouslySetInnerHTML={{ __html: APPBAR_CURRENT }} />
         <div className="ap-smart"><AppPromo variant="bar" text="Install it on your phone. Opens straight to your dashboard." /></div>
         <InstallGuide />
         <script id="ud-data" type="application/json" dangerouslySetInnerHTML={{ __html: data }} />

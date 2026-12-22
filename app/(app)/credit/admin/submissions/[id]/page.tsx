@@ -5,7 +5,7 @@ import { formFor, type Answers } from "@/lib/credit/intake/definition";
 import { AnswersView } from "@/components/credit/app/intake/AnswersView";
 import { Badge, date } from "@/components/credit/app/ui";
 import { ActionForm, Submit } from "@/components/credit/app/ActionForm";
-import { INTAKE_STATUS_LABEL } from "@/app/credit/partner/labels";
+import { INTAKE_STATUS_LABEL } from "@/app/(app)/credit/partner/labels";
 import { acceptSubmissionAction, setSubmissionStatusAction } from "../../actions";
 
 export default async function SubmissionPage({ params }: { params: Promise<{ id: string }> }) {

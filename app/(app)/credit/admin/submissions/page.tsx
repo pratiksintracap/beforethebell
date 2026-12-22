@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/credit/server/session";
 import { listSubmissions, listWebsiteStarts } from "@/lib/credit/server/intake/admin";
 import { Badge, date } from "@/components/credit/app/ui";
-import { INTAKE_STATUS_LABEL } from "@/app/credit/partner/labels";
+import { INTAKE_STATUS_LABEL } from "@/app/(app)/credit/partner/labels";
 
 const ORDER = ["submitted", "in_review", "needs_info", "accepted", "declined", "draft"] as const;
 

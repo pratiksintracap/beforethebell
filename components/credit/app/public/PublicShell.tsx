@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { currentActor } from "@/lib/credit/server/session";
-import { signOutAction } from "@/app/credit/login/actions";
+import { signOutAction } from "@/app/(app)/credit/login/actions";
 
 /** Chrome for the pages a borrower or their agent sees: the website's look, no admin furniture. */
 export async function PublicShell({ children }: { children: React.ReactNode }) {

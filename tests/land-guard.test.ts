@@ -53,7 +53,7 @@ const walk = (dir: string): string[] => readdirSync(path.join(root, dir)).flatMa
 });
 // Land data may be read only from the desk: Land Desk's own code, its admin pages and API routes, the daily cron that
 // sends its Monday digest, and the desk assistant's exchange.
-const MAY_READ_LAND = [/^lib\/land\//, /^app\/admin\/land\//, /^app\/api\/land\//, /^components\/land\//, /^app\/api\/cron\/emails\/route\.ts$/, /^lib\/agent-desk\.ts$/];
+const MAY_READ_LAND = [/^lib\/land\//, /^app\/\(app\)\/admin\/land\//, /^app\/api\/land\//, /^components\/land\//, /^app\/api\/cron\/emails\/route\.ts$/, /^lib\/agent-desk\.ts$/];
 
 test("no investor-facing file reaches Land Desk's code or tables", () => {
   const bad: string[] = [];
@@ -67,12 +67,12 @@ test("no investor-facing file reaches Land Desk's code or tables", () => {
 
 test("every Land Desk page, action and route checks the desk login", () => {
   const bad: string[] = [];
-  for (const f of [...walk("app/admin/land"), ...walk("app/api/land")]) {
+  for (const f of [...walk("app/(app)/admin/land"), ...walk("app/api/land")]) {
     if (!/(page|route|actions)\.tsx?$/.test(f)) continue;
     const src = readFileSync(path.join(root, f), "utf8");
     if (!/requireOwner\(|requireDesk\(|\bowner\(|redirect\("\/admin\/land\/deals"\)/.test(src)) bad.push(f);
   }
   assert.deepEqual(bad, [], `Land pages, actions or routes without a desk check:\n${bad.join("\n")}`);
   // The layout guards every page under /admin/land as well.
-  assert.match(readFileSync(path.join(root, "app/admin/land/layout.tsx"), "utf8"), /requireOwner\(\)/);
+  assert.match(readFileSync(path.join(root, "app/(app)/admin/land/layout.tsx"), "utf8"), /requireOwner\(\)/);
 });

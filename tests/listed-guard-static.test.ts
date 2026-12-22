@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const DESK_ONLY = [/^app\/admin\//, /^lib\/admin-actions\.ts$/, /^lib\/desk(-actions)?\.ts$/, /^lib\/task-reminders\.ts$/, /^lib\/desk-weekly\.ts$/, /^lib\/peer-draft\.ts$/, /^lib\/call-list\.ts$/, /^app\/desk\//, /^lib\/pipeline\.ts$/, /^lib\/db\.ts$/,
+const DESK_ONLY = [/^app\/\(app\)\/admin\//, /^lib\/admin-actions\.ts$/, /^lib\/desk(-actions)?\.ts$/, /^lib\/task-reminders\.ts$/, /^lib\/desk-weekly\.ts$/, /^lib\/peer-draft\.ts$/, /^lib\/call-list\.ts$/, /^app\/\(app\)\/desk\//, /^lib\/pipeline\.ts$/, /^lib\/db\.ts$/,
   /^lib\/deal-guard\.ts$/, /^lib\/agent-dealcheck\.ts$/, /^lib\/day-report\.ts$/, /^lib\/pipeline-pdf\.ts$/, /^lib\/onepager\.ts$/, /^lib\/investor-match\.ts$/, /^lib\/research(-actions)?\.ts$/, /^lib\/(outreach|pack|funnel)\.ts$/, /^lib\/waiting\.ts$/, /^lib\/deal-interest\.ts$/, /^components\/(DeskWorkspace|DeskBits|AdminNav|AdminBits|DealResearch)\.tsx$/, /^lib\/land\//, /^lib\/stakes(-actions)?\.ts$/];
 const walk = (dir: string): string[] => readdirSync(path.join(root, dir)).flatMap((f) => {
   const p = path.join(dir, f);

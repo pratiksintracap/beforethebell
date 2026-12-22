@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/credit/brand";
-import { signOutAction } from "@/app/credit/login/actions";
+import { signOutAction } from "@/app/(app)/credit/login/actions";
 
 export function Shell({
   subtitle,
