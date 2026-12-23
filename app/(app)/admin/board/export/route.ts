@@ -18,12 +18,13 @@ export async function GET(req: NextRequest) {
   const me = await getUser();
   if (!isDesk(me)) return NextResponse.json({ error: "Desk only" }, { status: 403 });
   const sp = req.nextUrl.searchParams;
-  const who = sp.get("who"), kind = sp.get("kind"), withArchived = sp.get("archived") === "1";
+  const who = sp.get("who"), kind = sp.get("kind"), pr = sp.get("pr"), withArchived = sp.get("archived") === "1";
   const terms = (sp.get("s") || "").toLowerCase().split(/\s+/).filter(Boolean);
   const ownerFilter = who === "me" ? me!.id : who === "none" ? null : who ? Number(who) : undefined;
   const [all, members] = await Promise.all([deskDeals(), deskMembers()]);
   const list = all.filter((d) => (withArchived || d.pipelineStage !== "archived")
     && (ownerFilter === undefined || d.ownerId === ownerFilter)
+    && (!pr || pr === "all" || (pr === "none" ? !d.priority : d.priority === pr))
     && (!kind || (kind === "listed" ? d.listed : kind === "debt" ? d.debt : kind === "land" ? d.land : !d.listed && !d.debt && !d.land))
     && terms.every((t) => [d.company, d.title, d.category, d.headline, d.listingLabel, d.preMoney, JSON.stringify(d.debtInfo ?? {})].join(" ").toLowerCase().includes(t)));
   const ids = list.map((d) => d.id);
@@ -62,7 +63,7 @@ export async function GET(req: NextRequest) {
   if (sp.get("format") === "pdf") {
     await log(me, `Desk exported the deal pipeline as PDF (${list.length} deals)`, null, { entity: "deal" });
     const owners = new Map(list.map((d) => [d.id, d.ownerId ? owner.get(d.ownerId) ?? "" : ""]));
-    const pdf = await pipelinePdf(list, { owners, open, interest, lastAt, latestNote, today, filters: [who === "me" ? "Mine" : who === "none" ? "No owner" : who ? `Owner: ${owner.get(Number(who)) ?? ""}` : "", kind === "listed" ? "After the Bell" : kind === "debt" ? "Debt" : kind ? "Before the Bell" : "", terms.length ? `Search: ${terms.join(" ")}` : ""].filter(Boolean).join(" · ") });
+    const pdf = await pipelinePdf(list, { owners, open, interest, lastAt, latestNote, today, filters: [who === "me" ? "Mine" : who === "none" ? "No owner" : who ? `Owner: ${owner.get(Number(who)) ?? ""}` : "", kind === "listed" ? "After the Bell" : kind === "debt" ? "Debt" : kind === "land" ? "Land" : kind ? "Before the Bell" : "", pr && pr !== "all" ? (pr === "none" ? "No priority" : pr.toUpperCase()) : "", terms.length ? `Search: ${terms.join(" ")}` : ""].filter(Boolean).join(" · ") });
     return new NextResponse(Buffer.from(pdf), { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="deal-pipeline-${today}.pdf"`, "cache-control": "no-store" } });
   }
   await log(me, `Desk exported the deal pipeline (${list.length} deals)`, null, { entity: "deal" });
