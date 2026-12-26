@@ -21,3 +21,6 @@ h.addEventListener("pointerleave",function(){o.p=null;h.style.removeProperty("--
 
 /** A card's picture: the desk's own upload when there is one, else the 3D object for its title. */
 export const dealFigure = (d: { art?: string | null; title: string }) => (d.art?.startsWith("<img") ? `<figure class="deal-art" aria-hidden="true">${d.art}</figure>` : objHtml(objFor(d.title), "deal-art"));
+
+/** A named company: its own logo on a plain plate once the desk has uploaded one, the 3D piece until then. */
+export const logoFigure = (x: { id: string; name: string; logo?: string | null }, cls = "") => (x.logo ? `<figure class="logo-plate ${cls}"><img src="${x.logo}" alt="${x.name.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)} logo" loading="lazy" decoding="async"></figure>` : objHtml(objById(x.id), cls));

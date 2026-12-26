@@ -4,7 +4,7 @@ import { cachedPublic } from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import { settings } from "@/db/schema";
 import { esc } from "@/lib/render";
-import { objById, objHtml } from "@/lib/obj3d";
+import { logoFigure } from "@/lib/obj3d";
 
 // Secondaries: existing shares in well-known unlisted companies, on /secondaries and the home page. The company's name is open to
 // everyone (Pratik, 26 Dec 2026); MIS and detailed financials go out only under an NDA. The names live in the database
@@ -28,10 +28,16 @@ async function names(): Promise<Record<string, string>> {
   try { return JSON.parse((await stored()) || "{}"); } catch { return {}; }
 }
 
+/** The companies' own logos, uploaded by the desk: setting "secondary_logos", id to picture number (see /api/deal-art). */
+const logos = cachedPublic(async (): Promise<Record<string, number>> => {
+  const [r] = await (await getDb()).select().from(settings).where(eq(settings.key, "secondary_logos"));
+  try { return JSON.parse(r?.value || "{}"); } catch { return {}; }
+}, "secondary-logos");
+
 /** The cards on show, in order. */
 export async function listSecondaries() {
-  const n = await names();
-  return ITEMS.filter((x) => n[x.id]).map((x) => ({ ...x, name: n[x.id] }));
+  const [n, l] = await Promise.all([names(), logos()]);
+  return ITEMS.filter((x) => n[x.id]).map((x) => ({ ...x, name: n[x.id], logo: Number.isInteger(l[x.id]) ? `/api/deal-art/${l[x.id]}` : null }));
 }
 export type Secondary = Awaited<ReturnType<typeof listSecondaries>>[number];
 
@@ -40,7 +46,7 @@ const KNOW = [["Growing, not yet profitable", "Most of these companies still mak
 /** The cards on /secondaries. An approved investor asks with one tap, which opens a ticket with the desk; others register first. */
 export function secondariesHtml(list: Secondary[], canAsk: boolean, signedIn: boolean) {
   if (!list.length) return "";
-  const cards = list.map((x) => `<article class="card ax-deal ax-sec">${objHtml(objById(x.id), "deal-art")}<div class="body"><h3>${esc(x.name)}</h3><p class="ax-kind">${esc(x.title)}<br>${esc(x.sector)}</p><p class="ax-tags"><span>Secondary</span><span>No listing date</span></p>${canAsk ? `<form method="post" action="/api/tickets" data-api=""><input type="hidden" name="category" value="deal"><input type="hidden" name="subject" value="Secondary: ${esc(x.name)}"><input type="hidden" name="body" value="We would like the details of the ${esc(x.name)} secondary shares."><button class="btn primary" type="submit">Ask for details</button></form>` : signedIn ? "" : `<div class="acts"><a class="btn primary" href="/register?next=${encodeURIComponent("/secondaries")}">Ask for details</a></div>`}</div></article>`).join("");
+  const cards = list.map((x) => `<article class="card ax-deal ax-sec">${logoFigure(x, "deal-art")}<div class="body"><h3>${esc(x.name)}</h3><p class="ax-kind">${esc(x.title)}<br>${esc(x.sector)}</p><p class="ax-tags"><span>Secondary</span><span>No listing date</span></p>${canAsk ? `<form method="post" action="/api/tickets" data-api=""><input type="hidden" name="category" value="deal"><input type="hidden" name="subject" value="Secondary: ${esc(x.name)}"><input type="hidden" name="body" value="We would like the details of the ${esc(x.name)} secondary shares."><button class="btn primary" type="submit">Ask for details</button></form>` : signedIn ? "" : `<div class="acts"><a class="btn primary" href="/register?next=${encodeURIComponent("/secondaries")}">Ask for details</a></div>`}</div></article>`).join("");
   const cta = !canAsk && signedIn ? `<p class="fine">You can ask for details once your office is approved.</p>` : "";
-  return `<section class="sec tight" id="secondaries"><div class="wrap"><div class="sec-head"><h2>Well-known names</h2></div><div class="shelf">${cards}</div>${cta}<div class="ax-know"><h3>Before you buy one of these names</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div></div></section>`;
+  return `<section class="sec tight" id="secondaries"><div class="wrap"><div class="sec-head"><h2>Well-known names</h2></div><div class="shelf">${cards}</div>${cta}<div class="ax-know"><h3>Before you buy one of these names</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div>${list.some((x) => x.logo) ? `<p class="fine">Names and logos belong to their companies, which have not endorsed or arranged these sales.</p>` : ""}</div></section>`;
 }

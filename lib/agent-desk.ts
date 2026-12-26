@@ -667,6 +667,24 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
     return ({ ok: true, shown: Object.keys(clean) });
   }
+  // { action: "secondary_logo", id: "milk", mime: "image/webp", data: base64 } — the company's own logo on its card; data "" removes it.
+  if (b.action === "secondary_logo") {
+    const { SECONDARY_IDS } = await import("@/lib/secondaries");
+    const { settings, dealImages } = await import("@/db/schema");
+    const id = s(b.id, 20), mime = s(b.mime, 20), data = typeof b.data === "string" ? b.data : null;
+    if (!SECONDARY_IDS.includes(id) || data === null) return ({ error: "id and data are required" });
+    if (data && (!/^image\/(png|webp|jpeg)$/.test(mime) || data.length > 400_000 || !/^[A-Za-z0-9+/]+=*$/.test(data))) return ({ error: "Send a PNG, WebP or JPEG under 300 KB as base64." });
+    const db = await getDb();
+    const [row] = await db.select().from(settings).where(eq(settings.key, "secondary_logos"));
+    const map = JSON.parse(row?.value || "{}") as Record<string, number>;
+    if (data) map[id] = (await db.insert(dealImages).values({ dealId: 0, mime, data }).returning({ id: dealImages.id }))[0].id;
+    else delete map[id];
+    const value = JSON.stringify(map);
+    await db.insert(settings).values({ key: "secondary_logos", value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+    await log(WHO, `${data ? "Set" : "Removed"} a logo on the secondaries (${id})`);
+    try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
+    return ({ ok: true, logos: Object.keys(map) });
+  }
   if (b.action === "prep") return prepList();
   if (b.action === "offices_new") return newOffices();
   if (b.action === "listed") return listedBook();
