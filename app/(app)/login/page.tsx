@@ -1,3 +1,4 @@
+import { publicTitle } from "@/lib/public-name";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { redirect } from "next/navigation";
@@ -138,7 +139,7 @@ export default async function Login({ searchParams }: P) {
           <div className="lp-bhead"><span className="eyebrow">On the desk now</span><h2>What your office would see today</h2><p>Shown here without company names. Names, round terms and rooms open once the desk approves your office.</p></div>
           <ul className="lp-shelf">{all.map((d) => (
             <li key={d.id}><a href={`/deals/${d.slug}`}>
-              <span className="lp-st"><b>{d.title}</b><small>{d.category} · target listing {d.listingLabel}</small></span>
+              <span className="lp-st"><b>{publicTitle(d)}</b><small>{d.category} · target listing {d.listingLabel}</small></span>
               <span className="lp-go" aria-hidden="true">→</span></a></li>))}</ul>
         </section>
 

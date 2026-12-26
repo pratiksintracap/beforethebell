@@ -1,3 +1,4 @@
+import { publicTitle } from "@/lib/public-name";
 import type { Metadata } from "next";
 import { pageMeta, faqLd, ld } from "@/lib/seo";
 import { listDeals, listUpcoming } from "@/lib/deals";
@@ -69,11 +70,11 @@ export default async function Partners() {
 
       {show.length > 0 && <section className="wrap pt-live">
         <div className="sec-head plain"><h2>What your clients would see this week</h2>
-          <p>{live.length} {live.length === 1 ? "company" : "companies"} on the desk{coming.length ? ` and ${coming.length} coming` : ""}, across {sectors} {sectors === 1 ? "structure" : "structures"}: pre-IPO primaries, secondaries and growth rounds. Names open to approved investors only.</p></div>
+          <p>{live.length} {live.length === 1 ? "company" : "companies"} on the desk{coming.length ? ` and ${coming.length} coming` : ""}, across {sectors} {sectors === 1 ? "structure" : "structures"}: pre-IPO primaries, secondaries and growth rounds. Names of primary rounds open to approved investors only.</p></div>
         <div className="pt-deals">{show.map((d) => (
           <a key={d.id} className="pt-deal" href={d.published ? `/deals/${d.slug}` : "/deals"}>
             <span className={`pt-tag ${d.phase === "open" ? "on" : ""}`}>{d.phase === "open" ? "Round open" : d.published ? "On the desk" : "Coming"}</span>
-            <b>{d.title}</b><small>{d.category}{d.listingLabel ? ` · listing ${d.listingLabel}` : ""}</small></a>))}</div>
+            <b>{publicTitle(d)}</b><small>{d.category}{d.listingLabel ? ` · listing ${d.listingLabel}` : ""}</small></a>))}</div>
       </section>}
 
       <section className="sec" id="get"><div className="wrap">

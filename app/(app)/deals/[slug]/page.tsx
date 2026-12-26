@@ -1,3 +1,4 @@
+import { publicTitle } from "@/lib/public-name";
 import type { Metadata } from "next";
 import { onPrimary, boardLabel, boardLong, issueLong, issueTag } from "@/lib/board";
 import { pageMeta, crumbsLd, ld } from "@/lib/seo";
@@ -25,7 +26,7 @@ type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const d = await getDeal((await params).slug);
   if (!d || !d.published) return {};
-  return pageMeta({ path: `/deals/${d.slug}`, title: `${d.title} · ${d.category}`, description: d.headline, image: { url: `/deals/${d.slug}/opengraph-image`, width: 1200, height: 630, alt: d.title } });
+  return pageMeta({ path: `/deals/${d.slug}`, title: d.nameOpen ? `${d.company} · ${d.category}` : `${d.title} · ${d.category}`, description: d.headline, image: { url: `/deals/${d.slug}/opengraph-image`, width: 1200, height: 630, alt: publicTitle(d) } });
 }
 
 export default async function Overview({ params }: P) {
@@ -51,15 +52,15 @@ export default async function Overview({ params }: P) {
   return (
     <main className="axp" data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap">
       <p className="crumb rv inview"><a href={onPrimary(d) ? "/deals" : "/secondaries"}>← {onPrimary(d) ? "Primary rounds" : "Secondary rounds"}</a></p>
-      <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Deals", "/deals"], [d.title, `/deals/${d.slug}`]]))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Deals", "/deals"], [publicTitle(d), `/deals/${d.slug}`]]))} />
       <article className="detail">
         <div className="rv inview">
           <div style={{ position: "relative" }}>
             <div dangerouslySetInnerHTML={{ __html: dealFigure(d) }} />
             <span className="tag">{d.category}</span>{(boardLabel(d.board) || issueTag(d.issue, d.category)) && <span className="tags2">{boardLabel(d.board) && <span className={`tag board b-${d.board}`}>{boardLabel(d.board)}</span>}{issueTag(d.issue, d.category) && <span className="tag issue">{issueTag(d.issue, d.category)}</span>}</span>}<span className="tag stage">{d.stage}</span>
           </div>
-          <h1>{registered ? d.company : d.title}</h1>
-          {registered && <p className="fine">{d.title}</p>}
+          <h1>{registered ? d.company : publicTitle(d)}</h1>
+          {(registered || d.nameOpen) && <p className="fine">{d.title}</p>}
           <p className="note">{d.headline}</p>
           <div dangerouslySetInnerHTML={{ __html: countdownHtml(d) }} />
         </div>
@@ -92,7 +93,7 @@ export default async function Overview({ params }: P) {
               <div className="gate">
                 <span className="k"><span className="lock" /> Approved investors see</span>
                 <ul>
-                  <li>Company name<span className="v">Redacted</span></li>
+                  {!d.nameOpen && <li>Company name<span className="v">Redacted</span></li>}
                   <li>Round size and pre-money<span className="v">₹000 Cr</span></li>
                   <li>P/E, trailing and forward<span className="v">00x · 00x</span></li>
                   <li>Pitch deck and information<span className="v">on this page</span></li>
@@ -100,7 +101,7 @@ export default async function Overview({ params }: P) {
                 </ul>
               </div>
               {user ? <p className="notice pend-note"><b>Your office is being approved</b>, {approvalTime}. We bring you back to this company the moment it is, to sign its NDA here.</p>
-                : <a className="btn primary" href={`/register?next=${encodeURIComponent(`/deals/${d.slug}#sign`)}`}>Register to see the company</a>}
+                : <a className="btn primary" href={`/register?next=${encodeURIComponent(`/deals/${d.slug}#sign`)}`}>{d.nameOpen ? "Register to see the numbers" : "Register to see the company"}</a>}
             </>
           )}
           {share && (
@@ -135,7 +136,7 @@ export default async function Overview({ params }: P) {
         <section className="sec tight" style={{ paddingTop: 0 }}>
           <div className="sec-head rv inview"><div><span className="eyebrow">Also on the desk</span><h2>Other deals</h2></div></div>
           <ul className="more rv inview">
-            {others.map((o) => <li key={o.id}><a href={`/deals/${o.slug}`}><span className="s">{o.title}</span><span className="f">{o.category} · {o.stage}</span></a></li>)}
+            {others.map((o) => <li key={o.id}><a href={`/deals/${o.slug}`}><span className="s">{publicTitle(o)}</span><span className="f">{o.category} · {o.stage}</span></a></li>)}
           </ul>
         </section>
       )}

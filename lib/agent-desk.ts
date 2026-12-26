@@ -688,6 +688,25 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
     return ({ ok: true, logos: map, mime: got?.mime, bytes: got?.bytes });
   }
+  // { action: "public_name", company, on: true|false } — whether everyone may see this company's name. Pure secondaries only.
+  if (b.action === "public_name") {
+    const { nameMayOpen, parseIds } = await import("@/lib/public-name");
+    const { settings } = await import("@/db/schema");
+    const d = await findDeal(s(b.company, 120));
+    if (!d || d === "ambiguous") return ({ error: "Name one deal." });
+    const cur = (await deskDeals()).find((x) => x.id === d.id);
+    if (typeof b.on !== "boolean" || !cur) return ({ error: "on must be true or false." });
+    if (b.on && (!nameMayOpen(cur) || cur.listed)) return ({ error: "Only an unlisted, all-secondary round may show its name to everyone." });
+    const db = await getDb();
+    const [row] = await db.select().from(settings).where(eq(settings.key, "public_names"));
+    const ids = parseIds(row?.value).filter((x) => x !== d.id);
+    if (b.on) ids.push(d.id);
+    const value = JSON.stringify(ids);
+    await db.insert(settings).values({ key: "public_names", value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+    await log(WHO, `${b.on ? "Opened" : "Hid"} the name of ${d.company} ${b.on ? "to everyone" : "from visitors"} on the site`, d.id, { entity: "deal", entityId: d.id });
+    try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
+    return ({ ok: true, company: d.company, public: b.on });
+  }
   if (b.action === "prep") return prepList();
   if (b.action === "offices_new") return newOffices();
   if (b.action === "listed") return listedBook();

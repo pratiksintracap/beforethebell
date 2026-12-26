@@ -1,3 +1,4 @@
+import { publicTitle } from "@/lib/public-name";
 import { listArticles } from "@/lib/articles";
 import { listDeals } from "@/lib/deals";
 import { SITE_URL } from "@/lib/site";
@@ -30,7 +31,7 @@ export async function GET() {
     `- [Articles](${SITE_URL}/articles): notes on Indian IPOs, pre-IPO rounds and markets ([RSS](${SITE_URL}/articles/feed.xml))`,
     "",
     "## Current deal overviews (anonymised)",
-    ...live.map((d) => `- [${d.title}](${SITE_URL}/deals/${d.slug}): ${d.category}, ${d.stage}`),
+    ...live.map((d) => `- [${publicTitle(d)}](${SITE_URL}/deals/${d.slug}): ${d.category}, ${d.stage}`),
     "",
     "## Recent articles",
     ...arts.filter((a) => !a.externalUrl && a.publishedAt <= new Date()).slice(0, 15).map((a) => `- [${a.title}](${SITE_URL}/articles/${a.slug})${a.dek ? `: ${a.dek}` : ""}`),

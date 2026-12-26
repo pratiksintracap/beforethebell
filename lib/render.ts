@@ -1,4 +1,5 @@
 // Server-side HTML for pieces that sit inside static content (the home page shelf) as well as React pages.
+import { publicTitle } from "@/lib/public-name";
 import { dealFigure } from "@/lib/obj3d";
 import { boardLabel, issueTag } from "@/lib/board";
 import type { Deal } from "@/lib/deals";
@@ -45,7 +46,8 @@ export function scoreHtml(_d: Pick<Deal, "score">) {
 
 const SAVE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.5L5 17z"></path></svg>';
 
-export function cardHtml(d: Deal, i: number, signed: boolean, registered = false) {
+export function cardHtml(d: Deal, i: number, signed: boolean, approved = false) {
+  const registered = approved || !!d.nameOpen;
   const act = !d.open ? `<span class="btn" aria-disabled="true">${d.phase === "closed" ? "Round closed" : "Not open"}</span>`
     : signed ? `<a class="btn primary" href="/room/${d.slug}">Open room</a>` : `<a class="btn primary" href="/deals/${d.slug}">See this round</a>`;
   const kind = [boardLabel(d.board)?.replace("Board", "board"), d.category].filter(Boolean).join(" · ");
@@ -56,7 +58,7 @@ export function cardHtml(d: Deal, i: number, signed: boolean, registered = false
  *  Everything here is already public on /deals. */
 export function teaserHtml(open: Deal[], coming: number) {
   if (!open.length) return "";
-  const rows = open.slice(0, 6).map((d) => `<li><a href="/deals/${d.slug}" target="_blank" rel="noopener"><span class="tz-t">${esc(d.title)}</span><span class="tz-m">${esc(d.category)} · listing ${esc(/20\d\d/.test(d.listingLabel) ? d.listingLabel : "to be set")}</span></a>${d.score != null ? `<span class="tz-s" title="${esc(SCORE_NOTE)}">${d.score.toFixed(1)}<small>/10</small></span>` : ""}</li>`).join("");
+  const rows = open.slice(0, 6).map((d) => `<li><a href="/deals/${d.slug}" target="_blank" rel="noopener"><span class="tz-t">${esc(publicTitle(d))}</span><span class="tz-m">${esc(d.category)} · listing ${esc(/20\d\d/.test(d.listingLabel) ? d.listingLabel : "to be set")}</span></a>${d.score != null ? `<span class="tz-s" title="${esc(SCORE_NOTE)}">${d.score.toFixed(1)}<small>/10</small></span>` : ""}</li>`).join("");
   return `<div class="teaser"><span class="tz-h">On the desk now · ${open.length} ${open.length === 1 ? "company" : "companies"}</span><ul>${rows}</ul><p class="fine">Shown here without names. Register and each opens by name, with its round, valuation and pitch deck.${coming ? ` ${coming} more ${coming === 1 ? "is" : "are"} in diligence.` : ""}</p></div>`;
 }
 
@@ -65,7 +67,7 @@ export function upcomingHtml(list: Deal[], signedIn: boolean) {
   if (!list.length) return "";
   // The target the desk has set (e.g. "September 2027"); "To be set" until it carries a year.
   const yr = (d: Deal) => (/20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set");
-  const cards = list.map((d) => `<article class="up-card">${dealFigure(d)}<div class="up-body"><h3>${esc(d.title)}</h3><p class="ax-kind">${esc(d.category)}</p><p class="ax-when"><span>Target listing</span>${esc(yr(d))}</p></div></article>`).join("");
+  const cards = list.map((d) => `<article class="up-card">${dealFigure(d)}<div class="up-body"><h3>${esc(publicTitle(d))}</h3><p class="ax-kind">${esc(d.category)}</p><p class="ax-when"><span>Target listing</span>${esc(yr(d))}</p></div></article>`).join("");
   const cta = signedIn ? `<p class="fine up-note">You will be told the day each one opens.</p>` : `<p class="up-note"><a class="btn" href="/register">Tell me when they open</a></p>`;
   return `<section class="sec tight upcoming" id="coming"><div class="wrap"><div class="sec-head rv inview"><h2>Opening next</h2></div><div class="up-row" tabindex="0" aria-label="Companies opening next">${cards}</div>${cta}</div></section>`;
 }

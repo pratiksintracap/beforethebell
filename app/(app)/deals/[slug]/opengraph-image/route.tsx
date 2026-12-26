@@ -1,14 +1,15 @@
+import { publicTitle } from "@/lib/public-name";
 import { ImageResponse } from "next/og";
 import { getDeal } from "@/lib/deals";
 
 // The card WhatsApp, LinkedIn and Google show when a deal overview is shared: the anonymised title and stage,
-// never the company's name.
+// the company's name only when the desk has opened it to everyone.
 const size = { width: 1200, height: 630 };
 // A plain route: inside a route group Next adds a suffix to the file convention's address, and the shared link then 404s.
 
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
   const d = await getDeal((await params).slug);
-  const title = d && d.published ? d.title : "Pre-IPO deal";
+  const title = d && d.published ? publicTitle(d) : "Pre-IPO deal";
   const meta = d && d.published ? `${d.category} · ${d.stage}` : "Before the Bell";
   return new ImageResponse(
     (
