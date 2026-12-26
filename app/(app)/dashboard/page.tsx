@@ -542,6 +542,7 @@ export default async function Dashboard({ searchParams }: P) {
       <section className="panel" data-panel="Team" hidden>
         {introducer?.investorType === "broker" && <p className="notice">Your office was introduced by <b>{introducer.name}</b>. They see which companies you sign NDAs for and the allocations you request, not your documents, questions or notes. To change this, <a href="/dashboard?cat=other#Support">raise a ticket</a>.</p>}
         <div className="panel-head"><div><h2>Team</h2><p className="fine">Everyone from your office on the desk. Each deal&apos;s NDA covers your office&apos;s team for that deal, and every view is logged against a name.</p></div></div>
+        <a className="ax-link" href="#Support"><span><b>Help and support</b>Ask the desk a question or raise a ticket</span><i aria-hidden="true">→</i></a>
         <div className="chart">
           <div className="cmpwrap"><table className="cmp plain" style={{ minWidth: 0 }}><thead><tr><th>Name</th><th>Role</th><th>Rights</th></tr></thead><tbody>
             {team.map((t) => <tr key={t.id}><th scope="row">{t.name}<br /><small className="fine">{t.email}</small></th><td>{t.officeRole || "—"}</td><td>{t.rights}</td></tr>)}

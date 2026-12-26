@@ -2,10 +2,10 @@ import type { SessionUser } from "@/lib/auth";
 import { Mark } from "@/components/Mark";
 import { DESK_EMAIL, GRIEVANCE } from "@/lib/site";
 import { isDesk } from "@/lib/perm";
-import { FOOT_LINKS, FOOT_LINE, MEMBER_FOOT, FOOT_COMPANY, FOOT_DISCLAIMER, MORE_LINKS, TAB_ICONS } from "@/lib/shell";
+import { FOOT_LINKS, FOOT_LINE, MEMBER_FOOT, MEMBER_LINKS, FOOT_COMPANY, FOOT_DISCLAIMER, MORE_LINKS, TAB_ICONS } from "@/lib/shell";
 
 const NAV = [
-  ["/deals", "Deals"], ["/how-it-works", "How it works"], ["/about", "About us"],
+  ["/deals", "Pre-IPO"], ["/secondaries", "Secondaries"], ["/articles", "Articles"], ["/how-it-works", "How it works"], ["/about", "About us"],
   ["/founders", "List your company"], ["/private-credit", "Raise debt"], ["/dashboard", "Dashboard"],
 ] as const;
 
@@ -13,7 +13,7 @@ const NAV = [
 function productNav(user: SessionUser): (readonly [string, string])[] {
   if (isDesk(user)) return [["/admin", "Console"], ["/admin/board", "Deal pipeline"], ["/admin/debt", "Debt desk"], ["/admin/sourcing", "Sourcing"], ["/admin/tasks", "Tasks"], ["/deals", "Deals as investors see them"]];
   if (user.role === "promoter") return [["/founder", "My company"], ["/support", "Support"]];
-  return [["/dashboard", user.office?.name ? "My office" : "Dashboard"], ["/deals", "Deals"], ["/support", "Support"]];
+  return [["/dashboard", user.office?.name ? "My office" : "Dashboard"], ["/deals", "Pre-IPO"], ["/secondaries", "Secondaries"], ["/articles", "Articles"], ["/support", "Support"]];
 }
 
 export function Header({ user, unread = 0 }: { user: SessionUser | null; unread?: number }) {
@@ -115,27 +115,27 @@ function SideBar({ user, unread }: { user: SessionUser | null; unread: number })
   const bell = { href: "/notifications", label: "Alerts", icon: TAB_ICONS.bell, badge: unread };
   const tabs: Tab[] = !user ? [
     { href: "/", label: "Home", icon: TAB_ICONS.home },
-    { href: "/deals", label: "Deals", icon: TAB_ICONS.deals },
-    { href: "/how-it-works", label: "How", icon: TAB_ICONS.how },
+    { href: "/deals", label: "Pre-IPO", icon: TAB_ICONS.deals },
+    { href: "/secondaries", label: "Secondaries", icon: TAB_ICONS.second },
     { href: "/articles", label: "Articles", icon: TAB_ICONS.notes, also: "/ipo-calendar /pre-ipo-investing" },
-    { href: "/register", label: "Join", icon: TAB_ICONS.join, also: "/login /forgot /reset" },
+    { href: "/register", label: "Register", icon: TAB_ICONS.join, also: "/login /forgot /reset" },
   ] : user.role === "promoter" ? [
     { href: "/founder", label: "Company", icon: TAB_ICONS.home }, bell, { href: "/support", label: "Support", icon: TAB_ICONS.help },
   ] : [
     { href: "/dashboard", label: "Home", icon: TAB_ICONS.home },
-    { href: "/deals", label: "Deals", icon: TAB_ICONS.deals, also: "/room /nda" },
+    { href: "/deals", label: "Pre-IPO", icon: TAB_ICONS.deals, also: "/room /nda" },
+    { href: "/secondaries", label: "Secondaries", icon: TAB_ICONS.second },
     bell,
-    { href: "/support", label: "Support", icon: TAB_ICONS.help },
-    { href: "/dashboard#Team", label: "Account", icon: TAB_ICONS.join },
+    { href: "/dashboard#Team", label: "Account", icon: TAB_ICONS.join, also: "/support" },
   ];
   return (
     <nav className="appbar ax-nav" aria-label="Main" style={{ ["--tabs" as string]: tabs.length }}>
       <a className="ax-logo" href={user ? "/home" : "/"}><Mark />Before the Bell</a>
       {tabs.map((t) => <a key={t.href} href={t.href} data-also={t.also}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: t.icon }} /><span>{t.label}</span>{t.badge ? <i className="appbar-badge">{t.badge > 9 ? "9+" : t.badge}</i> : null}</a>)}
-      <div className="ax-more">{(user ? [["/logout", "Sign out"]] : MORE_LINKS).map(([h, t]) => <a key={h} href={h}>{t}</a>)}</div>
+      <div className="ax-more">{(!user ? MORE_LINKS : user.role === "promoter" ? [["/logout", "Sign out"]] : MEMBER_LINKS).map(([h, t]) => <a key={h} href={h}>{t}</a>)}</div>
     </nav>
   );
 }
 
 /** Lights the current tab before the page paints (the longest matching path wins). */
-export const APPBAR_CURRENT = `(function(){try{var p=location.pathname.replace(/^\\/desk\\/deals(\\/|$)/,"/desk/pipeline/"),b=null,l=-1;document.querySelectorAll(".appbar>a:not(.ax-logo)").forEach(function(a){[a.getAttribute("href").split("#")[0]].concat((a.dataset.also||"").split(" ")).forEach(function(h){if(h&&(p===h||p.indexOf(h+"/")===0)&&h.length>l){b=a;l=h.length}})});if(b)b.setAttribute("aria-current","page")}catch(e){}})()`;
+export const APPBAR_CURRENT = `(function(){function run(){try{var p=location.pathname.replace(/^\\/desk\\/deals(\\/|$)/,"/desk/pipeline/"),b=null,l=-1;document.querySelectorAll(".appbar>a:not(.ax-logo)").forEach(function(a){[a.getAttribute("href").split("#")[0]].concat((a.dataset.also||"").split(" ")).forEach(function(h){if(h&&(p===h||p.indexOf(h+"/")===0)&&h.length>l){b=a;l=h.length}})});if(p==="/dashboard"&&/^#(Team|Support)$/.test(location.hash))b=document.querySelector('.ax-nav>a[href="/dashboard#Team"]')||b;document.querySelectorAll(".appbar>a[aria-current]").forEach(function(a){if(a!==b)a.removeAttribute("aria-current")});if(b)b.setAttribute("aria-current","page")}catch(e){}}run();if(location.pathname==="/dashboard"){addEventListener("hashchange",run);document.addEventListener("click",function(){setTimeout(run,60)})}})()`;

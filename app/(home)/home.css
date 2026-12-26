@@ -156,3 +156,4 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .bx .bx-foot details>*+*{margin-top:10px}.bx .bx-foot summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--blue);font-weight:600}.bx .bx-foot summary::after{content:"+";margin-left:8px;font-size:18px}.bx .bx-foot details[open] summary::after{content:"\2212"}.bx .bx-foot{padding-top:14px;gap:0}
 .bx a.bx-seccard{text-decoration:none;color:var(--ink)}@media(min-width:960px){.bx .bx-rail:has(.bx-seccard){grid-template-columns:repeat(5,minmax(0,1fr))}}
 .bx .bx-hd a{white-space:nowrap}
+.bx a.bx-link{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--card);border-radius:24px;padding:18px 20px;text-decoration:none;color:var(--ink2)}.bx .bx-link b{display:block;color:var(--ink);font-size:18px}.bx .bx-link svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
