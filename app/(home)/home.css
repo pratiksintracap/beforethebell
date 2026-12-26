@@ -257,3 +257,5 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .bx .bx-next strong{white-space:nowrap}.bx .bx-fc .o3{width:100px;height:84px}.bx .fc-pic{width:104px;height:78px}.bx .fc-pic img.chip{max-width:104px;max-height:70px}.bx .fc-pic img.bare{max-width:104px}.bx .bx-fc .fc-top{min-height:86px}
 @media(min-width:960px){.bx a.bx-next{grid-template-columns:minmax(0,1fr) 150px}.bx .bx-next .o3{width:150px;height:125px}.bx .bx-next strong{font-size:clamp(40px,3.5vw,52px)}}
 .bx #bx-v-how .bx-film{background:radial-gradient(70% 120% at 85% 20%,#3a4f86,#0b173000 70%),linear-gradient(160deg,#142346,#070f22)}
+.bx .bx-lead>.bx-pk{margin:22px 0 0;font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.bx .bx-pk+.bx-proof{margin-top:12px}
+@media(min-width:960px){.bx .bx-lead>.bx-pk{margin:34px 0 0}.bx .bx-pk+.bx-proof{margin-top:14px}}
