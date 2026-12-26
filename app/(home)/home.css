@@ -199,5 +199,5 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .bx .bx-hd>a{flex:none}.bx .bx-tl{display:flex;flex-direction:column}.bx .bx-tl ol{flex:1;display:grid}.bx .bx-tl li a{height:100%;padding:8px 0}
 .bx .bx-meta .ask{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:var(--ink)}.bx .bx-meta .ask svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bx .bx-btn{isolation:isolate}.bx .bx-btn::before{z-index:-1}
-.bx .logo-plate{display:grid;place-items:center;height:214px;margin:0;padding:0;background:linear-gradient(180deg,#fff,#f3f5f9);border-bottom:1px solid #0b173012}.bx .logo-plate img{display:block;width:62%;height:42%;object-fit:contain;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.bx .logo-plate{display:grid;place-items:center;height:214px;margin:0;padding:0;background:linear-gradient(180deg,#fff,#f3f5f9);border-bottom:1px solid #0b173012}.bx .logo-plate img{display:block;width:62%;height:58%;object-fit:contain;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .bx .logo-plate.dark{background:radial-gradient(75% 85% at 50% 42%,#2c3750,#141b2b 58%,#0b1019)}
