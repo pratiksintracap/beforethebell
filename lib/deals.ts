@@ -10,16 +10,22 @@ import { notListed, investorVisible } from "@/lib/deal-guard";
 import { nameMayOpen, parseIds } from "@/lib/public-name";
 
 /** nameOpen: the desk lets everyone see this company's name (setting "public_names"). Left out anywhere else, so names stay hidden. */
-export type Deal = typeof deals.$inferSelect & { nameOpen?: boolean };
+export type Deal = typeof deals.$inferSelect & { nameOpen?: boolean; logo?: string | null };
 
 // Investor-facing: listed companies (After the Bell) are excluded in SQL and again in memory. Desk pages that need
 // them read the table directly (lib/desk.ts).
 const allDeals = cachedPublic(async () => {
   const db = await getDb();
-  const [rows, set] = await Promise.all([db.select().from(deals).where(notListed).orderBy(asc(deals.sort), asc(deals.id)), db.select().from(settings).where(eq(settings.key, "public_names"))]);
+  const [rows, set, logos] = await Promise.all([db.select().from(deals).where(notListed).orderBy(asc(deals.sort), asc(deals.id)), db.select().from(settings).where(eq(settings.key, "public_names")), db.select().from(settings).where(eq(settings.key, "deal_logos"))]);
   const open = parseIds(set[0]?.value);
-  return rows.filter(investorVisible).map((d): Deal => ({ ...d, nameOpen: open.includes(d.id) && nameMayOpen(d) }));
-}, "deals-v3");
+  let logo: Record<string, number> = {};
+  try { logo = JSON.parse(logos[0]?.value || "{}"); } catch { /* no logos */ }
+  return rows.filter(investorVisible).map((d): Deal => {
+    const nameOpen = open.includes(d.id) && nameMayOpen(d);
+    // The logo names the company as surely as its name does, so it shows only while the name is open.
+    return { ...d, nameOpen, logo: nameOpen && Number.isInteger(logo[d.id]) ? `/api/deal-art/${logo[d.id]}` : null };
+  });
+}, "deals-v4");
 export async function listDeals(includeUnpublished = false) {
   const rows = await allDeals();
   return includeUnpublished ? rows : rows.filter((d) => d.published);

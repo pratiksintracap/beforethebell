@@ -688,6 +688,26 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
     return ({ ok: true, logos: map, mime: got?.mime, bytes: got?.bytes });
   }
+  // { action: "deal_logo", company, url } — the company's own logo, read once from its own website, in place of the 3D picture.
+  // It shows only while the company's name is open to everyone. An empty url takes it off.
+  if (b.action === "deal_logo") {
+    const { settings, dealImages } = await import("@/db/schema");
+    const { fetchLogo } = await import("@/lib/logo-fetch");
+    const d = await findDeal(s(b.company, 120)), url = s(b.url, 500);
+    if (!d || d === "ambiguous") return ({ error: "Name one deal." });
+    const got = url ? await fetchLogo(url) : null;
+    if (got && "error" in got) return ({ error: got.error });
+    const db = await getDb();
+    const [row] = await db.select().from(settings).where(eq(settings.key, "deal_logos"));
+    const map = JSON.parse(row?.value || "{}") as Record<string, number>;
+    if (got) map[d.id] = (await db.insert(dealImages).values({ dealId: 0, mime: got.mime, data: got.data }).returning({ id: dealImages.id }))[0].id;
+    else delete map[d.id];
+    const value = JSON.stringify(map);
+    await db.insert(settings).values({ key: "deal_logos", value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+    await log(WHO, `${got ? "Set" : "Removed"} the logo of ${d.company}`, d.id, { entity: "deal", entityId: d.id });
+    try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
+    return ({ ok: true, company: d.company, mime: got?.mime, bytes: got?.bytes });
+  }
   // { action: "public_name", company, on: true|false } — whether everyone may see this company's name. Pure secondaries only.
   if (b.action === "public_name") {
     const { nameMayOpen, parseIds } = await import("@/lib/public-name");

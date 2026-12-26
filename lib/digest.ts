@@ -3,6 +3,7 @@ import { and, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { articles, emailLog, offices, subscribers, users } from "@/db/schema";
+import { firstLine, shortTitle, weeklyBody } from "@/lib/digest-mail";
 import { E, esc, layout, sendRaw, emailReady } from "@/lib/email";
 import { SITE_URL } from "@/lib/site";
 import { artDate, artHref } from "@/lib/articles";
@@ -46,7 +47,8 @@ export async function unsubscribeToken(token: string) {
   return r.length > 0;
 }
 
-const HOLD_WEEKS = new Set(["2026-12-28"]);
+// Off until Pratik approves the new layout (26 Dec 2026). Set to false to start the Monday email again.
+const ON_HOLD = true;
 
 /** Monday 9 AM IST: every article published in the last seven days, to public subscribers and to registered offices
  *  that keep email on. Nothing goes out in a week without an article. Each address is sent at most once per week. */
@@ -55,8 +57,7 @@ export async function runDigest(opts: { force?: boolean } = {}) {
   const now = new Date();
   const ist = new Date(now.getTime() + 5.5 * 3600e3);
   if (!opts.force && ist.getUTCDay() !== 1) return { skipped: "not Monday" };
-  // Weeks the desk has asked to approve first (date of that Monday, IST).
-  if (!opts.force && HOLD_WEEKS.has(ist.toISOString().slice(0, 10))) return { skipped: "held for approval" };
+  if (ON_HOLD) return { skipped: "held for approval" };
   const db = await getDb();
   const since = new Date(now.getTime() - 7 * 864e5);
   const fresh = await db.select().from(articles).where(and(eq(articles.published, true), gt(articles.publishedAt, since), lte(articles.publishedAt, now))).orderBy(sql`${articles.publishedAt} desc`);
@@ -64,16 +65,14 @@ export async function runDigest(opts: { force?: boolean } = {}) {
   const st = await getSettings();
   const weekKey = ist.toISOString().slice(0, 10);
   const lead = fresh[0];
-  const subject = fresh.length === 1 ? lead.title : `${lead.title} and ${fresh.length - 1} more`;
-  const items = fresh.map((a) => `<a href="${esc(abs(artHref(a)))}" style="display:block;text-decoration:none;border:1px solid #e3e7ef;border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#ffffff"><b style="color:#0b1730;font-size:15px">${esc(a.title)}</b>${a.dek ? `<br><span style="color:#3b4663;font-size:14px;line-height:1.5">${esc(a.dek)}</span>` : ""}<br><span style="color:#6b7590;font-size:12.5px">${artDate(a.publishedAt, true)}</span></a>`).join("");
+  const subject = shortTitle(lead.title), preheader = firstLine(lead.dek);
   const cutoff = new Date(now.getTime() - 6 * 864e5);
   let sent = 0;
   // Public subscribers.
   const subs = await db.select().from(subscribers).where(and(isNull(subscribers.unsubscribedAt), or(isNull(subscribers.lastSentAt), lt(subscribers.lastSentAt, cutoff))));
   for (const s of subs) {
-    const body = E.h("This week from the desk") + E.p(`${fresh.length === 1 ? "One new piece" : `${fresh.length} new pieces`} since last week.`) + items
-      + E.p(`Approved investors see the companies behind these notes by name on Before the Bell. <a href="${SITE_URL}/register" style="color:#0b1730">Register</a>.`);
-    const ok = await sendRaw([s.email], subject, layout(body, { preheader: lead.dek || lead.title, footer: PUBLIC_FOOTER, unsubscribeLink: unsubLink(s.token), campaign: { medium: "digest", campaign: weekKey } }), [], undefined, { kind: "digest", step: weekKey });
+    const body = weeklyBody(fresh, { label: "See the open rounds", href: `${SITE_URL}/deals` });
+    const ok = await sendRaw([s.email], subject, layout(body, { preheader, footer: PUBLIC_FOOTER, unsubscribeLink: unsubLink(s.token), campaign: { medium: "digest", campaign: weekKey } }), [], undefined, { kind: "digest", step: weekKey });
     if (ok) { sent++; await db.update(subscribers).set({ lastSentAt: now }).where(eq(subscribers.id, s.id)); }
   }
   // Registered offices with email on (one email per user), unless the onboarding series is paused site-wide.
@@ -82,8 +81,8 @@ export async function runDigest(opts: { force?: boolean } = {}) {
     const already = new Set((await db.select({ to: emailLog.to }).from(emailLog).where(and(eq(emailLog.kind, "digest"), eq(emailLog.step, weekKey)))).map((r) => r.to));
     for (const u of team) {
       if (u.consents?.email === false || already.has(u.email) || subs.some((s) => s.email === u.email)) continue;
-      const body = E.h(`This week from the desk, ${esc(u.name.split(" ")[0])}`) + E.p(`${fresh.length === 1 ? "One new piece" : `${fresh.length} new pieces`} since last week.`) + items + E.btn("Open your dashboard", "/dashboard");
-      const ok = await sendRaw([u.email], subject, layout(body, { preheader: lead.dek || lead.title, unsubscribeFor: u.id, campaign: { medium: "digest", campaign: weekKey } }), [], undefined, { kind: "digest", step: weekKey, userId: u.id });
+      const body = weeklyBody(fresh, { label: "Open your dashboard", href: `${SITE_URL}/dashboard` });
+      const ok = await sendRaw([u.email], subject, layout(body, { preheader, unsubscribeFor: u.id, campaign: { medium: "digest", campaign: weekKey } }), [], undefined, { kind: "digest", step: weekKey, userId: u.id });
       if (ok) sent++;
     }
   }
