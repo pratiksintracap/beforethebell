@@ -83,7 +83,7 @@ export default async function Room({ params }: P) {
     : it.postCr ? `≈ ${((def / it.postCr) * 100).toFixed(2)}% of the company, post-money` : "";
 
   return (
-    <main data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap" style={{ paddingTop: 24, paddingBottom: 56 }}>
+    <main className="axp" data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap" style={{ paddingTop: 24, paddingBottom: 56 }}>
       <div className="room" data-room={d.slug}>
         <nav className="dealswitch" aria-label="Switch deal">
           <a className="btn sm ghost" href="/dashboard">← Your office</a>

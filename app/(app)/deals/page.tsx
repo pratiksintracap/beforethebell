@@ -19,7 +19,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
   const href = (b: string | null) => (b ? `/deals?board=${b}` : "/deals");
   const [signed, names] = await Promise.all([signedDealIds(user?.officeId), canSeeNames(user)]);
   return (
-    <main>
+    <main className="axp">
       <div className="wrap phead">
         <h1>Primary rounds</h1>
         <p>{user ? "New shares. Your money goes into the company." : "New shares. Your money goes into the company. Names, numbers and pitch decks open once your office is approved."}</p>

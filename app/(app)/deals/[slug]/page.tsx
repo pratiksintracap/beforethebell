@@ -49,7 +49,7 @@ export default async function Overview({ params }: P) {
     ? teaser(d, !isDesk(user) && user.office?.approval === "approved" ? await officeRefCode(user.office.id, user.office.refCode) : null) : null;
 
   return (
-    <main data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap">
+    <main className="axp" data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap">
       <p className="crumb rv inview"><a href={onPrimary(d) ? "/deals" : "/secondaries"}>← {onPrimary(d) ? "Primary rounds" : "Secondary rounds"}</a></p>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Deals", "/deals"], [d.title, `/deals/${d.slug}`]]))} />
       <article className="detail">

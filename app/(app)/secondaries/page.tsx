@@ -14,7 +14,7 @@ export default async function Secondaries() {
   const rounds = all.filter(onSecondary), coming = upcoming.filter(onSecondary);
   const [signed, canSee] = await Promise.all([signedDealIds(user?.officeId), canSeeNames(user)]);
   return (
-    <main>
+    <main className="axp">
       <div className="wrap phead"><h1>Secondary rounds</h1><p>Existing shares, bought from someone who holds them. Detailed financials open under an NDA.</p></div>
       {rounds.length > 0 && <section className="sec tight"><div className="wrap">
         <div className="sec-head"><h2>Heading for an IPO</h2></div>

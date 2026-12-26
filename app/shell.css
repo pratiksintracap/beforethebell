@@ -131,3 +131,14 @@ body:has(.ax-nav) .btn.primary::before{content:"";position:absolute;z-index:-1;i
 body:has(.ax-nav) .deal-art.logo-plate{background:linear-gradient(180deg,#fff,#f3f5f9);aspect-ratio:auto;max-height:none}.deal-art.logo-plate img{width:62%;height:58%;object-fit:contain}
 .ax-know+.fine{margin-top:14px}
 body:has(.ax-nav) .deal-art.logo-plate.dark,.logo-plate.dark{background:radial-gradient(75% 85% at 50% 42%,#2c3750,#141b2b 58%,#0b1019)}
+
+/* The same look where the desk opens an investor page: the desk has no .ax-nav bar, so the page itself is marked .axp. */
+.deal-art.o3,.deal-art.logo-plate{height:220px;max-height:none;padding:0;aspect-ratio:auto;grid-template:100%/100%}.logo-plate{grid-template:100%/100%}
+main.axp{--accent:#0b1730;--accent-soft:#0b173012;--ax-soft:#e6eaf3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) main.axp{--accent:#f7c765;--accent-soft:#f7c76524;--ax-soft:#1f2b49}}
+:root[data-theme=dark] main.axp{--accent:#f7c765;--accent-soft:#f7c76524;--ax-soft:#1f2b49}
+main.axp .btn.primary{position:relative;overflow:hidden;isolation:isolate;border:0;min-height:46px;border-radius:14px;font-weight:700;color:#0b1730;background:linear-gradient(180deg,#ffd878,#f3ac24);box-shadow:0 1px 0 #fff9 inset,0 -2px 0 #c57f0a40 inset,0 12px 22px -12px #d8930fa6;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+main.axp .btn.primary::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 -60%;width:45%;background:linear-gradient(100deg,#fff0,#ffffff73,#fff0);transform:skewX(-18deg);animation:ax-shine 6s ease-in-out 1.2s infinite}
+@media (hover:hover){main.axp .btn.primary:hover{transform:translateY(-2px)}}
+main.axp .card{border-radius:22px}main.axp .ax-tags span{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){main.axp .btn.primary::before{display:none}}
