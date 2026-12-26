@@ -74,15 +74,3 @@ export function upcomingHtml(list: Deal[], signedIn: boolean) {
 export function shelfHtml(list: Deal[], signed: Set<number>, registered = false) {
   return list.map((d, i) => cardHtml(d, i, signed.has(d.id), registered)).join("");
 }
-
-/** Home page: one picture, the sector and the road to listing. Details are on the deal page. Never carries a company name. */
-export function homeShelfHtml(list: Deal[]) {
-  return list.map((d) => `<a class="hv-card" href="/deals/${esc(d.slug)}"><figure class="deal-art" aria-hidden="true">${d.art || ""}</figure><div><span class="hv-tag">${esc([boardLabel(d.board), d.category].filter(Boolean).join(" · "))}</span><h3>${esc(d.title)}</h3>${runwayHtml(d)}</div></a>`).join("");
-}
-
-/** Home page: companies still in diligence, as a row of small tiles (sector and target listing only). */
-export function homeComingHtml(list: Deal[]) {
-  if (!list.length) return "";
-  const yr = (d: Deal) => (/20\d\d/.test(d.listingLabel) ? `Listing ${d.listingLabel}` : "Listing date to be set");
-  return `<h3 class="hv-sub">Opening next</h3><ul class="hv-next">${list.map((d) => `<li><figure class="deal-art" aria-hidden="true">${d.art || ""}</figure><b>${esc(d.title)}</b><span>${esc(yr(d))}</span></li>`).join("")}</ul>`;
-}
