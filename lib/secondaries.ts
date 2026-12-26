@@ -4,7 +4,7 @@ import { cachedPublic } from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import { settings } from "@/db/schema";
 import { esc } from "@/lib/render";
-import { logoFigure } from "@/lib/obj3d";
+import { chipHtml, objById, objHtml } from "@/lib/obj3d";
 
 // Secondaries: existing shares in well-known unlisted companies, on /secondaries and the home page. The company's name is open to
 // everyone (Pratik, 26 Dec 2026); MIS and detailed financials go out only under an NDA. The names live in the database
@@ -43,10 +43,10 @@ export type Secondary = Awaited<ReturnType<typeof listSecondaries>>[number];
 
 const KNOW = [["Growing, not yet profitable", "Most of these companies still make a loss."], ["No listing date", "None has given us a target date, so plan to hold for longer."], ["The company may need to agree", "Some can refuse a transfer or buy the shares first."]];
 
-/** The cards on /secondaries. An approved investor asks with one tap, which opens a ticket with the desk; others register first. */
-export function secondariesHtml(list: Secondary[], canAsk: boolean, signedIn: boolean) {
-  if (!list.length) return "";
-  const cards = list.map((x) => `<article class="card ax-deal ax-sec">${logoFigure(x, "deal-art")}<div class="body"><h3>${esc(x.name)}</h3><p class="ax-kind">${esc(x.title)}<br>${esc(x.sector)}</p><p class="ax-tags"><span>Secondary</span><span>No listing date</span></p>${canAsk ? `<form method="post" action="/api/tickets" data-api=""><input type="hidden" name="category" value="deal"><input type="hidden" name="subject" value="Secondary: ${esc(x.name)}"><input type="hidden" name="body" value="We would like the details of the ${esc(x.name)} secondary shares."><button class="btn primary" type="submit">Ask for details</button></form>` : signedIn ? "" : `<div class="acts"><a class="btn primary" href="/register?next=${encodeURIComponent("/secondaries")}">Ask for details</a></div>`}</div></article>`).join("");
+/** The cards on /secondaries, in one shelf: `lead` holds the rounds with a listing date, then the other companies. An approved investor asks with one tap, which opens a ticket with the desk; others register first. */
+export function secondariesHtml(list: Secondary[], canAsk: boolean, signedIn: boolean, lead = "") {
+  if (!list.length && !lead) return "";
+  const cards = list.map((x) => `<article class="card ax-deal ax-fc ax-sec"><div class="fc-top"><span class="fc-tags"><small class="fc-st">Existing shares</small></span>${x.logo ? chipHtml(x.logo, x.name, x.dark) : objHtml(objById(x.id), "fc-pic")}</div><h3>${esc(x.name)}</h3><p class="fc-sub">${esc(x.title)}<br>${esc(x.sector)}</p><div class="fc-f"><span><i>Round</i>Secondary</span><span><i>Listing</i>No date yet</span></div>${canAsk ? `<form method="post" action="/api/tickets" data-api=""><input type="hidden" name="category" value="deal"><input type="hidden" name="subject" value="Secondary: ${esc(x.name)}"><input type="hidden" name="body" value="We would like the details of the ${esc(x.name)} secondary shares."><button class="btn primary" type="submit">Ask for details</button></form>` : signedIn ? "" : `<div class="acts"><a class="btn primary" href="/register?next=${encodeURIComponent("/secondaries")}">Ask for details</a></div>`}</article>`).join("");
   const cta = !canAsk && signedIn ? `<p class="fine">You can ask for details once your office is approved.</p>` : "";
-  return `<section class="sec tight" id="secondaries"><div class="wrap"><div class="sec-head"><h2>Well-known names</h2></div><div class="shelf">${cards}</div>${cta}<div class="ax-know"><h3>Before you buy one of these names</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div>${list.some((x) => x.logo) ? `<p class="fine">Names and logos belong to their companies, which have not endorsed or arranged these sales.</p>` : ""}</div></section>`;
+  return `<section class="sec tight" id="secondaries"><div class="wrap"><div class="shelf">${lead}${cards}</div>${cta}${list.length ? `<div class="ax-know"><h3>Before you buy shares with no listing date</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div>` : ""}${list.some((x) => x.logo) ? `<p class="fine">Names and logos belong to their companies, which have not endorsed or arranged these sales.</p>` : ""}</div></section>`;
 }

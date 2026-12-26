@@ -1,6 +1,6 @@
 // Server-side HTML for pieces that sit inside static content (the home page shelf) as well as React pages.
 import { publicTitle } from "@/lib/public-name";
-import { dealFigure } from "@/lib/obj3d";
+import { dealPic } from "@/lib/obj3d";
 import { boardLabel, issueTag } from "@/lib/board";
 import type { Deal } from "@/lib/deals";
 
@@ -46,12 +46,17 @@ export function scoreHtml(_d: Pick<Deal, "score">) {
 
 const SAVE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.5L5 17z"></path></svg>';
 
+const boardOf = (d: Deal) => boardLabel(d.board)?.replace("Board", "board") ?? "To be set";
+const facts = (d: Deal) => `<div class="fc-f"><span><i>Round</i>${esc(d.category)}</span><span><i>Lists on</i>${esc(boardOf(d))}</span></div>`;
+const when = (d: Deal) => `<p class="fc-when"><i>Target listing</i><em>${esc((d.listingMonth || /20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set").replace("September", "Sept"))}</em></p>`;
+
+/** A fact-led card: status, a small picture, the name, then round, board and target listing. */
 export function cardHtml(d: Deal, i: number, signed: boolean, approved = false) {
   const registered = approved || !!d.nameOpen;
   const act = !d.open ? `<span class="btn" aria-disabled="true">${d.phase === "closed" ? "Round closed" : "Not open"}</span>`
     : signed ? `<a class="btn primary" href="/room/${d.slug}">Open room</a>` : `<a class="btn primary" href="/deals/${d.slug}">See this round</a>`;
-  const kind = [boardLabel(d.board)?.replace("Board", "board"), d.category].filter(Boolean).join(" · ");
-  return `<article class="card ax-deal rv" style="--d:${(i * 0.06).toFixed(2)}s" data-cat="${esc(d.category)}" data-board="${d.board ?? ""}" data-issue="${d.issue ?? ""}" data-ipo="${monthsTo(d.listingMonth) ?? 999}"><div style="position:relative">${dealFigure(d)}${signed ? `<span class="tag stage liveroom">NDA signed</span>` : ""}<button type="button" class="save" data-save="${d.slug}" aria-pressed="false" aria-label="Save to shortlist" title="Save to shortlist">${SAVE}</button></div><div class="body"><h3><a href="/deals/${d.slug}">${esc(registered ? d.company : d.title)}</a></h3><p class="ax-kind">${registered ? `${esc(d.title)}<br>` : ""}${esc(kind)}</p>${runwayHtml(d)}<p class="ax-when"><span>Target listing</span>${esc(d.listingMonth || /20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set")}</p><div class="acts">${act}</div></div></article>`;
+  const st = `<small class="fc-st${d.open ? " on" : ""}">${d.open ? "Open now" : d.phase === "closed" ? "Round closed" : "Not open"}</small>${signed ? `<small class="fc-st ok">NDA signed</small>` : ""}`;
+  return `<article class="card ax-deal ax-fc rv" style="--d:${(i * 0.06).toFixed(2)}s" data-cat="${esc(d.category)}" data-board="${d.board ?? ""}" data-issue="${d.issue ?? ""}" data-ipo="${monthsTo(d.listingMonth) ?? 999}"><div class="fc-top"><span class="fc-tags">${st}</span>${dealPic(d)}</div><h3><a href="/deals/${d.slug}">${esc(registered ? d.company : d.title)}</a></h3>${registered ? `<p class="fc-sub">${esc(d.title)}</p>` : ""}${facts(d)}${when(d)}<div class="acts">${act}<button type="button" class="save" data-save="${d.slug}" aria-pressed="false" aria-label="Save to shortlist" title="Save to shortlist">${SAVE}</button></div></article>`;
 }
 
 /** A compact "on the desk now" list for an invited visitor: anonymised title, structure, target listing and score.
@@ -65,9 +70,7 @@ export function teaserHtml(open: Deal[], coming: number) {
 /** "Coming to the desk": deals still in preparation, by sector, structure and listing year only. */
 export function upcomingHtml(list: Deal[], signedIn: boolean) {
   if (!list.length) return "";
-  // The target the desk has set (e.g. "September 2027"); "To be set" until it carries a year.
-  const yr = (d: Deal) => (/20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set");
-  const cards = list.map((d) => `<article class="up-card">${dealFigure(d)}<div class="up-body"><h3>${esc(publicTitle(d))}</h3><p class="ax-kind">${esc(d.category)}</p><p class="ax-when"><span>Target listing</span>${esc(yr(d))}</p></div></article>`).join("");
+  const cards = list.map((d) => `<article class="up-card ax-fc"><div class="fc-top"><span class="fc-tags"><small class="fc-st">Opening next</small></span>${dealPic(d)}</div><h3>${esc(publicTitle(d))}</h3>${facts(d)}${when(d)}</article>`).join("");
   const cta = signedIn ? `<p class="fine up-note">You will be told the day each one opens.</p>` : `<p class="up-note"><a class="btn" href="/register">Tell me when they open</a></p>`;
   return `<section class="sec tight upcoming" id="coming"><div class="wrap"><div class="sec-head rv inview"><h2>Opening next</h2></div><div class="up-row" tabindex="0" aria-label="Companies opening next">${cards}</div>${cta}</div></section>`;
 }

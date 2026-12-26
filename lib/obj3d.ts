@@ -24,3 +24,9 @@ export const dealFigure = (d: { art?: string | null; title: string; company: str
 
 /** A named company: its own logo on a plain plate once the desk has uploaded one, the 3D piece until then. */
 export const logoFigure = (x: { id: string; name: string; logo?: string | null; dark?: boolean }, cls = "") => (x.logo ? `<figure class="logo-plate ${x.dark ? "dark " : ""}${cls}"><img src="${x.logo}" alt="${x.name.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)} logo" loading="lazy" decoding="async"></figure>` : objHtml(objById(x.id), cls));
+
+const attr = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+/** The small picture on a fact card: the company's logo as a badge, the desk's uploaded picture, or the 3D piece. */
+export const chipHtml = (src: string, name: string, bare = false) => `<span class="fc-pic"><img class="${bare ? "bare" : "chip"}" src="${src}" alt="${attr(name)} logo" loading="lazy" decoding="async"></span>`;
+export const dealPic = (d: { art?: string | null; title: string; company: string; logo?: string | null }) =>
+  (d.logo ? chipHtml(d.logo, d.company) : d.art?.startsWith("<img") ? `<span class="fc-pic up">${d.art}</span>` : objHtml(objFor(d.title), "fc-pic"));

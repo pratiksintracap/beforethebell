@@ -16,11 +16,7 @@ export default async function Secondaries() {
   return (
     <main className="axp">
       <div className="wrap phead"><h1>Secondary rounds</h1><p>Existing shares, bought from someone who holds them. Detailed financials open under an NDA.</p></div>
-      {rounds.length > 0 && <section className="sec tight"><div className="wrap">
-        <div className="sec-head"><h2>Heading for an IPO</h2></div>
-        <div className="shelf" dangerouslySetInnerHTML={{ __html: shelfHtml(rounds, signed, canSee) }} />
-      </div></section>}
-      <div dangerouslySetInnerHTML={{ __html: secondariesHtml(names, !!user && canSee, !!user) }} />
+      <div dangerouslySetInnerHTML={{ __html: secondariesHtml(names, !!user && canSee, !!user, shelfHtml(rounds, signed, canSee)) }} />
       <div dangerouslySetInnerHTML={{ __html: upcomingHtml(coming, !!user) }} />
       {!rounds.length && !names.length && <section className="sec tight"><div className="wrap"><p>Nothing is on offer right now.</p></div></section>}
       <div className="wrap"><a className="ax-link" href="/deals"><span><b>Primary rounds</b>New shares. Your money goes into the company</span><i aria-hidden="true">→</i></a></div>

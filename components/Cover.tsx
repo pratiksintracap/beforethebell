@@ -11,7 +11,7 @@ export function Cover({ a, className = "", hero = false }: { a: A; className?: s
     <div className={`cover photo ${className}`} style={{ ["--from" as string]: th.from, ["--to" as string]: th.to }}>
       <img src={src} alt="" loading={hero ? "eager" : "lazy"} decoding="async" />
       <span className="cover-tint" aria-hidden="true" />
-      <span className="cover-chip"><i style={{ background: th.to }} />{th.label}</span>
+      <span className="cover-chip"><i style={{ background: th.accent }} />{th.label}</span>
       {hero && !a.image && <span className="cover-credit">Photo: Unsplash</span>}
     </div>
   );
