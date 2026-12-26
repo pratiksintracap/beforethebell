@@ -7,7 +7,7 @@ import { OBJ_SCRIPT } from "@/lib/obj3d";
 import { homeApp, HOME_SCRIPT } from "@/lib/home-app";
 
 export const metadata: Metadata = pageMeta({ path: "/", absoluteTitle: true, title: "Before the Bell · Pre-IPO deals in India’s next listings, vetted",
-  description: "Pre-IPO rounds in profitable, IPO-bound Indian companies for family offices, funds and qualified investors. Vetted before you see them; we invest in every one." });
+  description: "Pre-IPO rounds in profitable, IPO-bound Indian companies for family offices, funds and qualified investors. Vetted before you see them; we invest in every primary round." });
 
 export default async function Home() {
   const [deals, upcoming, arts, secondaries] = await Promise.all([listDeals(), listUpcoming(), listArticles(6), listSecondaries()]);
