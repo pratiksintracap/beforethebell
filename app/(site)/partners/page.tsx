@@ -51,7 +51,7 @@ export default async function Partners() {
         <div className="wrap pt-hero-in">
           <div>
                         <h1>Pre-IPO rounds for your clients, under your relationship.</h1>
-            <p className="pt-lede">If your clients ask about companies before they list, we give you something real to show them. We find the companies, check them, put our own money in first and handle the paperwork. You keep the client.</p>
+            <p className="pt-lede">If your clients ask about companies before they list, we give you something real to show them. We find the companies, check them, put our own money into every primary round and handle the paperwork. You keep the client.</p>
             <div className="pt-ctas"><a className="pt-btn" href="#apply">Apply to partner</a><a className="pt-btn ghost" href="#get">See what you get</a></div>
           </div>
           <div className="pt-mock" aria-label="An illustration of the partner desk">

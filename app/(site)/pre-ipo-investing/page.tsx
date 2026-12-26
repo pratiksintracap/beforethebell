@@ -61,7 +61,7 @@ const BODY = `
 </ul>
 
 <h2>Where Before the Bell fits</h2>
-<p>Before the Bell is a desk for this kind of investing. It brings profitable, IPO-bound Indian companies that are not already doing the rounds, visits and vets each one before investors see it, and puts its own capital into every company it brings. Approved investors see each company by name with its pitch deck, sign that company's NDA on screen, and open a data room with the numbers, the terms, the path to listing and the risks as the desk sees them. <a href="/how-it-works">See how it works</a> or <a href="/deals">look at the deals on the desk</a>.</p>
+<p>Before the Bell is a desk for this kind of investing. It brings profitable, IPO-bound Indian companies that are not already doing the rounds, visits and vets each one before investors see it, and puts its own capital into every primary round it brings. Approved investors see each company by name with its pitch deck, sign that company's NDA on screen, and open a data room with the numbers, the terms, the path to listing and the risks as the desk sees them. <a href="/how-it-works">See how it works</a> or <a href="/deals">look at the deals on the desk</a>.</p>
 `;
 
 export default function Guide() {

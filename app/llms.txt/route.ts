@@ -14,7 +14,7 @@ export async function GET() {
   const lines = [
     "# Before the Bell",
     "",
-    "> A deal desk for pre-IPO and IPO-bound Indian companies, for family offices, funds (AIFs, PMS) and qualified individual investors. Operated by SintraCap Advisors LLP, Mumbai. The desk finds profitable companies that are not already widely marketed, vets each one (site and plant visits, customer orders verified, numbers reconciled) before investors see it, and invests its own capital in every company it brings.",
+    "> A deal desk for pre-IPO and IPO-bound Indian companies, for family offices, funds (AIFs, PMS) and qualified individual investors. Operated by SintraCap Advisors LLP, Mumbai. The desk finds profitable companies that are not already widely marketed, vets each one (site and plant visits, customer orders verified, numbers reconciled) before investors see it, and invests its own capital in every primary round it brings.",
     "",
     "Important: Before the Bell is not a stock exchange, broker, merchant banker or investment adviser and is not registered with SEBI. Deal pages on the public site are anonymised; company names, valuations and documents are shown only to investors the desk has approved, and each company's data room opens after the investor signs that company's NDA. Nothing on the site is an offer of securities.",
     "",

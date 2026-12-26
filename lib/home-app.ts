@@ -35,7 +35,7 @@ const LOOK = [
   ['<path d="M4 20V11M10 20V7M16 20V4M3 20h18"/>', "Profitable", "Audited, not forecast"],
   ['<path d="M5 21V4M5 5h12l-3 4 3 4H5"/>', "IPO-bound", "Within about 3 years"],
   ['<path d="M4 7l6 6 4-4 6 6M20 10v5h-5"/>', "Priced below peers", "Working shown"],
-  ['<circle cx="9" cy="9" r="5"/><path d="M14.5 10a5 5 0 1 1-4.6 6.4"/>', "Our money in", "On the same terms"],
+  ['<circle cx="9" cy="9" r="5"/><path d="M14.5 10a5 5 0 1 1-4.6 6.4"/>', "Our money in", "In every primary round"],
 ];
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const BELL = '<svg viewBox="0 0 40 42" aria-hidden="true"><path d="M20 2a3 3 0 0 0-3 3v1C10.5 7.5 7 13 7 19v9l-4 5v2h34v-2l-4-5v-9c0-6-3.5-11.5-10-13V5a3 3 0 0 0-3-3zM15 37a5 5 0 0 0 10 0z"/></svg>';

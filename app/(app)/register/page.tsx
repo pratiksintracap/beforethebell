@@ -53,7 +53,7 @@ export default async function Register({ searchParams }: P) {
           <ul className="ticks">
             <li><span><b>Steady deal flow.</b> A new company reaches the desk about every fortnight, not the names already doing the rounds.</span></li>
             <li><span><b>Nothing held back.</b> The numbers, the terms, the path to listing and the risks as the desk sees them, all in one room.</span></li>
-            <li><span><b>We invest alongside you.</b> The desk puts its own capital into every company it brings, on the same terms.</span></li>
+            <li><span><b>We invest alongside you.</b> In every primary round, the desk puts in its own capital on the same terms.</span></li>
           </ul>
         </div>
         <div className="rv inview" style={{ ["--d" as string]: ".1s" }}>
@@ -103,7 +103,7 @@ export default async function Register({ searchParams }: P) {
         <ul className="ticks">
           <li><span><b>Steady deal flow.</b> A new company reaches the desk about every fortnight, not the names already doing the rounds.</span></li>
           <li><span><b>Nothing held back.</b> The numbers, the terms, the path to listing and the risks as the desk sees them, all in one room.</span></li>
-          <li><span><b>We invest alongside you.</b> The desk puts its own capital into every company it brings, on the same terms.</span></li>
+          <li><span><b>We invest alongside you.</b> In every primary round, the desk puts in its own capital on the same terms.</span></li>
           <li><span><b>Straight to the company.</b> Your money goes directly to the company or seller, never through the desk.</span></li>
         </ul>
       </div>
