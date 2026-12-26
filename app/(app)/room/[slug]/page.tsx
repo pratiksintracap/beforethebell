@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { boardLabel, issueTag } from "@/lib/board";
+import { boardLabel, issueTag, onPrimary } from "@/lib/board";
 import { track } from "@/lib/track";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { and, asc, desc, eq, gt, like, or, ne } from "drizzle-orm";
 import { getUser, log } from "@/lib/auth";
-import { getDeal, listDeals, signedDealIds, roomAccess, docAccess, type Deal } from "@/lib/deals";
+import { getDeal, movedSlug, listDeals, signedDealIds, roomAccess, docAccess, type Deal } from "@/lib/deals";
 import { getDb } from "@/lib/db";
 import { audit, dealPrefs, documents, interests, passes, questions } from "@/db/schema";
 import { Donut, Bars, HBars, Timeline, barSeries } from "@/components/Charts";
@@ -27,6 +27,7 @@ const PILL: Record<string, [string, string]> = { done: ["ok", "Done"], "in-progr
 export default async function Room({ params }: P) {
   const { slug } = await params;
   const [user, d] = await Promise.all([getUser(), getDeal(slug)]);
+  if (!d) { const to = await movedSlug(slug); if (to) redirect(`/room/${to}`); }
   if (!d || (!d.published && !isDesk(user))) notFound();
   const access = await roomAccess(user, d);
 
@@ -82,7 +83,7 @@ export default async function Room({ params }: P) {
     : it.postCr ? `≈ ${((def / it.postCr) * 100).toFixed(2)}% of the company, post-money` : "";
 
   return (
-    <main><div className="wrap" style={{ paddingTop: 24, paddingBottom: 56 }}>
+    <main data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap" style={{ paddingTop: 24, paddingBottom: 56 }}>
       <div className="room" data-room={d.slug}>
         <nav className="dealswitch" aria-label="Switch deal">
           <a className="btn sm ghost" href="/dashboard">← Your office</a>

@@ -1,3 +1,4 @@
+import { OBJ_SCRIPT } from "@/lib/obj3d";
 import { Header, Footer, AppBar, APPBAR_CURRENT } from "@/components/Chrome";
 import { getUser } from "@/lib/auth";
 import { unreadCount } from "@/lib/notify";
@@ -17,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {children}
       <Footer user={user} />
       <AppBar user={user} unread={unread} />
-      <script dangerouslySetInnerHTML={{ __html: APPBAR_CURRENT }} />
+      <script dangerouslySetInnerHTML={{ __html: APPBAR_CURRENT + ";" + OBJ_SCRIPT }} />
     </>
   );
 }

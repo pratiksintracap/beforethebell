@@ -19,7 +19,7 @@ export function inviteEmail(o: { name?: string | null; officeName?: string | nul
     E.p(`This invitation is personal. It registers ${office ? esc(office) : "you"} already approved, so you see each company by name, with its pitch deck, as soon as you sign in. When one interests you, you sign that company's NDA on the desk itself and its data bank opens; if you want an allocation, you tell us from the same page. Nothing is sent around by PDF and no one calls you unless you ask.`) +
     E.btn("Open your invitation", link) +
     E.p(`<span style="color:#6b7590;font-size:13px">The link is yours alone; please do not forward it. If a colleague should have access too, reply and we will send a separate one. Registering does not commit you to anything.</span>`) +
-    E.p(`If you would rather talk first, reply to this email or write to us at <a href="mailto:${DESK_EMAIL}" style="color:#1f4fff">${DESK_EMAIL}</a>.`);
+    E.p(`If you would rather talk first, reply to this email or write to us at <a href="mailto:${DESK_EMAIL}" style="color:#0b1730">${DESK_EMAIL}</a>.`);
   const signature = SIGNATURE;
   const footer = `You received this one-time invitation from the Before the Bell desk. Nothing is created unless you register. Before the Bell is operated by SintraCap Advisors LLP, Lower Parel, Mumbai. Nothing in this email is an offer or advice; investments in unlisted companies can lose their entire value.`;
   const html = layout(body, { preheader: `${office || "You"} ${office ? "is" : "are"} invited to the desk. Your link registers you already approved.`, signature, footer, campaign: { medium: "invite", campaign: "desk-invite" } });

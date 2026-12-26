@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { cachedPublic } from "@/lib/cache";
-import { deals, ndas } from "@/db/schema";
+import { deals, ndas, settings } from "@/db/schema";
 import type { SessionUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { isDesk } from "@/lib/perm";
@@ -28,6 +28,16 @@ export async function listUpcoming() {
 
 export async function getDeal(slug: string) {
   return (await allDeals()).find((d) => d.slug === slug) ?? null;
+}
+
+/** Where a company's page moved when the desk changed its address (setting "slug_moves", old to new), so old links still work. */
+const slugMoves = cachedPublic(async () => (await (await getDb()).select().from(settings).where(eq(settings.key, "slug_moves")))[0]?.value ?? "", "slug-moves");
+export async function movedSlug(slug: string): Promise<string | null> {
+  try {
+    const m = JSON.parse((await slugMoves()) || "{}") as Record<string, string>;
+    const to = Object.hasOwn(m, slug) ? m[slug] : null;
+    return to && to !== slug && (await getDeal(to)) ? to : null;
+  } catch { return null; }
 }
 
 export async function signedDealIds(officeId: number | null | undefined) {

@@ -1,3 +1,4 @@
+import { OBJ_SCRIPT } from "@/lib/obj3d";
 import { Header, Footer, AppBar, APPBAR_CURRENT } from "@/components/Chrome";
 import { MEMBER_HINT } from "@/lib/member-hint";
 
@@ -14,7 +15,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       {children}
       <Footer user={null} />
       <AppBar user={null} />
-      <script dangerouslySetInnerHTML={{ __html: APPBAR_CURRENT }} />
+      <script dangerouslySetInnerHTML={{ __html: APPBAR_CURRENT + ";" + OBJ_SCRIPT }} />
       <script dangerouslySetInnerHTML={{ __html: MEMBER_HINT }} />
     </>
   );

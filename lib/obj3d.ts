@@ -1,18 +1,13 @@
-// The 3D object shown for a company, picked from its public title. Each has a still (/3d/<id>-s.webp) and a 20-frame turn
+// The 3D piece shown for a company (gunmetal, gold and glass, on a dark ground), picked from its public title. Each has a still (/3d/<id>-s.webp) and a 20-frame turn
 // (/3d/<id>.webp, 5 columns by 4 rows, -32 to +32 degrees), which OBJ_SCRIPT loads when the card is near the screen.
-const RULES: [RegExp, string, string][] = [
-  [/toy|learning|kids/i, "toys", "#ffe3b0"], [/jewel|gold/i, "jewel", "#f6dcd3"], [/naval|defen|ship|marine/i, "ship", "#c9e2ee"],
-  [/ethanol|distill|chemical|refin/i, "distil", "#fbe3a6"], [/waste|compost|recycl|environment/i, "waste", "#d3e8cb"],
-  [/oil|food|agri/i, "oil", "#f9dfa9"], [/software|\bAI\b|tech|data|collections/i, "ai", "#cdeadf"],
+const RULES: [RegExp, string][] = [
+  [/toy|learning|kids/i, "toys"], [/jewel|gold/i, "jewel"], [/naval|defen|ship|marine/i, "ship"], [/ethanol|distill|chemical|refin/i, "distil"],
+  [/waste|compost|recycl|environment/i, "waste"], [/oil|food|agri/i, "oil"], [/software|\bAI\b|tech|data|collections/i, "ai"],
 ];
-const BY_ID: Record<string, [string, string]> = { milk: ["milk", "#cfe3f4"], ring: ["ring", "#f8d6d3"], food: ["food", "#dfe3ea"], case: ["case", "#fbd5c4"], pet: ["pet", "#c9ecdf"] };
-
-export function objFor(title: string): [string, string] {
-  const r = RULES.find(([re]) => re.test(title));
-  return r ? [r[1], r[2]] : ["bell", "#f7e3b4"];
-}
-export const objById = (id: string): [string, string] => BY_ID[id] ?? ["bell", "#f7e3b4"];
-export const objHtml = ([id, tint]: [string, string], cls = "") => `<figure class="o3 ${cls}" data-o3="${id}" style="--tint:${tint}" aria-hidden="true"><i><img src="/3d/${id}-s.webp" alt="" width="360" height="360" loading="lazy" decoding="async"></i></figure>`;
+const KNOWN = new Set(["milk", "ring", "food", "case", "pet"]);
+export const objFor = (title: string) => RULES.find(([re]) => re.test(title))?.[1] ?? "bell";
+export const objById = (id: string) => (KNOWN.has(id) ? id : "bell");
+export const objHtml = (id: string, cls = "") => `<figure class="o3 ${cls}" data-o3="${id}" aria-hidden="true"><i><img src="/3d/${id}-s.webp" alt="" width="400" height="334" loading="lazy" decoding="async"></i></figure>`;
 
 /** Turns the objects: a slow sway while on screen, and towards the pointer on a computer. Still when motion is reduced. */
 export const OBJ_SCRIPT = `(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||!("IntersectionObserver" in window))return;
@@ -23,3 +18,6 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){var o=L.get(
 window.btbObjects=function(root){root.querySelectorAll("[data-o3]").forEach(function(f,i){if(L.has(f))return;var o={el:f.firstElementChild,a:-.3,f:-1,s:i*.9,p:null,on:false,ok:0};L.set(f,o);io.observe(f);
 var h=f.closest("a,.bx-hero,article")||f;h.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;o.p=x;h.style.setProperty("--rx",(-y*3).toFixed(2)+"deg");h.style.setProperty("--ry",(x*4).toFixed(2)+"deg")});
 h.addEventListener("pointerleave",function(){o.p=null;h.style.removeProperty("--rx");h.style.removeProperty("--ry")})})};window.btbObjects(document)})();`;
+
+/** A card's picture: the desk's own upload when there is one, else the 3D object for its title. */
+export const dealFigure = (d: { art?: string | null; title: string }) => (d.art?.startsWith("<img") ? `<figure class="deal-art" aria-hidden="true">${d.art}</figure>` : objHtml(objFor(d.title), "deal-art"));

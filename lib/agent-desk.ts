@@ -166,6 +166,14 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     const [cur] = all.filter((x) => x.id === d.id);
     if (slug && all.some((x) => x.slug === slug && x.id !== d.id)) return ({ error: "That slug is taken." });
     await db.update(deals).set({ ...(title ? { title } : {}), ...(headline ? { headline } : {}), ...(slug ? { slug } : {}), updatedAt: new Date() }).where(eq(deals.id, d.id));
+    if (slug && cur && cur.slug !== slug) {
+      const { settings } = await import("@/db/schema");
+      const [row] = await db.select().from(settings).where(eq(settings.key, "slug_moves"));
+      const old = JSON.parse(row?.value || "{}") as Record<string, string>;
+      const moves = Object.fromEntries([...Object.entries(old).map(([k, v]) => [k, v === cur.slug ? slug : v]), [cur.slug, slug]].filter(([k]) => k !== slug));
+      const value = JSON.stringify(moves);
+      await db.insert(settings).values({ key: "slug_moves", value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+    }
     await log(WHO, `Assistant updated the card text of ${d.company}`, d.id, { entity: "deal", entityId: d.id,
       detail: { changes: { ...(title ? { title: [cur?.title, title] } : {}), ...(headline ? { headline: [cur?.headline, headline] } : {}), ...(slug ? { slug: [cur?.slug, slug] } : {}) } } });
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* refreshes on its own */ }

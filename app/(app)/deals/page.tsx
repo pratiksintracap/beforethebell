@@ -1,40 +1,39 @@
 import type { Metadata } from "next";
-import { BOARDS, ISSUES, boardLabel, isBoard, issueMatch } from "@/lib/board";
+import { redirect } from "next/navigation";
+import { BOARDS, boardLabel, isBoard, onPrimary } from "@/lib/board";
 import { pageMeta } from "@/lib/seo";
 import { getUser } from "@/lib/auth";
 import { listDeals, signedDealIds, canSeeNames, listUpcoming } from "@/lib/deals";
 import { shelfHtml, upcomingHtml } from "@/lib/render";
 
 const D = "Pre-IPO rounds in profitable, IPO-bound Indian companies, a new one about every fortnight. Approved investors see each company by name.";
-export const metadata: Metadata = pageMeta({ path: "/deals", title: "Pre-IPO deals on the desk", description: D });
+export const metadata: Metadata = pageMeta({ path: "/deals", title: "Primary pre-IPO rounds", description: D });
 
 export default async function DealsPage({ searchParams }: { searchParams: Promise<{ board?: string; round?: string }> }) {
   const { board, round } = await searchParams;
+  if (round === "secondary") redirect("/secondaries");
   const [user, all, upcoming] = await Promise.all([getUser(), listDeals(), listUpcoming()]);
   const pick = isBoard(board) ? board : null;
-  const rnd = round === "primary" || round === "secondary" ? round : null;
-  const deals = all.filter((d) => (!pick || d.board === pick) && (!rnd || issueMatch(d.issue, rnd)));
-  const href = (b: string | null, r: string | null) => { const p = new URLSearchParams(); if (b) p.set("board", b); if (r) p.set("round", r); const s = p.toString(); return `/deals${s ? `?${s}` : ""}`; };
+  const rounds = all.filter(onPrimary), coming = upcoming.filter(onPrimary);
+  const deals = rounds.filter((d) => !pick || d.board === pick);
+  const href = (b: string | null) => (b ? `/deals?board=${b}` : "/deals");
   const [signed, names] = await Promise.all([signedDealIds(user?.officeId), canSeeNames(user)]);
   return (
     <main>
       <div className="wrap phead">
-        <h1>Pre-IPO rounds</h1>
-        <p>{user ? "Every round on the desk, by name." : "Company names, numbers and pitch decks open once your office is approved."}</p>
+        <h1>Primary rounds</h1>
+        <p>{user ? "New shares. Your money goes into the company." : "New shares. Your money goes into the company. Names, numbers and pitch decks open once your office is approved."}</p>
       </div>
       <section className="sec tight"><div className="wrap">
-        {all.some((d) => d.board || d.issue) && <nav className="boardf" aria-label="Filter deals">
-          <a href={href(null, rnd)} className={!pick ? "on" : ""}>Any listing</a>
-          {BOARDS.map((b) => <a key={b.id} href={href(b.id, rnd)} className={pick === b.id ? "on" : ""}>{b.label} ({all.filter((d) => d.board === b.id && (!rnd || issueMatch(d.issue, rnd))).length})</a>)}
-          <span className="sep" aria-hidden="true" />
-          <a href={href(pick, null)} className={!rnd ? "on" : ""}>Any round</a>
-          {ISSUES.filter((x) => x.id !== "mixed").map((b) => <a key={b.id} href={href(pick, b.id)} className={rnd === b.id ? "on" : ""}>{b.label} ({all.filter((d) => issueMatch(d.issue, b.id) && (!pick || d.board === pick)).length})</a>)}
+        {BOARDS.every((b) => rounds.some((d) => d.board === b.id)) && <nav className="boardf" aria-label="Filter rounds">
+          <a href={href(null)} className={!pick ? "on" : ""}>Any listing</a>
+          {BOARDS.map((b) => <a key={b.id} href={href(b.id)} className={pick === b.id ? "on" : ""}>{b.label} ({rounds.filter((d) => d.board === b.id).length})</a>)}
         </nav>}
-        {(pick || rnd) && !deals.length && <p className="fine">No {[pick ? boardLabel(pick) : "", rnd ?? ""].filter(Boolean).join(" ")} deals on the shelf right now.</p>}
+        {pick && !deals.length && <p className="fine">No {boardLabel(pick)} rounds right now.</p>}
         <div className="shelf" dangerouslySetInnerHTML={{ __html: shelfHtml(deals, signed, names) }} />
       </div></section>
-      <div dangerouslySetInnerHTML={{ __html: upcomingHtml(upcoming, !!user) }} />
-      <div className="wrap" id="secondaries"><a className="ax-link" href="/secondaries"><span><b>Secondaries</b>Existing shares in well-known names</span><i aria-hidden="true">→</i></a></div>
+      <div dangerouslySetInnerHTML={{ __html: upcomingHtml(coming, !!user) }} />
+      <div className="wrap" id="secondaries"><a className="ax-link" href="/secondaries"><span><b>Secondary rounds</b>Existing shares, bought from someone who holds them</span><i aria-hidden="true">→</i></a></div>
     </main>
   );
 }

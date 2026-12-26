@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { boardLabel, boardLong, issueLong, issueTag } from "@/lib/board";
+import { onPrimary, boardLabel, boardLong, issueLong, issueTag } from "@/lib/board";
 import { pageMeta, crumbsLd, ld } from "@/lib/seo";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { dealFigure } from "@/lib/obj3d";
 import { getUser } from "@/lib/auth";
-import { getDeal, listDeals, signedDealIds, canSeeNames } from "@/lib/deals";
+import { getDeal, movedSlug, listDeals, signedDealIds, canSeeNames } from "@/lib/deals";
 import { Journey } from "@/components/Journey";
 import { Founders } from "@/components/Founders";
 import { getDb } from "@/lib/db";
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Overview({ params }: P) {
   const { slug } = await params;
   const [user, d, all] = await Promise.all([getUser(), getDeal(slug), listDeals()]);
+  if (!d) { const to = await movedSlug(slug); if (to) permanentRedirect(`/deals/${to}`); }
   if (!d || (!d.published && !isDesk(user))) notFound();
   const signed = (await signedDealIds(user?.officeId)).has(d.id) || isDesk(user);
   const registered = await canSeeNames(user);
@@ -47,13 +49,13 @@ export default async function Overview({ params }: P) {
     ? teaser(d, !isDesk(user) && user.office?.approval === "approved" ? await officeRefCode(user.office.id, user.office.refCode) : null) : null;
 
   return (
-    <main><div className="wrap">
-      <p className="crumb rv inview"><a href="/deals">← All deals</a></p>
+    <main data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap">
+      <p className="crumb rv inview"><a href={onPrimary(d) ? "/deals" : "/secondaries"}>← {onPrimary(d) ? "Primary rounds" : "Secondary rounds"}</a></p>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Deals", "/deals"], [d.title, `/deals/${d.slug}`]]))} />
       <article className="detail">
         <div className="rv inview">
           <div style={{ position: "relative" }}>
-            <figure className="deal-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d.art || "" }} />
+            <div dangerouslySetInnerHTML={{ __html: dealFigure(d) }} />
             <span className="tag">{d.category}</span>{(boardLabel(d.board) || issueTag(d.issue, d.category)) && <span className="tags2">{boardLabel(d.board) && <span className={`tag board b-${d.board}`}>{boardLabel(d.board)}</span>}{issueTag(d.issue, d.category) && <span className="tag issue">{issueTag(d.issue, d.category)}</span>}</span>}<span className="tag stage">{d.stage}</span>
           </div>
           <h1>{registered ? d.company : d.title}</h1>

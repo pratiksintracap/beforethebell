@@ -5,7 +5,7 @@ import { isDesk } from "@/lib/perm";
 import { FOOT_LINKS, FOOT_LINE, MEMBER_FOOT, MEMBER_LINKS, FOOT_COMPANY, FOOT_DISCLAIMER, MORE_LINKS, TAB_ICONS } from "@/lib/shell";
 
 const NAV = [
-  ["/deals", "Pre-IPO"], ["/secondaries", "Secondaries"], ["/articles", "Articles"], ["/how-it-works", "How it works"], ["/about", "About us"],
+  ["/deals", "Primary"], ["/secondaries", "Secondary"], ["/articles", "Articles"], ["/how-it-works", "How it works"], ["/about", "About us"],
   ["/founders", "List your company"], ["/private-credit", "Raise debt"], ["/dashboard", "Dashboard"],
 ] as const;
 
@@ -13,7 +13,7 @@ const NAV = [
 function productNav(user: SessionUser): (readonly [string, string])[] {
   if (isDesk(user)) return [["/admin", "Console"], ["/admin/board", "Deal pipeline"], ["/admin/debt", "Debt desk"], ["/admin/sourcing", "Sourcing"], ["/admin/tasks", "Tasks"], ["/deals", "Deals as investors see them"]];
   if (user.role === "promoter") return [["/founder", "My company"], ["/support", "Support"]];
-  return [["/dashboard", user.office?.name ? "My office" : "Dashboard"], ["/deals", "Pre-IPO"], ["/secondaries", "Secondaries"], ["/articles", "Articles"], ["/support", "Support"]];
+  return [["/dashboard", user.office?.name ? "My office" : "Dashboard"], ["/deals", "Primary"], ["/secondaries", "Secondary"], ["/articles", "Articles"], ["/support", "Support"]];
 }
 
 export function Header({ user, unread = 0 }: { user: SessionUser | null; unread?: number }) {
@@ -115,16 +115,16 @@ function SideBar({ user, unread }: { user: SessionUser | null; unread: number })
   const bell = { href: "/notifications", label: "Alerts", icon: TAB_ICONS.bell, badge: unread };
   const tabs: Tab[] = !user ? [
     { href: "/", label: "Home", icon: TAB_ICONS.home },
-    { href: "/deals", label: "Pre-IPO", icon: TAB_ICONS.deals },
-    { href: "/secondaries", label: "Secondaries", icon: TAB_ICONS.second },
+    { href: "/deals", label: "Primary", icon: TAB_ICONS.deals },
+    { href: "/secondaries", label: "Secondary", icon: TAB_ICONS.second },
     { href: "/articles", label: "Articles", icon: TAB_ICONS.notes, also: "/ipo-calendar /pre-ipo-investing" },
     { href: "/register", label: "Register", icon: TAB_ICONS.join, also: "/login /forgot /reset" },
   ] : user.role === "promoter" ? [
     { href: "/founder", label: "Company", icon: TAB_ICONS.home }, bell, { href: "/support", label: "Support", icon: TAB_ICONS.help },
   ] : [
     { href: "/dashboard", label: "Home", icon: TAB_ICONS.home },
-    { href: "/deals", label: "Pre-IPO", icon: TAB_ICONS.deals, also: "/room /nda" },
-    { href: "/secondaries", label: "Secondaries", icon: TAB_ICONS.second },
+    { href: "/deals", label: "Primary", icon: TAB_ICONS.deals, also: "/room /nda" },
+    { href: "/secondaries", label: "Secondary", icon: TAB_ICONS.second },
     bell,
     { href: "/dashboard#Team", label: "Account", icon: TAB_ICONS.join, also: "/support" },
   ];
@@ -138,4 +138,4 @@ function SideBar({ user, unread }: { user: SessionUser | null; unread: number })
 }
 
 /** Lights the current tab before the page paints (the longest matching path wins). */
-export const APPBAR_CURRENT = `(function(){function run(){try{var p=location.pathname.replace(/^\\/desk\\/deals(\\/|$)/,"/desk/pipeline/"),b=null,l=-1;document.querySelectorAll(".appbar>a:not(.ax-logo)").forEach(function(a){[a.getAttribute("href").split("#")[0]].concat((a.dataset.also||"").split(" ")).forEach(function(h){if(h&&(p===h||p.indexOf(h+"/")===0)&&h.length>l){b=a;l=h.length}})});if(p==="/dashboard"&&/^#(Team|Support)$/.test(location.hash))b=document.querySelector('.ax-nav>a[href="/dashboard#Team"]')||b;document.querySelectorAll(".appbar>a[aria-current]").forEach(function(a){if(a!==b)a.removeAttribute("aria-current")});if(b)b.setAttribute("aria-current","page")}catch(e){}}run();if(location.pathname==="/dashboard"){addEventListener("hashchange",run);document.addEventListener("click",function(){setTimeout(run,60)})}})()`;
+export const APPBAR_CURRENT = `(function(){function run(){try{var p=location.pathname.replace(/^\\/desk\\/deals(\\/|$)/,"/desk/pipeline/"),sh=document.querySelector("main[data-shelf]"),b=null,l=-1;if(sh)p=sh.dataset.shelf;document.querySelectorAll(".appbar>a:not(.ax-logo)").forEach(function(a){[a.getAttribute("href").split("#")[0]].concat((a.dataset.also||"").split(" ")).forEach(function(h){if(h&&(p===h||p.indexOf(h+"/")===0)&&h.length>l){b=a;l=h.length}})});if(p==="/dashboard"&&/^#(Team|Support)$/.test(location.hash))b=document.querySelector('.ax-nav>a[href="/dashboard#Team"]')||b;document.querySelectorAll(".appbar>a[aria-current]").forEach(function(a){if(a!==b)a.removeAttribute("aria-current")});if(b)b.setAttribute("aria-current","page")}catch(e){}}run();if(location.pathname==="/dashboard"){addEventListener("hashchange",run);document.addEventListener("click",function(){setTimeout(run,60)})}})()`;

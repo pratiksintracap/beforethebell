@@ -12,7 +12,7 @@ export const abs = (link: string) => (link.startsWith("http") ? link : SITE_URL 
  *  show the readable text instead of rewriting it into a tracking URL. */
 export function linkify(escapedText: string) {
   const RE = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])|(\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b)|(\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:in|com|io|co|net|org|club)(?:\/[^\s<>"]*[^\s<>".,;:!?)])?\b)/gi;
-  const A = 'style="color:#1f4fff"';
+  const A = 'style="color:#0b1730"';
   return escapedText.replace(RE, (m, url, mail, dom) => {
     if (url) return `<a href="${url}" ${A}>${url.replace(/^https?:\/\//, "")}</a>`;
     if (mail) return `<a href="mailto:${mail}" ${A}>${mail}</a>`;
@@ -32,10 +32,10 @@ export function unsubUser(token: string) {
 export const E = {
   p: (html: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3b4663">${html}</p>`,
   h: (t: string) => `<h2 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0b1730">${esc(t)}</h2>`,
-  btn: (label: string, link: string) => `<p style="margin:20px 0 22px"><a href="${abs(link)}" style="display:inline-block;background:#1f4fff;color:#ffffff;padding:12px 20px;border-radius:9px;text-decoration:none;font-weight:bold;font-size:15px">${esc(label)}</a></p>`,
+  btn: (label: string, link: string) => `<p style="margin:20px 0 22px"><a href="${abs(link)}" style="display:inline-block;background:#0b1730;color:#ffffff;padding:12px 20px;border-radius:9px;text-decoration:none;font-weight:bold;font-size:15px">${esc(label)}</a></p>`,
   /** A row of buttons; the first is solid, the rest outlined. */
-  btns: (bs: { label: string; link: string }[]) => `<p style="margin:20px 0 14px">${bs.map((b, i) => `<a href="${abs(b.link)}" style="display:inline-block;margin:0 8px 8px 0;${i ? "background:#ffffff;color:#1f4fff;border:1px solid #1f4fff;padding:11px 19px" : "background:#1f4fff;color:#ffffff;padding:12px 20px"};border-radius:9px;text-decoration:none;font-weight:bold;font-size:15px">${esc(b.label)}</a>`).join("")}</p>`,
-  a: (label: string, link: string) => `<a href="${abs(link)}" style="color:#1f4fff">${esc(label)}</a>`,
+  btns: (bs: { label: string; link: string }[]) => `<p style="margin:20px 0 14px">${bs.map((b, i) => `<a href="${abs(b.link)}" style="display:inline-block;margin:0 8px 8px 0;${i ? "background:#ffffff;color:#0b1730;border:1px solid #0b1730;padding:11px 19px" : "background:#0b1730;color:#ffffff;padding:12px 20px"};border-radius:9px;text-decoration:none;font-weight:bold;font-size:15px">${esc(b.label)}</a>`).join("")}</p>`,
+  a: (label: string, link: string) => `<a href="${abs(link)}" style="color:#0b1730">${esc(label)}</a>`,
   list: (items: string[]) => `<ul style="margin:0 0 16px;padding-left:20px;color:#3b4663;font-size:15px;line-height:1.6">${items.map((i) => `<li style="margin:0 0 6px">${i}</li>`).join("")}</ul>`,
   deal: (title: string, meta: string, score: number | null, link: string) => `<a href="${abs(link)}" style="display:block;text-decoration:none;border:1px solid #e3e7ef;border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#ffffff">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><b style="color:#0b1730;font-size:15px">${esc(title)}</b><br><span style="color:#6b7590;font-size:13px">${esc(meta)}</span></td>
@@ -58,7 +58,7 @@ export function tagLinks(html: string, utm: { source: string; medium: string; ca
 export const SIGNATURE = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-top:1px solid #eef0f5;padding-top:16px"><tr>
 <td style="vertical-align:top;padding:16px 12px 0 0"><img src="${SITE_URL}/icon-512.png" width="40" height="40" alt="Before the Bell" style="display:block;width:40px;height:40px;border-radius:9px;border:0"></td>
 <td style="vertical-align:top;padding-top:16px;font-size:14px;line-height:1.5;color:#3b4663"><b style="color:#0b1730">Investment Team</b><br>Before the Bell<br>
-<a href="mailto:${DESK_EMAIL}" style="color:#1f4fff;text-decoration:none">${DESK_EMAIL}</a> · <a href="${SITE_URL}" style="color:#1f4fff;text-decoration:none">${SITE_URL.replace(/^https?:\/\//, "")}</a></td></tr></table>`;
+<a href="mailto:${DESK_EMAIL}" style="color:#0b1730;text-decoration:none">${DESK_EMAIL}</a> · <a href="${SITE_URL}" style="color:#0b1730;text-decoration:none">${SITE_URL.replace(/^https?:\/\//, "")}</a></td></tr></table>`;
 
 /** The house email: header, body, signature, footer with unsubscribe for series emails. */
 export function layout(body: string, opts: { preheader?: string; unsubscribeFor?: number; signature?: string; footer?: string; unsubscribeLink?: string; campaign?: { medium: string; campaign: string } } = {}) {

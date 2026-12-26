@@ -27,6 +27,12 @@ export const issueTag = (issue: string | null | undefined, category: string) => 
 /** Filter test: "primary" and "secondary" both include mixed rounds. */
 export const issueMatch = (issue: string | null | undefined, want: string) => issue === want || (issue === "mixed" && (want === "primary" || want === "secondary"));
 
+/** The site's two shelves. Secondary: existing shares from a holder. Primary: everything else, growth rounds included.
+ *  A mixed round sits on both. */
+type Round = { issue?: string | null; category: string };
+export const onSecondary = (d: Round) => d.issue === "secondary" || d.issue === "mixed" || (!d.issue && /secondary/i.test(d.category));
+export const onPrimary = (d: Round) => d.issue === "mixed" || !onSecondary(d);
+
 // The desk's own priority on a deal, so the team works the P1s first instead of reading 50 deals every day. Desk only:
 // never shown to investors.
 export const PRIORITIES = [
