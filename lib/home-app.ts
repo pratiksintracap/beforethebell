@@ -39,7 +39,7 @@ const LOOK = [
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const BELL = '<svg viewBox="0 0 40 42" aria-hidden="true"><path d="M20 2a3 3 0 0 0-3 3v1C10.5 7.5 7 13 7 19v9l-4 5v2h34v-2l-4-5v-9c0-6-3.5-11.5-10-13V5a3 3 0 0 0-3-3zM15 37a5 5 0 0 0 10 0z"/></svg>';
 
-export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { id: string; logo?: string | null; name: string; title: string; sector: string }[] = [], now = new Date()) {
+export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { id: string; logo?: string | null; dark?: boolean; name: string; title: string; sector: string }[] = [], now = new Date()) {
   const item = (d: Deal, open: boolean): Item => {
     const key = listingKey(d);
     return { d, key, open, when: key ? d.listingLabel.replace("September", "Sept") : "To be set" };

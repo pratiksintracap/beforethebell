@@ -28,8 +28,8 @@ async function names(): Promise<Record<string, string>> {
   try { return JSON.parse((await stored()) || "{}"); } catch { return {}; }
 }
 
-/** The companies' own logos, uploaded by the desk: setting "secondary_logos", id to picture number (see /api/deal-art). */
-const logos = cachedPublic(async (): Promise<Record<string, number>> => {
+/** The companies' own logos, uploaded by the desk: setting "secondary_logos", id to picture number (see /api/deal-art), and whether the logo is white and needs a dark plate. */
+const logos = cachedPublic(async (): Promise<Record<string, { img: number; dark: boolean }>> => {
   const [r] = await (await getDb()).select().from(settings).where(eq(settings.key, "secondary_logos"));
   try { return JSON.parse(r?.value || "{}"); } catch { return {}; }
 }, "secondary-logos");
@@ -37,7 +37,7 @@ const logos = cachedPublic(async (): Promise<Record<string, number>> => {
 /** The cards on show, in order. */
 export async function listSecondaries() {
   const [n, l] = await Promise.all([names(), logos()]);
-  return ITEMS.filter((x) => n[x.id]).map((x) => ({ ...x, name: n[x.id], logo: Number.isInteger(l[x.id]) ? `/api/deal-art/${l[x.id]}` : null }));
+  return ITEMS.filter((x) => n[x.id]).map((x) => ({ ...x, name: n[x.id], logo: Number.isInteger(l[x.id]?.img) ? `/api/deal-art/${l[x.id].img}` : null, dark: !!l[x.id]?.dark }));
 }
 export type Secondary = Awaited<ReturnType<typeof listSecondaries>>[number];
 

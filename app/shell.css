@@ -130,3 +130,4 @@ body:has(.ax-nav) .btn.primary::before{content:"";position:absolute;z-index:-1;i
 .logo-plate{display:grid;place-items:center;height:220px;margin:0;padding:0;background:linear-gradient(180deg,#fff,#f3f5f9);border-bottom:1px solid #0b173012}.logo-plate img{display:block;width:62%;height:42%;object-fit:contain;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 body:has(.ax-nav) .deal-art.logo-plate{background:linear-gradient(180deg,#fff,#f3f5f9);aspect-ratio:auto;max-height:none}.deal-art.logo-plate img{width:62%;height:42%;object-fit:contain}
 .ax-know+.fine{margin-top:14px}
+body:has(.ax-nav) .deal-art.logo-plate.dark,.logo-plate.dark{background:radial-gradient(75% 85% at 50% 42%,#2c3750,#141b2b 58%,#0b1019)}
