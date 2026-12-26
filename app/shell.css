@@ -143,3 +143,4 @@ main.axp .btn.primary::before{content:"";position:absolute;z-index:-1;inset:0 au
 main.axp .card{border-radius:22px}main.axp .ax-tags span{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){main.axp .btn.primary::before{display:none}}
 .logo-plate:not(.dark),body:has(.ax-nav) .deal-art.logo-plate:not(.dark){background:#fff}.logo-plate:not(.dark) img{mix-blend-mode:multiply}.detail .deal-art.logo-plate{height:300px}
+main.axp>.wrap.phead{padding-left:var(--gutter);padding-right:var(--gutter)}
