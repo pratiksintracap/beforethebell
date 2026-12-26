@@ -5,7 +5,7 @@ import { INVESTOR_GUIDES } from "@/lib/investor-guides";
 
 // llms.txt: a plain summary of the site for AI search assistants (ChatGPT, Perplexity, Gemini, Claude),
 // so they describe the desk accurately and link to the right pages. Public, anonymised information only.
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function GET() {
   const [deals, arts] = await Promise.all([listDeals(), listArticles(30)]);

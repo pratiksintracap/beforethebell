@@ -7,6 +7,9 @@ import { coverPhoto } from "@/lib/cover-theme";
 import { pageMeta, fitsWithBrand, articleLd, crumbsLd, ld } from "@/lib/seo";
 
 type P = { params: Promise<{ slug: string }> };
+// Built on first visit, then cached like the rest of app/(site).
+export function generateStaticParams() { return []; }
+
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const a = await getArticle((await params).slug);
   if (!a || !a.published) return {};

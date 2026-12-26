@@ -2,7 +2,7 @@ import { listArticles, artHref } from "@/lib/articles";
 import { SITE_URL } from "@/lib/site";
 
 // RSS for the desk's articles: picked up by feed readers, Google News discovery and LinkedIn/Feedly users.
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 const x = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]!));
 
 export async function GET() {

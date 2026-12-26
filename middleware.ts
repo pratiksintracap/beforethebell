@@ -28,6 +28,11 @@ export function middleware(req: NextRequest) {
   }
   const res = NextResponse.next();
   if (signedIn && peek) res.cookies.set(PEEK, "1", { sameSite: "lax", httpOnly: true, path: "/" });
+  // A readable hint (no identity in it) so the cached public pages can show a member "Open dashboard"
+  // in place of "Sign in" without being rebuilt per visitor.
+  const hint = req.cookies.get("pr_in")?.value === "1";
+  if (signedIn && !hint) res.cookies.set("pr_in", "1", { sameSite: "lax", path: "/" });
+  if (!signedIn && hint) res.cookies.delete("pr_in");
   const q = url.searchParams;
   const ref = q.get("ref");
   if (ref && REF_RE.test(ref)) res.cookies.set(REF_COOKIE, ref.toLowerCase(), { maxAge: NINETY_DAYS, sameSite: "lax", httpOnly: true, path: "/" });

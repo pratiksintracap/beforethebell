@@ -7,7 +7,7 @@ import { IPO_DATA } from "@/lib/ipo-calendar";
 import { GUIDES } from "@/lib/promoter-guides";
 import { INVESTOR_GUIDES } from "@/lib/investor-guides";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [deals, arts] = await Promise.all([listDeals(), listArticles(500)]);
