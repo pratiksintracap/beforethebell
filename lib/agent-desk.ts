@@ -646,6 +646,19 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     return ({ ...cfg, from: ppl.filter((p) => cfg.from.includes(p.id)).map((p) => ({ id: p.id, name: p.name })),
       desk: ppl.map((p) => ({ id: p.id, name: p.name, role: p.role })), today: [...log.entries()].map(([k, v]) => ({ k, at: v.at })) });
   }
+  // Which secondaries are on the site, and their names: {names: {milk: "…"}}. Send {} to take the section down.
+  if (b.action === "secondaries") {
+    const { SECONDARY_IDS } = await import("@/lib/secondaries");
+    const { settings } = await import("@/db/schema");
+    const given = b.names && typeof b.names === "object" ? (b.names as Record<string, unknown>) : null;
+    if (!given) return ({ ok: false, error: "names is required" });
+    const clean = Object.fromEntries(SECONDARY_IDS.filter((id) => typeof given[id] === "string" && given[id]).map((id) => [id, s(given[id], 80)]));
+    const value = JSON.stringify(clean), db = await getDb();
+    await db.insert(settings).values({ key: "secondaries", value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+    await log(WHO, `Set the secondaries shown on the site: ${Object.keys(clean).length}`);
+    try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
+    return ({ ok: true, shown: Object.keys(clean) });
+  }
   if (b.action === "prep") return prepList();
   if (b.action === "offices_new") return newOffices();
   if (b.action === "listed") return listedBook();

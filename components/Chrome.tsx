@@ -2,7 +2,7 @@ import type { SessionUser } from "@/lib/auth";
 import { Mark } from "@/components/Mark";
 import { DESK_EMAIL, GRIEVANCE } from "@/lib/site";
 import { isDesk } from "@/lib/perm";
-import { FOOT_LINKS, FOOT_COMPANY, FOOT_DISCLAIMER, MORE_LINKS, TAB_ICONS } from "@/lib/shell";
+import { FOOT_LINKS, FOOT_LINE, MEMBER_FOOT, FOOT_COMPANY, FOOT_DISCLAIMER, MORE_LINKS, TAB_ICONS } from "@/lib/shell";
 
 const NAV = [
   ["/deals", "Deals"], ["/how-it-works", "How it works"], ["/about", "About us"],
@@ -66,24 +66,18 @@ export function Header({ user, unread = 0 }: { user: SessionUser | null; unread?
   );
 }
 
+/** One line on every page; the links, company details and full disclaimer open on a tap. */
 export function Footer({ user = null }: { user?: SessionUser | null }) {
-  if (user) return (
-    <footer className="ft-app">
-      <div className="wrap">
-        <div className="ft-app-row">
-          <a className="logo" href="/home"><Mark />Before the Bell</a>
-          <nav aria-label="Footer"><a href="/support">Support</a><a href="/legal">Terms and privacy</a><a href="#" data-show-disclaimer="">Disclaimer</a><a href="/app">Get the app</a><a href={`mailto:${DESK_EMAIL}`}>{DESK_EMAIL}</a></nav>
-        </div>
-        <p className="ft-disc">Operated by SintraCap Advisors LLP (LLPIN ACL-6334). Grievance officer: {GRIEVANCE.name}, <a href={`mailto:${GRIEVANCE.email}`}>{GRIEVANCE.email}</a>. Before the Bell is a deal desk, not a stock exchange, broker, merchant banker or investment adviser, and is not registered with SEBI. Nothing here is an offer to subscribe for or buy securities; any offer is made privately to identified investors. Unlisted investments are illiquid and can lose their entire value.</p>
-      </div>
-    </footer>
-  );
+  const links = user ? MEMBER_FOOT : FOOT_LINKS;
   return (
     <footer className="ax-foot">
       <div className="wrap">
-        <nav aria-label="Footer">{FOOT_LINKS.map(([h, t]) => <a key={h} href={h}>{t}</a>)}<a href="#" data-show-disclaimer="">Disclaimer</a><a href={`mailto:${DESK_EMAIL}`}>{DESK_EMAIL}</a></nav>
-        <p>{FOOT_COMPANY} Grievance officer: {GRIEVANCE.name}, <a href={`mailto:${GRIEVANCE.email}`}>{GRIEVANCE.email}</a>.</p>
-        <p>{FOOT_DISCLAIMER}</p>
+        <p>{FOOT_LINE}</p>
+        <details><summary>{user ? "Company and legal details" : "More pages and legal details"}</summary>
+          <nav aria-label="Footer">{links.map(([h, t]) => <a key={h} href={h}>{t}</a>)}<a href="#" data-show-disclaimer="">Disclaimer</a><a href={`mailto:${DESK_EMAIL}`}>{DESK_EMAIL}</a></nav>
+          <p>{FOOT_COMPANY} Grievance officer: {GRIEVANCE.name}, <a href={`mailto:${GRIEVANCE.email}`}>{GRIEVANCE.email}</a>.</p>
+          <p>{FOOT_DISCLAIMER}</p>
+        </details>
       </div>
     </footer>
   );

@@ -153,3 +153,6 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .bx .bx-raise h2{margin-bottom:14px}.bx .bx-raise>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bx .bx-raise .bx-btn{gap:8px;padding:0 12px;white-space:nowrap;box-shadow:0 3px 0 #0d2fb8}.bx .bx-raise .bx-btn:active{transform:translateY(3px);box-shadow:none}
 .bx .bx-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bx .bx-co a{position:relative;padding-right:44px}.bx .bx-co a::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;border:solid var(--blue);border-width:2.5px 2.5px 0 0;transform:translateY(-50%) rotate(45deg)}
+.bx .bx-foot details>*+*{margin-top:10px}.bx .bx-foot summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--blue);font-weight:600}.bx .bx-foot summary::after{content:"+";margin-left:8px;font-size:18px}.bx .bx-foot details[open] summary::after{content:"\2212"}.bx .bx-foot{padding-top:14px;gap:0}
+.bx a.bx-seccard{text-decoration:none;color:var(--ink)}@media(min-width:960px){.bx .bx-rail:has(.bx-seccard){grid-template-columns:repeat(5,minmax(0,1fr))}}
+.bx .bx-hd a{white-space:nowrap}
