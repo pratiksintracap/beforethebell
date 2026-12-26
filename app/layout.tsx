@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import "./shell.css";
 import { AppPromo, InstallGuide } from "@/components/AppPromo";
 import { listDeals, publicData } from "@/lib/deals";
 import { content } from "@/lib/content";

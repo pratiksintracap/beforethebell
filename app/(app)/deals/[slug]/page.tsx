@@ -9,7 +9,7 @@ import { Founders } from "@/components/Founders";
 import { getDb } from "@/lib/db";
 import { and, asc, eq } from "drizzle-orm";
 import { dealViews, documents } from "@/db/schema";
-import { runwayHtml } from "@/lib/render";
+import { countdownHtml } from "@/lib/home-app";
 import { isDesk } from "@/lib/perm";
 import { NdaSign } from "@/components/NdaSign";
 import { emailReady } from "@/lib/email";
@@ -41,8 +41,6 @@ export default async function Overview({ params }: P) {
   // Layer 2: the pitch deck, IM or teaser, shown to approved investors before any NDA.
   const decks = registered ? await db.select().from(documents).where(and(eq(documents.dealId, d.id), eq(documents.audience, "approved"))).orderBy(asc(documents.sort), asc(documents.id)) : [];
   const layer = !user ? 0 : !registered ? 1 : !signed ? 2 : 3;
-  const stages = ["Overview", "Room open", "Closing"];
-  const now = d.open ? "Room open" : d.phase === "closed" ? "Closing" : "Overview";
   const others = all.filter((x) => x.id !== d.id);
   // Approved investors (and the desk) can forward a blind teaser; an office's link carries its invite code.
   const share = d.published && user && (isDesk(user) || registered)
@@ -58,18 +56,13 @@ export default async function Overview({ params }: P) {
             <figure className="deal-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d.art || "" }} />
             <span className="tag">{d.category}</span>{(boardLabel(d.board) || issueTag(d.issue, d.category)) && <span className="tags2">{boardLabel(d.board) && <span className={`tag board b-${d.board}`}>{boardLabel(d.board)}</span>}{issueTag(d.issue, d.category) && <span className="tag issue">{issueTag(d.issue, d.category)}</span>}</span>}<span className="tag stage">{d.stage}</span>
           </div>
-          <span className="eyebrow" style={{ display: "block", marginTop: 22 }}>{d.category}</span>
           <h1>{registered ? d.company : d.title}</h1>
           {registered && <p className="fine">{d.title}</p>}
           <p className="note">{d.headline}</p>
-          <div style={{ marginTop: 22, maxWidth: 520 }} dangerouslySetInnerHTML={{ __html: runwayHtml(d) }} />
-          <ol className="stagebar" style={{ padding: 0 }} aria-label={`Stage: ${now}`}>
-            {stages.map((s) => <li key={s} className={s === now ? "now" : ""}>{s}</li>)}
-          </ol>
+          <div dangerouslySetInnerHTML={{ __html: countdownHtml(d) }} />
         </div>
         <aside className="side rv inview" style={{ ["--d" as string]: ".1s" }}>
           <dl className="facts">
-            <div><dt>Target listing</dt><dd className="big">{d.listingLabel}</dd></div>
             {boardLong(d.board) && <div><dt>Listing on</dt><dd>{boardLong(d.board)}</dd></div>}
             {issueLong(d.issue) && <div><dt>The round</dt><dd>{issueLong(d.issue)}</dd></div>}
             <div><dt>Structure</dt><dd>{d.category}</dd></div>
@@ -116,14 +109,13 @@ export default async function Overview({ params }: P) {
               <div className="dl-acts"><a className="btn sm primary" href={share.wa} target="_blank" rel="noopener">WhatsApp</a><button type="button" className="btn sm" data-copy={share.text}>Copy text</button><button type="button" className="btn sm ghost" data-copy={share.url}>Copy link</button></div>
             </details>
           )}
-          {!registered && !user && <p className="fine">Register once. After the desk approves you, every company opens by name with its pitch deck; its data room opens when you sign that company&apos;s NDA, right on this page.</p>}
         </aside>
       </article>
 
       <section className="sec tight" style={{ paddingTop: 0 }} id="deck">
         <div className="sec-head rv inview"><div>
           <span className="eyebrow">{registered ? "Pitch deck and information" : "Three steps to the data room"}</span>
-          <h2 style={{ fontSize: 26 }}>{registered ? (signed ? "What the company shared, before the NDA" : "Read the company's own material first") : "How this company opens up"}</h2>
+          <h2>{registered ? (signed ? "What the company shared, before the NDA" : "Read the company's own material first") : "How this company opens up"}</h2>
           {registered && <p>{decks.length ? "The company's pitch deck, information memorandum or teaser, as the company presents itself. The desk's own findings, the financials and the data bank open under this company's NDA." : "The company's pitch deck or information memorandum will appear here once the desk has it. The desk's own findings, the financials and the data bank open under this company's NDA."}</p>}
         </div></div>
         {registered && !!d.room.founders?.length && (<div className="rv inview fd-wrap"><span className="eyebrow">Founders and management</span><Founders list={d.room.founders} /></div>)}
@@ -139,7 +131,7 @@ export default async function Overview({ params }: P) {
 
       {others.length > 0 && (
         <section className="sec tight" style={{ paddingTop: 0 }}>
-          <div className="sec-head rv inview"><div><span className="eyebrow">Also on the desk</span><h2 style={{ fontSize: 26 }}>Other deals</h2></div></div>
+          <div className="sec-head rv inview"><div><span className="eyebrow">Also on the desk</span><h2>Other deals</h2></div></div>
           <ul className="more rv inview">
             {others.map((o) => <li key={o.id}><a href={`/deals/${o.slug}`}><span className="s">{o.title}</span><span className="f">{o.category} · {o.stage}</span></a></li>)}
           </ul>

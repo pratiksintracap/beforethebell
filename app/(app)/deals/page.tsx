@@ -19,9 +19,8 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
   return (
     <main>
       <div className="wrap phead">
-        <span className="eyebrow">Deals</span>
-        <h1>Deals on the desk</h1>
-        <p>Every deal in one fixed format, without company names, and a new one about every fortnight. Names, round size, valuation and trailing and forward P/E open once the desk approves your office; each data room opens with that company&apos;s NDA.</p>
+        <h1>Deals</h1>
+        <p>{user ? "Every round on the desk." : "Company names, numbers and pitch decks open once your office is approved."}</p>
       </div>
       <section className="sec tight"><div className="wrap">
         {all.some((d) => d.board || d.issue) && <nav className="boardf" aria-label="Filter deals">

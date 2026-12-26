@@ -45,12 +45,10 @@ export function scoreHtml(_d: Pick<Deal, "score">) {
 const SAVE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.5L5 17z"></path></svg>';
 
 export function cardHtml(d: Deal, i: number, signed: boolean, registered = false) {
-  const acts = !d.open
-    ? `<span class="btn" aria-disabled="true">${d.phase === "closed" ? "Round closed" : "Not open"}</span><a class="btn" href="/deals/${d.slug}">Overview</a>`
-    : signed
-      ? `<a class="btn primary" href="/room/${d.slug}">Open room</a><a class="btn" href="/deals/${d.slug}">Overview</a>`
-      : `<a class="btn primary" href="/room/${d.slug}"><span class="lock">Unlock room</span></a><a class="btn" href="/deals/${d.slug}">Overview</a>`;
-  return `<article class="card rv" style="--d:${(i * 0.06).toFixed(2)}s" data-cat="${esc(d.category)}" data-board="${d.board ?? ""}" data-issue="${d.issue ?? ""}" data-ipo="${monthsTo(d.listingMonth) ?? 999}"><div style="position:relative"><figure class="deal-art" aria-hidden="true">${d.art || ""}</figure><span class="tag">${esc(d.category)}</span>${boardLabel(d.board) || issueTag(d.issue, d.category) ? `<span class="tags2">${boardLabel(d.board) ? `<span class="tag board b-${d.board}">${boardLabel(d.board)}</span>` : ""}${issueTag(d.issue, d.category) ? `<span class="tag issue">${issueTag(d.issue, d.category)}</span>` : ""}</span>` : ""}<span class="tag stage${signed ? " liveroom" : ""}">${signed ? "NDA signed" : esc(d.stage)}</span><button type="button" class="save" data-save="${d.slug}" aria-pressed="false" aria-label="Save to shortlist" title="Save to shortlist">${SAVE}</button></div><div class="body"><h3><a href="/deals/${d.slug}">${esc(registered ? d.company : d.title)}</a></h3>${registered ? `<p class="fine" style="margin:-4px 0 6px">${esc(d.title)}</p>` : ""}<p class="hl">${esc(d.headline)}</p><dl class="facts"><div><dt>Target listing</dt><dd class="big">${esc(d.listingLabel)}</dd></div><div><dt>Structure</dt><dd>${esc(d.category)}</dd></div><div><dt>Status</dt><dd>${esc(d.status)}</dd></div><div><dt>Shares</dt><dd>Demat · ISIN active</dd></div></dl>${runwayHtml(d)}${scoreHtml(d)}<div class="acts">${acts}</div></div></article>`;
+  const act = !d.open ? `<span class="btn" aria-disabled="true">${d.phase === "closed" ? "Round closed" : "Not open"}</span>`
+    : signed ? `<a class="btn primary" href="/room/${d.slug}">Open room</a>` : `<a class="btn primary" href="/deals/${d.slug}">See this round</a>`;
+  const kind = [boardLabel(d.board)?.replace("Board", "board"), d.category].filter(Boolean).join(" · ");
+  return `<article class="card ax-deal rv" style="--d:${(i * 0.06).toFixed(2)}s" data-cat="${esc(d.category)}" data-board="${d.board ?? ""}" data-issue="${d.issue ?? ""}" data-ipo="${monthsTo(d.listingMonth) ?? 999}"><div style="position:relative"><figure class="deal-art" aria-hidden="true">${d.art || ""}</figure>${signed ? `<span class="tag stage liveroom">NDA signed</span>` : ""}<button type="button" class="save" data-save="${d.slug}" aria-pressed="false" aria-label="Save to shortlist" title="Save to shortlist">${SAVE}</button></div><div class="body"><h3><a href="/deals/${d.slug}">${esc(registered ? d.company : d.title)}</a></h3><p class="ax-kind">${registered ? `${esc(d.title)}<br>` : ""}${esc(kind)}</p>${runwayHtml(d)}<p class="ax-when"><span>Target listing</span>${esc(d.listingMonth || /20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set")}</p><div class="acts">${act}</div></div></article>`;
 }
 
 /** A compact "on the desk now" list for an invited visitor: anonymised title, structure, target listing and score.
@@ -66,9 +64,9 @@ export function upcomingHtml(list: Deal[], signedIn: boolean) {
   if (!list.length) return "";
   // The target the desk has set (e.g. "September 2027"); "To be set" until it carries a year.
   const yr = (d: Deal) => (/20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set");
-  const cards = list.map((d) => `<article class="up-card"><figure class="deal-art" aria-hidden="true">${d.art || ""}</figure><div class="up-body"><span class="up-tag">In diligence</span><h3>${esc(d.title)}</h3>${d.headline ? `<p>${esc(d.headline)}</p>` : ""}<dl><div><dt>Structure</dt><dd>${esc(d.category)}</dd></div><div><dt>Target listing</dt><dd>${esc(yr(d))}</dd></div></dl></div></article>`).join("");
-  const cta = signedIn ? `<p class="fine up-note">You will be told the day each one opens.</p>` : `<p class="up-note"><a class="btn sm" href="/register">Register to be told when they open</a></p>`;
-  return `<section class="sec tight upcoming" id="coming"><div class="wrap"><div class="sec-head rv inview"><div><span class="eyebrow">Coming to the desk</span><h2 class="tt">In diligence now.<span class="tt2">Opening over the coming weeks.</span></h2><p>The desk is still on site with these companies. Each opens here once its diligence is done; until then only the sector and structure are shown.</p></div></div><div class="up-row" tabindex="0" aria-label="Companies coming to the desk">${cards}</div>${cta}</div></section>`;
+  const cards = list.map((d) => `<article class="up-card"><figure class="deal-art" aria-hidden="true">${d.art || ""}</figure><div class="up-body"><h3>${esc(d.title)}</h3><p class="ax-kind">${esc(d.category)}</p><p class="ax-when"><span>Target listing</span>${esc(yr(d))}</p></div></article>`).join("");
+  const cta = signedIn ? `<p class="fine up-note">You will be told the day each one opens.</p>` : `<p class="up-note"><a class="btn" href="/register">Tell me when they open</a></p>`;
+  return `<section class="sec tight upcoming" id="coming"><div class="wrap"><div class="sec-head rv inview"><h2>Opening next</h2></div><div class="up-row" tabindex="0" aria-label="Companies opening next">${cards}</div>${cta}</div></section>`;
 }
 
 export function shelfHtml(list: Deal[], signed: Set<number>, registered = false) {

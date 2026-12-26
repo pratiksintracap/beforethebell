@@ -2,6 +2,7 @@ import type { SessionUser } from "@/lib/auth";
 import { Mark } from "@/components/Mark";
 import { DESK_EMAIL, GRIEVANCE } from "@/lib/site";
 import { isDesk } from "@/lib/perm";
+import { FOOT_LINKS, FOOT_COMPANY, FOOT_DISCLAIMER, MORE_LINKS, TAB_ICONS } from "@/lib/shell";
 
 const NAV = [
   ["/deals", "Deals"], ["/how-it-works", "How it works"], ["/about", "About us"],
@@ -18,7 +19,7 @@ function productNav(user: SessionUser): (readonly [string, string])[] {
 export function Header({ user, unread = 0 }: { user: SessionUser | null; unread?: number }) {
   const nav = user ? productNav(user) : NAV;
   return (
-    <header className="hdr">
+    <header className={isDesk(user) ? "hdr" : "hdr ax-top"}>
       <div className="wrap in">
         <a className="logo" aria-label="Before the Bell home" href={user ? "/home" : "/"}><Mark />Before the Bell</a>
         <nav aria-label="Main">
@@ -78,42 +79,11 @@ export function Footer({ user = null }: { user?: SessionUser | null }) {
     </footer>
   );
   return (
-    <footer>
+    <footer className="ax-foot">
       <div className="wrap">
-        <div className="ft-grid">
-          <div className="ft-brand">
-            <a className="logo" href="/"><Mark />Before the Bell</a>
-            <p><b>A front-row seat to India’s next listings.</b> IPO-bound companies for family offices, funds and qualified investors, vetted before you see them.</p>
-            <a className="mail" href={`mailto:${DESK_EMAIL}`}>{DESK_EMAIL}</a>
-            <p className="ft-op"><b>Operated by SintraCap Advisors LLP</b>LLPIN ACL-6334 · <a href="https://sintracap.in" target="_blank" rel="noopener">sintracap.in</a><br />602 Lodha Supremus, Lower Parel, Mumbai 400013<br /><span className="addr">Registered office: B/3501, World View, Lodha World Towers, S.B. Marg, Lower Parel, Mumbai 400013</span></p>
-          </div>
-          <div className="ft-col"><h4>Invest</h4><ul>
-            <li><a href="/deals">Deals</a></li>
-            <li><a href="/how-it-works">How it works</a></li>
-            <li><a href="/ipo-calendar">IPO calendar</a></li>
-            <li><a href="/dashboard">Dashboard</a></li>
-            <li><a href="/app">Get the app</a></li>
-          </ul></div>
-          <div className="ft-col"><h4>Companies and advisers</h4><ul>
-            <li><a href="/founders">List your company</a></li>
-            <li><a href="/raise">Raise before an IPO</a></li>
-            <li><a href="/sell">Sell pre-IPO shares</a></li>
-            <li><a href="/partners">Partner with the desk</a></li>
-            <li><a href="/private-credit">Debt for companies</a></li>
-          </ul></div>
-          <div className="ft-col"><h4>Learn</h4><ul>
-            <li><a href="/articles">Articles</a></li>
-            <li><a href="/pre-ipo-investing">Pre-IPO investing guide</a></li>
-            <li><a href="/about">About us</a></li>
-          </ul></div>
-          <div className="ft-col"><h4>Legal</h4><ul>
-            <li><a href="/legal">Terms and privacy</a></li>
-            <li><a href="#" data-show-disclaimer="">Site disclaimer</a></li>
-            <li className="kv"><b>Grievance officer</b>{GRIEVANCE.name} · <a href={`mailto:${GRIEVANCE.email}`}>{GRIEVANCE.email}</a></li>
-          </ul></div>
-        </div>
-        <p className="ft-disc">Before the Bell is a deal desk. It is not a stock exchange, trading platform, broker, merchant banker or investment adviser, and is not registered with SEBI. Nothing on this website is an offer or invitation to subscribe for or buy securities. Any offer is made privately, only to identified investors, through a private placement offer letter or a share purchase agreement under the Companies Act, 2013. Deal overviews on this site are anonymised. Investments in unlisted companies are illiquid, may not list on the expected timeline or at all, and can lose their entire value.</p>
-        <div className="ft-bottom"><span>© 2026 Before the Bell · SintraCap Advisors LLP</span><span>Mumbai, India</span></div>
+        <nav aria-label="Footer">{FOOT_LINKS.map(([h, t]) => <a key={h} href={h}>{t}</a>)}<a href="#" data-show-disclaimer="">Disclaimer</a><a href={`mailto:${DESK_EMAIL}`}>{DESK_EMAIL}</a></nav>
+        <p>{FOOT_COMPANY} Grievance officer: {GRIEVANCE.name}, <a href={`mailto:${GRIEVANCE.email}`}>{GRIEVANCE.email}</a>.</p>
+        <p>{FOOT_DISCLAIMER}</p>
       </div>
     </footer>
   );
@@ -125,24 +95,17 @@ export function Html({ html, as = "main", className }: { html: string; as?: "mai
   return <T className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** Bottom tab bar, shown only when Before the Bell runs as an installed app.
+/** The tab bar. Investors, founders and visitors always have it: along the bottom on a phone, down the side on a computer.
  *  The desk gets its own four tabs (Today, Pipeline, Investors, Tasks); investors get Home, Deals, Alerts and Account.
- *  Articles are left out of the app on purpose: they are there for search, not for people already signed in. */
+ *  The desk sees its tabs only when Before the Bell runs as an installed app. */
 export function AppBar({ user, unread = 0 }: { user: SessionUser | null; unread?: number }) {
+  if (!isDesk(user)) return <SideBar user={user} unread={unread} />;
   const I = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
-  const tabs: [string, string, string, number?][] = isDesk(user) ? [
+  const tabs: [string, string, string, number?][] = [
     ["/desk", "Today", "M4 11 12 4l8 7v9h-5v-6H9v6H4z"],
     ["/desk/pipeline", "Pipeline", "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v5h-4z"],
     ["/desk/investors", "Investors", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.5-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.8c1.9.7 3.2 2.4 3.5 5.2"],
     ["/desk/tasks", "Tasks", "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"],
-  ] : user ? [
-    ["/dashboard", "Dashboard", "M4 11 12 4l8 7v9h-5v-6H9v6H4z"],
-    ["/deals", "Deals", "M4 6h16M4 12h16M4 18h10"],
-    ["/notifications", "Alerts", "M12 3a5 5 0 0 0-5 5v3.5L5 15h14l-2-3.5V8a5 5 0 0 0-5-5zM10 18a2 2 0 0 0 4 0", unread],
-    ["/dashboard#Team", "Account", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6"],
-  ] : [
-    ["/deals", "Deals", "M4 6h16M4 12h16M4 18h10"],
-    ["/login", "Sign in", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6"],
   ];
   return (
     <nav className="appbar" aria-label="App" style={{ gridTemplateColumns: `repeat(${tabs.length},1fr)` }}>
@@ -151,5 +114,34 @@ export function AppBar({ user, unread = 0 }: { user: SessionUser | null; unread?
   );
 }
 
+type Tab = { href: string; label: string; icon: string; also?: string; badge?: number };
+
+/** The same bar for everyone who is not on the desk (styled as .ax-nav in app/shell.css). */
+function SideBar({ user, unread }: { user: SessionUser | null; unread: number }) {
+  const bell = { href: "/notifications", label: "Alerts", icon: TAB_ICONS.bell, badge: unread };
+  const tabs: Tab[] = !user ? [
+    { href: "/", label: "Home", icon: TAB_ICONS.home },
+    { href: "/deals", label: "Deals", icon: TAB_ICONS.deals },
+    { href: "/how-it-works", label: "How", icon: TAB_ICONS.how },
+    { href: "/articles", label: "Notes", icon: TAB_ICONS.notes, also: "/ipo-calendar /pre-ipo-investing" },
+    { href: "/register", label: "Join", icon: TAB_ICONS.join, also: "/login /forgot /reset" },
+  ] : user.role === "promoter" ? [
+    { href: "/founder", label: "Company", icon: TAB_ICONS.home }, bell, { href: "/support", label: "Support", icon: TAB_ICONS.help },
+  ] : [
+    { href: "/dashboard", label: "Home", icon: TAB_ICONS.home },
+    { href: "/deals", label: "Deals", icon: TAB_ICONS.deals, also: "/room /nda" },
+    bell,
+    { href: "/support", label: "Support", icon: TAB_ICONS.help },
+    { href: "/dashboard#Team", label: "Account", icon: TAB_ICONS.join },
+  ];
+  return (
+    <nav className="appbar ax-nav" aria-label="Main" style={{ ["--tabs" as string]: tabs.length }}>
+      <a className="ax-logo" href={user ? "/home" : "/"}><Mark />Before the Bell</a>
+      {tabs.map((t) => <a key={t.href} href={t.href} data-also={t.also}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: t.icon }} /><span>{t.label}</span>{t.badge ? <i className="appbar-badge">{t.badge > 9 ? "9+" : t.badge}</i> : null}</a>)}
+      <div className="ax-more">{(user ? [["/logout", "Sign out"]] : MORE_LINKS).map(([h, t]) => <a key={h} href={h}>{t}</a>)}</div>
+    </nav>
+  );
+}
+
 /** Lights the current tab before the page paints (the longest matching path wins). */
-export const APPBAR_CURRENT = `(function(){try{var p=location.pathname.replace(/^\\/desk\\/deals(\\/|$)/,"/desk/pipeline/"),b=null,l=-1;document.querySelectorAll(".appbar a").forEach(function(a){var h=a.getAttribute("href").split("#")[0];if((p===h||p.indexOf(h+"/")===0)&&h.length>l){b=a;l=h.length}});if(b)b.setAttribute("aria-current","page")}catch(e){}})()`;
+export const APPBAR_CURRENT = `(function(){try{var p=location.pathname.replace(/^\\/desk\\/deals(\\/|$)/,"/desk/pipeline/"),b=null,l=-1;document.querySelectorAll(".appbar>a:not(.ax-logo)").forEach(function(a){[a.getAttribute("href").split("#")[0]].concat((a.dataset.also||"").split(" ")).forEach(function(h){if(h&&(p===h||p.indexOf(h+"/")===0)&&h.length>l){b=a;l=h.length}})});if(b)b.setAttribute("aria-current","page")}catch(e){}})()`;

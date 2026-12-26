@@ -110,7 +110,7 @@ export default async function Login({ searchParams }: P) {
           </form>
           <div className="lp-reg">
             <b>New to the desk?</b>
-            <p>Registration takes a minute and commits your office to nothing: not to register, not to open a room, not to ask for an allocation. A new deal reaches the desk about every fortnight.</p>
+            <p>Registering takes a minute and commits you to nothing.</p>
             <a className="btn" href={reg}>Register your family office</a>
           </div>
           <AppPromo text="Already registered? Put the desk on your home screen: it opens straight to your dashboard." />

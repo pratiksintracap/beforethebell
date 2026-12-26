@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Header, Footer } from "@/components/Chrome";
+import { Header, Footer, AppBar } from "@/components/Chrome";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
@@ -13,5 +13,6 @@ export default function NotFound() {
       <div className="ctas"><a className="btn primary" href="/deals">See the deals</a><a className="btn" href="/articles">Read the articles</a><a className="btn ghost" href="/">Home</a></div>
     </main>
     <Footer user={null} />
+    <AppBar user={null} />
   </>);
 }

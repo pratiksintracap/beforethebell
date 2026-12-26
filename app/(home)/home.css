@@ -148,3 +148,8 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 @media(min-width:960px){body:has(.bx) .discbar{left:252px;right:20px;bottom:16px}}
 @media(max-width:959px){body.disc-bar-on .bx main{padding-bottom:300px}}
 .bx nav a,.bx .bx-foot div a{text-decoration:none}
+.bx .bx-morelinks{display:none}
+@media(min-width:960px){.bx .bx-morelinks{display:grid;gap:2px;margin-top:18px;padding-top:18px;border-top:1px solid #ffffff1f}.bx nav .bx-morelinks a{min-height:38px;font-weight:400;font-size:15px}}
+.bx .bx-raise h2{margin-bottom:14px}.bx .bx-raise>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bx .bx-raise .bx-btn{gap:8px;padding:0 12px;white-space:nowrap;box-shadow:0 3px 0 #0d2fb8}.bx .bx-raise .bx-btn:active{transform:translateY(3px);box-shadow:none}
+.bx .bx-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bx .bx-co a{position:relative;padding-right:44px}.bx .bx-co a::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;border:solid var(--blue);border-width:2.5px 2.5px 0 0;transform:translateY(-50%) rotate(45deg)}
