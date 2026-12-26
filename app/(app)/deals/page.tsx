@@ -17,7 +17,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
   const deals = all.filter((d) => (!pick || d.board === pick) && (!rnd || issueMatch(d.issue, rnd)));
   const href = (b: string | null, r: string | null) => { const p = new URLSearchParams(); if (b) p.set("board", b); if (r) p.set("round", r); const s = p.toString(); return `/deals${s ? `?${s}` : ""}`; };
   const [signed, names] = await Promise.all([signedDealIds(user?.officeId), canSeeNames(user)]);
-  const secondaries = await listSecondaries(names);
+  const secondaries = await listSecondaries();
   return (
     <main>
       <div className="wrap phead">
@@ -35,7 +35,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
         {(pick || rnd) && !deals.length && <p className="fine">No {[pick ? boardLabel(pick) : "", rnd ?? ""].filter(Boolean).join(" ")} deals on the shelf right now.</p>}
         <div className="shelf" dangerouslySetInnerHTML={{ __html: shelfHtml(deals, signed, names) }} />
       </div></section>
-      <div dangerouslySetInnerHTML={{ __html: secondariesHtml(secondaries, !!user) }} />
+      <div dangerouslySetInnerHTML={{ __html: secondariesHtml(secondaries, names && !!user, !!user) }} />
       <div dangerouslySetInnerHTML={{ __html: upcomingHtml(upcoming, !!user) }} />
     </main>
   );

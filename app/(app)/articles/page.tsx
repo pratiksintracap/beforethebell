@@ -18,8 +18,8 @@ export default async function Articles({ searchParams }: { searchParams: Promise
   const list = await listArticles();
   return (
     <main>
-      <div className="wrap phead"><span className="eyebrow">Articles</span><h1>From the desk</h1>
-        <p>Short reads on IPOs, private rounds and the market, written for family offices.</p></div>
+      <div className="wrap phead"><span className="eyebrow">Articles</span><h1>Articles</h1>
+        <p>Short reads on IPOs, private rounds and the market, for family offices.</p></div>
       <section className="sec tight"><div className="wrap">
         <nav className="guides" aria-label="Guides">{GUIDES.map(([h, k, t, d]) => <a key={h} href={h}><span className="eyebrow">{k}</span><b>{t}</b><small>{d}</small></a>)}</nav>
         <div className="art-list">{list.map((a) => (

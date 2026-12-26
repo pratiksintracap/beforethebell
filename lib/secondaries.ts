@@ -5,9 +5,9 @@ import { getDb } from "@/lib/db";
 import { settings } from "@/db/schema";
 import { esc } from "@/lib/render";
 
-// Secondaries: existing shares in well-known unlisted companies, on /deals and the home page. What a visitor sees is
-// below. The company names live only in the database (setting "secondaries"), because this code is public and a name
-// opens only to an approved investor. Remove an id from the setting to take that card down; empty it to hide the section.
+// Secondaries: existing shares in well-known unlisted companies, on /deals and the home page. The company's name is open to
+// everyone (Pratik, 26 Dec 2026); MIS and detailed financials go out only under an NDA. The names live in the database
+// (setting "secondaries"): remove an id there to take that card down, empty it to hide the section.
 // Never add the seller, a price, a minimum or a fee here.
 type Item = { id: string; title: string; sector: string; art: string };
 const ITEMS: Item[] = [
@@ -27,19 +27,19 @@ async function names(): Promise<Record<string, string>> {
   try { return JSON.parse((await stored()) || "{}"); } catch { return {}; }
 }
 
-/** The cards on show, in order. `name` is filled only when the viewer may see names. */
-export async function listSecondaries(canSee: boolean) {
+/** The cards on show, in order. */
+export async function listSecondaries() {
   const n = await names();
-  return ITEMS.filter((x) => n[x.id]).map((x) => ({ ...x, name: canSee ? n[x.id] : null }));
+  return ITEMS.filter((x) => n[x.id]).map((x) => ({ ...x, name: n[x.id] }));
 }
 export type Secondary = Awaited<ReturnType<typeof listSecondaries>>[number];
 
 const KNOW = [["Growing, not yet profitable", "Most of these companies still make a loss."], ["No listing date", "None has given us a target date, so plan to hold for longer."], ["The company may need to agree", "Some can refuse a transfer or buy the shares first."]];
 
-/** The section on /deals. An approved investor asks with one tap, which opens a ticket with the desk. */
-export function secondariesHtml(list: Secondary[], signedIn: boolean) {
+/** The section on /deals. An approved investor asks with one tap, which opens a ticket with the desk; others register first. */
+export function secondariesHtml(list: Secondary[], canAsk: boolean, signedIn: boolean) {
   if (!list.length) return "";
-  const cards = list.map((x) => `<article class="card ax-deal ax-sec"><figure class="deal-art" aria-hidden="true">${x.art}</figure><div class="body"><h3>${esc(x.name ?? x.title)}</h3><p class="ax-kind">${x.name ? `${esc(x.title)}<br>` : ""}${esc(x.sector)}</p><p class="ax-tags"><span>Secondary</span><span>No listing date</span></p>${x.name ? `<form method="post" action="/api/tickets" data-api=""><input type="hidden" name="category" value="deal"><input type="hidden" name="subject" value="Secondary: ${esc(x.name)}"><input type="hidden" name="body" value="We would like the details of the ${esc(x.name)} secondary shares."><button class="btn primary" type="submit">Ask for details</button></form>` : ""}</div></article>`).join("");
-  const cta = list.some((x) => x.name) ? "" : signedIn ? `<p class="fine">Names open once your office is approved.</p>` : `<p><a class="btn primary" href="/register">Register to see the names</a></p>`;
-  return `<section class="sec tight" id="secondaries"><div class="wrap"><div class="sec-head"><div><h2>Secondaries: well-known names</h2><p>Existing shares in consumer brands, bought from a current shareholder.</p></div></div><div class="shelf">${cards}</div>${cta}<div class="ax-know"><h3>How these differ from our pre-IPO rounds</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div></div></section>`;
+  const cards = list.map((x) => `<article class="card ax-deal ax-sec"><figure class="deal-art" aria-hidden="true">${x.art}</figure><div class="body"><h3>${esc(x.name)}</h3><p class="ax-kind">${esc(x.title)}<br>${esc(x.sector)}</p><p class="ax-tags"><span>Secondary</span><span>No listing date</span></p>${canAsk ? `<form method="post" action="/api/tickets" data-api=""><input type="hidden" name="category" value="deal"><input type="hidden" name="subject" value="Secondary: ${esc(x.name)}"><input type="hidden" name="body" value="We would like the details of the ${esc(x.name)} secondary shares."><button class="btn primary" type="submit">Ask for details</button></form>` : signedIn ? "" : `<div class="acts"><a class="btn primary" href="/register?next=${encodeURIComponent("/deals#secondaries")}">Ask for details</a></div>`}</div></article>`).join("");
+  const cta = !canAsk && signedIn ? `<p class="fine">You can ask for details once your office is approved.</p>` : "";
+  return `<section class="sec tight" id="secondaries"><div class="wrap"><div class="sec-head"><div><h2>Secondaries: well-known names</h2><p>Existing shares in consumer brands, bought from a current shareholder. Detailed financials open under an NDA.</p></div></div><div class="shelf">${cards}</div>${cta}<div class="ax-know"><h3>How these differ from our pre-IPO rounds</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div></div></section>`;
 }

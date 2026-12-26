@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { articles, emailLog, offices, subscribers, users } from "@/db/schema";
@@ -27,7 +27,7 @@ export async function subscribe(emailRaw: string, nameRaw: string) {
     await db.insert(subscribers).values({ email, name, token, source: await readSource() });
   }
   await track("subscribed", { meta: { email } });
-  const latest = (await db.select().from(articles).where(eq(articles.published, true)).orderBy(sql`${articles.publishedAt} desc`).limit(3));
+  const latest = (await db.select().from(articles).where(and(eq(articles.published, true), lte(articles.publishedAt, new Date()))).orderBy(sql`${articles.publishedAt} desc`).limit(3));
   const body = E.h(`You're on the list${name ? `, ${esc(name.split(" ")[0])}` : ""}`)
     + E.p("The desk's articles will reach you by email, about one a week: short reads on IPOs, private rounds and the market, written for family offices and investors.")
     + (latest.length ? E.p("<b>Recent pieces</b>") + latest.map((a) => `<p style="margin:0 0 10px;font-size:15px;line-height:1.5"><a href="${esc(abs(artHref(a)))}" style="color:#1f4fff;font-weight:bold">${esc(a.title)}</a><br><span style="color:#6b7590;font-size:13px">${artDate(a.publishedAt, true)}</span></p>`).join("") : "")
@@ -46,6 +46,8 @@ export async function unsubscribeToken(token: string) {
   return r.length > 0;
 }
 
+const HOLD_WEEKS = new Set(["2026-12-28"]);
+
 /** Monday 9 AM IST: every article published in the last seven days, to public subscribers and to registered offices
  *  that keep email on. Nothing goes out in a week without an article. Each address is sent at most once per week. */
 export async function runDigest(opts: { force?: boolean } = {}) {
@@ -53,9 +55,11 @@ export async function runDigest(opts: { force?: boolean } = {}) {
   const now = new Date();
   const ist = new Date(now.getTime() + 5.5 * 3600e3);
   if (!opts.force && ist.getUTCDay() !== 1) return { skipped: "not Monday" };
+  // Weeks the desk has asked to approve first (date of that Monday, IST).
+  if (!opts.force && HOLD_WEEKS.has(ist.toISOString().slice(0, 10))) return { skipped: "held for approval" };
   const db = await getDb();
   const since = new Date(now.getTime() - 7 * 864e5);
-  const fresh = await db.select().from(articles).where(and(eq(articles.published, true), gt(articles.publishedAt, since))).orderBy(sql`${articles.publishedAt} desc`);
+  const fresh = await db.select().from(articles).where(and(eq(articles.published, true), gt(articles.publishedAt, since), lte(articles.publishedAt, now))).orderBy(sql`${articles.publishedAt} desc`);
   if (!fresh.length) return { skipped: "no new articles" };
   const st = await getSettings();
   const weekKey = ist.toISOString().slice(0, 10);

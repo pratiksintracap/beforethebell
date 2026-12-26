@@ -1,11 +1,143 @@
 // The desk's opening articles. Edit or add more in /admin/articles.
 export const SEED_ARTICLES = [
   {
+    slug: "ipo-2026-middle-of-the-market",
+    title: "The biggest names took the headlines. The middle of the IPO market did the growing in 2026",
+    dek: "Issuers worth less than ₹5,000 Cr raised about 48% more than last year, while larger ones raised slightly less. Demand per issue thinned, so price mattered more.",
+    publishedAt: "2026-12-30T09:00:00+05:30",
+    body: `Jio Platforms and NSE brought in about 29% of all main-board IPO money this year. Set those two aside, along with last year's two largest, and fundraising fell by about 11%. Underneath, smaller companies had a much better year than the total suggests.
+
+## Where the growth was
+
+These figures count main-board IPOs completed by 21 December, from PRIME Database as analysed by Outlook Business.
+
+- Issuers with a market value below ₹5,000 Cr: 85 listed, up from 58. They raised ₹36,351 Cr, more than 48% higher.
+- Issuers at or above ₹5,000 Cr: ₹1.48 lakh crore, about 2% lower.
+- The median IPO shrank to ₹584 Cr from ₹745 Cr.
+- The median issuer was worth ₹3,158 Cr, nearly 26% less than a year ago.
+
+## More of the money went into the companies
+
+Fresh issues brought companies ₹91,739 Cr, up more than 42%, and made up nearly half of proceeds against about 37% in 2025. Jio accounts for much of that. Without it, fresh capital would have slipped by about 4.5%.
+
+Among issuers below ₹5,000 Cr the rise does not depend on one name: fresh capital grew 32%, and 77 companies raised it, up from 54.
+
+## Demand spread thinner
+
+- The median issue was subscribed 10.41 times, down from 19.99 times.
+- 54 issues closed below five times, up from 32.
+- 38 issues closed at 50 times or more, up from 27.
+
+Investors put very large bids into some issues and passed on many others.
+
+## What it means if you invest before an IPO
+
+- A company worth ₹1,000 Cr to ₹4,000 Cr is now an ordinary main-board candidate. Under rules SEBI's board approved on 22 December, companies in that range would be able to choose between the SME platform and the main board, subject to conditions.
+- Do not assume a crowded book. Ask what happens to the listing plan, and to your exit, if the issue is covered twice and not fifty times.
+- Check your entry price against what similar-sized companies achieved at IPO this year, not against the largest names.
+- More candidates means more competition for the same institutional buyers. A company with its audit, board and banker in place early has more choice over when it goes.`,
+    sources: [
+      { title: "Year ender 2026: more companies, smaller issues and a changing Indian IPO market (Outlook Business, 25 December 2026)", url: "https://www.outlookbusiness.com/corporate/year-ender-2026-more-companies-smaller-issues-and-a-changing-indian-ipo-market" },
+      { title: "SEBI Board approves major regulatory reforms at 216th meeting, press release 85/2026 (TaxGuru, 25 December 2026)", url: "https://taxguru.in/sebi/sebi-board-approves-major-regulatory-reforms-216th-meeting-22nd-december-2026.html" },
+    ],
+  },
+  {
+    slug: "ipo-2026-year-in-numbers",
+    title: "128 main-board IPOs, a record year, and one in three below its price: 2026 in numbers",
+    dek: "Main-board IPOs raised about ₹1.85 lakh crore by 21 December. Two issues brought in over a quarter of it, and the median stock was up about 15% on its issue price.",
+    publishedAt: "2026-12-28T09:00:00+05:30",
+    body: `2026 is the third record year in a row for Indian IPOs. The total is the least useful number in it. What matters more to someone holding shares before a listing is how the typical company did.
+
+## The year to 21 December
+
+- 128 main-board companies raised about ₹1.85 lakh crore, against ₹1.76 lakh crore from 103 companies in 2025.
+- 208 SME issues raised about ₹9,400 Cr.
+- About 88% of the main-board money came in the second half. The June quarter brought in only ₹3,794 Cr.
+
+Totals vary by source, depending on whether issues still open or not yet listed are counted.
+
+## Two issues, over a quarter of the money
+
+Jio Platforms raised ₹30,187.6 Cr and NSE ₹22,562.7 Cr. SBI Funds Management, Manipal Health Enterprises and Mahanadi Coalfields came next, each at about ₹9,000 Cr or more. Of those five, SBI Funds and Mahanadi Coalfields were below their issue price on 21 December.
+
+## How the shares have done
+
+Measured from issue price to the close on 21 December:
+
+- Main board: 84 stocks above, 44 below. The median was up 14.79%.
+- SME: 93 above, 114 below. The median was down 4.95%.
+- Eleven main-board stocks had at least doubled. Seven had lost half or more.
+- Across both boards, 60 stocks that closed above their issue price on listing day had fallen below it by 21 December.
+
+The median main-board gain at the listing-day close was 7.43%. Investors who bought at that close were, at the median, down a month later. The same was true in 2025.
+
+## What it means if you invest before an IPO
+
+- A good first day is not an exit. Pre-IPO shares are locked in for months after listing, so the price that counts is the one when the lock-in ends.
+- The gap between the two boards is wide. If the plan is an SME listing, ask what trading volume and price would let you sell, and check it against companies of the same size.
+- About a third of main-board listings trade below the price the IPO set. An entry price that only works if the IPO goes well leaves no room for that.
+- The window can close. The year that raised 88% of its money in six months also had a quarter that raised only ₹3,794 Cr. Ask how the company funds itself if its listing slips by two quarters.`,
+    sources: [
+      { title: "2026 IPO performance: 336 issues raise a record amount (Upstox, 23 December 2026)", url: "https://upstox.com/news/market-news/ipo/2026-ipo-performance-336-issues-raise-a-record-1-93-lakh-crore-but-nearly-half-trade-below-their-issue-price-jio-platforms-was-the-biggest-ipo/article-205509/" },
+      { title: "Year ender 2026: more companies, smaller issues and a changing Indian IPO market (Outlook Business, 25 December 2026)", url: "https://www.outlookbusiness.com/corporate/year-ender-2026-more-companies-smaller-issues-and-a-changing-indian-ipo-market" },
+    ],
+  },
+  {
+    slug: "sebi-approves-sme-ipo-rules-six-month-lock-in",
+    title: "SEBI approves the SME IPO rewrite: a six-month lock-in, and a ₹1,000 Cr line between the boards",
+    dek: "The board cleared the new framework on 22 December. For investors who buy before an SME listing, the lock-in halves, the choice of board turns on market value, and compulsory market making goes.",
+    publishedAt: "2026-12-26T09:00:00+05:30",
+    body: `SEBI's board met on 22 December and approved the rewrite of the SME IPO rules it had consulted on in October. For anyone who buys into a company before it lists on an SME platform, two things move: how long the shares are locked in, and who will be there to buy them.
+
+These are board approvals. They take effect once the amended regulations are notified. For 90 days after that, companies may choose the old rules or the new ones.
+
+## Which board a company can list on
+
+The test becomes market value after the issue, in place of paid-up capital.
+
+- Up to ₹1,000 Cr: SME platform.
+- Above ₹1,000 Cr and up to ₹4,000 Cr: either board, subject to conditions.
+- Above ₹4,000 Cr: main board.
+
+Market value is checked when the draft document is filed, and again at the red herring prospectus or prospectus. A company close to a line could move across it in between.
+
+The profit test rises to an average operating profit of ₹3 Cr over three years. An issuer that misses it can still list through a book-built issue with at least 75% of the net offer allotted to institutions, along with other safeguards.
+
+## Lock-in and selling
+
+- Pre-issue shares held by non-promoters: six months, down from one year.
+- Promoter holdings above the minimum contribution: one year.
+- Shares sold in the offer for sale must have been held for one year, with some flexibility for institutional sellers.
+
+## Trading after listing
+
+- Shares will trade in lots of one.
+- The smallest application falls to ₹1 lakh from ₹2 lakh, and the minimum number of allottees rises to 500 from 200.
+- Compulsory market making ends, and so does compulsory 100% underwriting. An issue must instead reach 90% subscription.
+
+The lot-size and market-making changes will start on dates set in separate circulars.
+
+## Every issue gets a monitoring agency
+
+The board also made a monitoring agency compulsory for all issues, whatever their size, apart from offers for sale. Until now it applied above ₹100 Cr, or ₹50 Cr for SME issues. The agency will report straight to the exchanges, and a company that does not cooperate can be fined ₹50,000 for each reported instance in a quarter.
+
+## What it means if you invest before an IPO
+
+- Ask which rules the company plans to file under. During the 90-day overlap, that choice can decide whether your lock-in is six months or twelve.
+- Six months applies to everyone. Other early investors will be free to sell on the same day you are, without a market maker obliged to quote. Plan for that volume.
+- For a company heading towards ₹1,000 Cr, ask which board it is planning for, and what happens if its value lands on the other side of the line.
+- Read the objects of the issue as something that will be checked. From now on a monitoring agency will report on them, even in a small issue.`,
+    sources: [
+      { title: "SEBI Board approves major regulatory reforms at 216th meeting, press release 85/2026 (TaxGuru, 25 December 2026)", url: "https://taxguru.in/sebi/sebi-board-approves-major-regulatory-reforms-216th-meeting-22nd-december-2026.html" },
+      { title: "Ending 2026 with a regulatory refresh: key decisions from SEBI's board meeting (Vinod Kothari Consultants, December 2026)", url: "https://vinodkothari.com/2026/12/ending-2026-with-a-regulatory-refresh-key-decisions-from-sebis-board-meeting/" },
+      { title: "SEBI overhauls SME IPO rules (Moneylife, 22 December 2026)", url: "https://www.moneylife.in/article/sebi-overhauls-sme-ipo-rules-caps-exchange-md-terms-at-5-years-raises-aif-investor-consent-threshold-to-75-percentage/82541.html" },
+    ],
+  },
+  {
     slug: "atomberg-lalbaba-oyo-sagar-defence-week-ahead-21-december",
     title: "Institutions bid more than 140 times, and the shares opened 26–31% higher: last week's listings, and the IPO calendar for 21–25 December",
     dek: "Atomberg and Lalbaba Engineering, both with institutional books above 140 times, listed at premiums of about 31% and 26%. Lender books near one or four times listed at or below their price. This week Sagar Defence, Krishna Buildspace and Supreet Chemicals open, and Svatantra Microfin lists.",
     publishedAt: "2026-12-22T09:00:00+05:30",
-    published: false,
     body: `Seven main-board companies listed between 15 and 18 December. The two that opened well above their issue price were the two where institutions had bid more than 140 times their portion.
 
 ## Last week's listings
@@ -53,62 +185,10 @@ Eleven companies are due to list, among them Svatantra Microfin on 23 December a
     ],
   },
   {
-    slug: "sebi-board-22-december-sme-ipo-proceeds-fpi-disclosure",
-    title: "SME IPOs, IPO money and foreign-investor disclosure: what was on SEBI's board table on 22 December",
-    dek: "SEBI's board met on 22 December with proposals to halve the SME application size, police how IPO money is spent and drop a 2023 disclosure rule for foreign investors. Foreign investors put ₹10,226 Cr into the primary market in the first 19 days of December.",
-    publishedAt: "2026-12-23T09:00:00+05:30",
-    published: false,
-    body: `SEBI's board met on 22 December with proposals drawn from five consultation papers issued between September and December. Three of them bear on companies heading for an IPO and on the investors who back them before it. This piece sets out the proposals as reported going into the meeting; check SEBI's press release for what the board approved.
-
-## The SME platform
-
-Under the 14 October consultation paper and later reports:
-
-- The minimum application in an SME IPO would fall to ₹1 lakh from ₹2 lakh.
-- Eligibility would be tested on post-issue market capitalisation rather than post-issue paid-up capital.
-- A company with a post-issue market capitalisation of up to ₹1,000 Cr would have to list on the SME platform. Between ₹1,000 Cr and ₹4,000 Cr it could choose the SME platform or the main board, with extra conditions.
-- Companies in that ₹1,000 Cr to ₹4,000 Cr band that have not already adopted Ind AS may need restated Ind AS accounts.
-- Limits on institutional investors selling in SME offers for sale may be eased. Reports also list underwriting, market making, lock-in and migration to the main board among the items under review.
-
-## Where the IPO money goes
-
-The 13 October paper carried more than 13 proposals on monitoring and disclosing the use of IPO proceeds under the listing regulations. A working group has suggested:
-
-- monitoring agencies reporting lapses directly to the stock exchanges;
-- fines on companies that default; and
-- in some cases, freezing promoters' demat accounts.
-
-## Foreign investor disclosure
-
-A 20 November paper proposed removing the granular disclosures introduced in August 2023 for higher-risk foreign portfolio investors, which required beneficial ownership, economic interest and control to be disclosed on a full look-through basis. It also proposed recommending that the government raise the anti-money-laundering controlling-ownership threshold for financial institutions, including FPIs, to 25% from 10–15%. Global industry bodies argued that the change would cut compliance costs.
-
-## Exchange governance
-
-The board also had proposals to cap a managing director's tenure at one market institution at eight years, down from ten, and to lower the age limit for public interest directors to 70 from 75.
-
-## The flows behind it
-
-Foreign investors put ₹30,683 Cr into Indian equities in December up to the 19th. Of that, ₹20,457 Cr came through the exchanges and ₹10,226 Cr through the primary market, which is IPOs and other share sales. In debt they were net sellers of about ₹1,246 Cr.
-
-## What it means if you invest before an IPO
-
-- A ₹1,000 Cr market-capitalisation line for the SME platform would decide where many smaller companies list. If you hold shares in one, ask which platform its post-issue value would put it on, and what that does to its lock-in and its pool of buyers.
-- Easier rules for institutions selling in SME offers for sale would widen the exit route for funds that invested early.
-- Tighter checks on how IPO money is spent raise the cost of a vague objects clause. When you invest before an IPO, read how the company plans to describe its use of proceeds, and whether the plan is specific enough to report against.
-- About a third of foreign buying this month went into share sales. Lighter disclosure rules, if approved, could add to that pool of buyers for the companies you back.`,
-    sources: [
-      { title: "SEBI board to take up FPI relief, SME IPO reforms, fund-use norms on Dec 22 (Business Standard, 18 December 2026)", url: "https://www.business-standard.com/markets/news/sebi-board-to-take-up-fpi-relief-sme-ipo-reforms-fund-use-norms-on-dec-22-126121801126_1.html" },
-      { title: "SEBI board to meet on December 22: FPI disclosures, SME IPO rules among key proposals (Business Today, 15 December 2026)", url: "https://www.businesstoday.in/markets/trending-stocks/story/sebi-board-to-meet-on-december-22-fpi-disclosures-sme-ipo-rules-among-key-proposals-573268-2026-12-15" },
-      { title: "SEBI Board 22 December: SME IPO reforms (IPO Guru, 19 December 2026)", url: "https://www.ipoguru.in/news/sebi-board-22-december-sme-ipo-reforms" },
-      { title: "FPIs pour ₹30,683 crore into India in December (NationPress, 20 December 2026)", url: "https://www.nationpress.com/business/fpis-pour-indian-rupee30683-crore-into-india-in-december" },
-    ],
-  },
-  {
     slug: "ccps-conversion-before-ipo-holding-period-lock-in",
     title: "Your preference shares must become equity before the IPO. What conversion does to your holding period and lock-in",
     dek: "Many pre-IPO rounds are written as compulsorily convertible preference shares. SEBI's rules require them to convert before the red herring prospectus is filed, and the timing of that conversion matters less than many investors fear.",
     publishedAt: "2026-12-24T09:00:00+05:30",
-    published: false,
     body: `Many private rounds in India are issued as compulsorily convertible preference shares (CCPS) rather than equity. They carry a conversion ratio, sometimes adjustable, and often come with special rights in a shareholders' agreement. Before an IPO all of that has to be turned into plain equity shares. The rules on how that works decide when you can sell and for how long you are locked in.
 
 ## Conversion must happen before the red herring prospectus
@@ -159,7 +239,6 @@ Board seats, vetoes, information rights and anti-dilution protection usually sit
     title: "A 44% debut from an issue with no fresh money, and lender books carried by institutions: the IPO calendar for 14–20 December",
     dek: "Encube Ethicals, entirely an offer for sale, listed 43.84% above its price while Matangi Rubber's 218-times book listed at par. This week OYO and Atomberg close, nine issues are due to list, and Svatantra Microfin opens.",
     publishedAt: "2026-12-15T09:00:00+05:30",
-    published: false,
     body: `Seven companies listed on the main board last week and five more closed their books. Listing results did not follow subscription numbers. IPOs have raised a record ₹1.97 lakh crore so far this calendar year, according to Bloomberg data cited by Business Today, above last year's ₹1.95 lakh crore.
 
 ## Last week's listings
@@ -219,8 +298,7 @@ Board seats, vetoes, information rights and anti-dilution protection usually sit
     slug: "amfi-november-equity-inflows-fall-sip-stoppage",
     title: "Equity fund inflows fell 79% in November, and more SIPs stopped than started: what it means for the domestic bid",
     dek: "Net inflows into equity mutual funds dropped to ₹6,929 Cr from ₹32,994 Cr, while gold and silver ETFs took in ₹18,355 Cr. SIPs held near ₹32,000 Cr, but stoppages ran above 100% for a second month.",
-    publishedAt: "2026-12-16T09:00:00+05:30",
-    published: false,
+    publishedAt: "2026-12-17T09:00:00+05:30",
     body: `Domestic mutual funds buy in anchor books and IPOs, though not in pre-IPO rounds. AMFI's November data, published on 10 December, shows the money coming into equity funds slowed sharply, even as the monthly SIP book held up.
 
 ## Equity funds: a 79% drop
@@ -269,8 +347,7 @@ IPOs have raised a record ₹1.97 lakh crore so far this calendar year, accordin
     slug: "nbfc-ipo-tier-1-capital-pre-ipo-lender",
     title: "Four lenders in ten days: what 'Tier 1 capital' means when an NBFC raises money",
     dek: "Veritas Finance, InCred, Fibe and Svatantra Microfin are raising more than ₹3,750 Cr of fresh money between them, most of it to build capital for lending. Here is the RBI arithmetic behind that, and what to check before backing a lender ahead of its IPO.",
-    publishedAt: "2026-12-17T09:00:00+05:30",
-    published: false,
+    publishedAt: "2026-12-19T09:00:00+05:30",
     body: `Between 9 and 18 December four non-bank lenders came to the main board: Veritas Finance, InCred Holdings, Social Worth Technologies (Fibe) and Svatantra Microfin. Their fresh issues add up to more than ₹3,750 Cr, and most of that money is meant to build capital for lending.
 
 - Veritas Finance, which lends to MSMEs and self-employed individuals: fresh issue of ₹900 Cr.
@@ -326,7 +403,6 @@ Institutions led the demand in the lender issues. Veritas Finance closed at 1.06
     title: "218 times, 140 times and two-thirds: last week's books, and the IPO calendar for 7–14 December",
     dek: "Two small issues that were mostly or entirely fresh money drew books in the hundreds, while Swara Baby Products closed about two-thirds covered and was cut to ₹631.69 Cr. This week seven main-board issues open, three of them from lenders.",
     publishedAt: "2026-12-08T09:00:00+05:30",
-    published: false,
     body: `Last week's three main-board books could hardly have been further apart. This week seven main-board issues seeking close to ₹6,000 Cr open between 7 and 10 December.
 
 ## Matangi Rubber and Monomark Engineering: books in the hundreds
@@ -382,8 +458,7 @@ Foodlink's issue closed 3.08 times subscribed, with retail at 7.1 times, non-ins
     slug: "rbi-repo-six-percent-record-fpi-november",
     title: "A 50 basis-point hike and a record month of foreign buying: the two numbers behind December's IPO window",
     dek: "The RBI raised the repo rate to 6% on 4 December, its second hike in two months, and opened its corporate-debt market wider to foreign investors. In November foreign investors put a record ₹1.56 lakh crore into Indian equities.",
-    publishedAt: "2026-12-09T09:00:00+05:30",
-    published: false,
+    publishedAt: "2026-12-10T09:00:00+05:30",
     body: `Two numbers from the last fortnight frame the IPO market this month. Money got dearer at home, and foreign money came back in size.
 
 ## The rate decision
@@ -435,8 +510,7 @@ This week seven main-board issues seeking close to ₹6,000 Cr open for bidding.
     slug: "undersubscribed-ipo-90-percent-rule-sellers-exit",
     title: "When an IPO book falls short: the 90% rule, and what it does to the sellers' exit",
     dek: "An IPO needs bids for at least 90% of the offer and at least 1,000 allottees. Two recent issues that fell short were resized rather than withdrawn, and in both the offer for sale took the larger cut.",
-    publishedAt: "2026-12-10T09:00:00+05:30",
-    published: false,
+    publishedAt: "2026-12-12T09:00:00+05:30",
     body: `Most IPO coverage is about books covered dozens of times. Last week one was not. Swara Baby Products' issue of up to ₹800 Cr closed with bids for about two-thirds of the shares on offer, and two days later it was cut to ₹631.69 Cr. A year earlier KSH International went through the same thing. For anyone who plans to sell in an offer for sale, both cases are worth reading.
 
 ## The rules
@@ -497,7 +571,6 @@ The shares were due to list on 9 December.
     title: "One listed below its price, one above: the IPO calendar for 1–7 December",
     dek: "Mahanadi Coalfields, an offer for sale by its parent, listed about 1.5% below its issue price, while Crystal Crop Protection, mostly a fresh issue, listed about 2% above. This week four main-board issues and two SME issues open.",
     publishedAt: "2026-12-01T09:00:00+05:30",
-    published: false,
     body: `Last week's two large listings went in opposite directions on their first morning. This week the calendar fills up again, with four main-board issues opening between 1 and 8 December.
 
 ## Mahanadi Coalfields: covered 1.52 times, listed at a discount
@@ -553,8 +626,7 @@ On the SME boards, A J Packaging opens on 1 December at ₹175 to ₹180 for ₹
     slug: "sebi-chauhan-panel-icdr-review-lock-in-pricing",
     title: "SEBI asks a panel to reread the IPO rulebook. Lock-ins and pricing are on the list",
     dek: "A sub-group chaired by the NSE's chief executive will review the ICDR Regulations, from eligibility and price discovery to the lock-in on pre-issue capital. Nothing has changed yet, but the lock-in is the clock on a pre-IPO investor's exit.",
-    publishedAt: "2026-12-02T09:00:00+05:30",
-    published: false,
+    publishedAt: "2026-12-03T09:00:00+05:30",
     body: `On 16 November SEBI set up a sub-group of its Primary Market Advisory Committee to review the ICDR Regulations, the rulebook for IPOs, follow-on offers, preferential issues and QIPs. It is chaired by Ashish Chauhan, managing director and chief executive of the NSE.
 
 ## Who is on it
@@ -612,8 +684,7 @@ Those changes came from a consultation paper issued that May, about three months
     slug: "anchor-book-what-it-tells-pre-ipo-investor",
     title: "The day before the IPO opens: what the anchor book tells you, and what it does not",
     dek: "Anchor investors are allotted shares a working day before an issue opens, at the top of the band, with lock-ins of 30 and 90 days. Last week's books show what the anchor list says about demand, and where it stops.",
-    publishedAt: "2026-12-03T09:00:00+05:30",
-    published: false,
+    publishedAt: "2026-12-05T09:00:00+05:30",
     body: `Before most IPOs open to the public, a set of institutions has already been allotted part of the book. This is the anchor book. It is the first public sign of institutional demand, and it is often read as more than that.
 
 ## How the anchor book works
@@ -666,7 +737,7 @@ Three issues from the last fortnight show the range.
     slug: "mahanadi-close-foodlink-integris-week-ahead",
     title: "A coal giant's book closes, two new issues open: the IPO calendar for 24–30 November",
     dek: "Mahanadi Coalfields went into its last day with the book less than half covered, while Crystal Crop Protection closed 17 times subscribed. This week Foodlink F&B and Integris Medtech open, each with a fresh issue that comes with a list of what the money is for.",
-    publishedAt: "2026-11-23T07:30:00+05:30",
+    publishedAt: "2026-11-23T09:00:00+05:30",
     published: true,
     body: `Last week's two main-board issues are heading for very different finishes. This week two more open, and both put a specific plan for the fresh money in front of investors.
 
@@ -784,9 +855,11 @@ Domestic institutions were often on the other side. In the week to 6 November, f
     slug: "who-checks-where-ipo-money-went-monitoring-agency",
     title: "After the IPO, who checks where the money went? Monitoring agencies, deviation reports and the exit offer",
     dek: "Every fresh issue comes with a list of objects. A monitoring agency, the audit committee and a shareholder vote are what hold a company to it after listing, and a SEBI consultation paper from October would tighten the first of these.",
-    publishedAt: "2026-11-26T09:00:00+05:30",
+    publishedAt: "2026-11-28T09:00:00+05:30",
     published: true,
-    body: `An offer document sets out what the fresh money will be spent on: a plant, a debt repayment, a new subsidiary. Once the shares list, a set of rules decides who checks that it was, and what happens if the company changes its mind.
+    body: `Update, 26 December 2026: on 22 December SEBI's board approved a monitoring agency for every issue, excluding the offer for sale. See [what was approved](https://beforethebell.in/articles/sebi-approves-sme-ipo-rules-six-month-lock-in). The piece below describes the rules and proposals as they stood in November.
+
+An offer document sets out what the fresh money will be spent on: a plant, a debt repayment, a new subsidiary. Once the shares list, a set of rules decides who checks that it was, and what happens if the company changes its mind.
 
 ## Before the IPO: how far the plan can move
 
@@ -835,7 +908,6 @@ Dissenting shareholders can be offered an exit by the promoters, but only if two
     title: "₹9,500 Cr this week, and none of it goes to the company: the IPO calendar for 17–23 November",
     dek: "Coal India is selling 10% of Mahanadi Coalfields in an offer for sale, and Crystal Crop Protection opens a smaller, mostly fresh issue. They arrive as domestic equity inflows cool and foreign investors keep selling.",
     publishedAt: "2026-11-17T09:00:00+05:30",
-    published: false,
     body: `Two main-board issues and one SME issue open this week, together worth more than ₹10,000 Cr. Almost all of that is one deal.
 
 ## Mahanadi Coalfields: a parent selling down
@@ -886,9 +958,10 @@ SIP money still arrives every month, and it is the base on which large issues ar
     slug: "sebi-sme-ipo-overhaul-lock-in-six-months",
     title: "SEBI wants to rebuild the SME IPO. The lock-in on pre-IPO shares would halve",
     dek: "An October consultation paper proposes market-cap tests for SME listings, higher profit thresholds, no compulsory market making and a six-month lock-in for non-promoter shareholders instead of one year. For anyone buying into a company before an SME listing, the exit date moves.",
-    publishedAt: "2026-11-18T09:00:00+05:30",
-    published: false,
-    body: `On 14 October, SEBI published a consultation paper proposing a broad rewrite of the rules for SME IPOs. Public comments closed on 4 November. The proposals are not yet rules, and the paper sets no date for them to take effect.
+    publishedAt: "2026-11-19T09:00:00+05:30",
+    body: `Update, 26 December 2026: SEBI's board approved a revised SME IPO framework on 22 December. See [what was approved](https://beforethebell.in/articles/sebi-approves-sme-ipo-rules-six-month-lock-in). The piece below describes the proposals as they stood in November.
+
+On 14 October, SEBI published a consultation paper proposing a broad rewrite of the rules for SME IPOs. Public comments closed on 4 November. The proposals are not yet rules, and the paper sets no date for them to take effect.
 
 The segment it addresses has grown well past what the original rules were built for. As of 31 July 2026, 1,496 companies had listed on the SME platforms, 365 had migrated to the main board, and SME IPOs had raised ₹40,222 Cr in total.
 
@@ -937,8 +1010,7 @@ The minimum number of allottees would rise to 500 from 200, and shares would tra
     slug: "your-entry-price-in-the-prospectus-waca",
     title: "Your entry price will be in the prospectus. How SEBI's disclosure rules treat a pre-IPO round",
     dek: "Since 2022, an offer document must show what investors paid for shares in the 18 months before filing, and state the IPO price band as a multiple of that cost. Since 2025, a pre-IPO placement must be reported to the exchanges within 24 hours. A pre-IPO price is no longer private.",
-    publishedAt: "2026-11-19T09:00:00+05:30",
-    published: false,
+    publishedAt: "2026-11-21T09:00:00+05:30",
     body: `Many investors in a pre-IPO round assume their price stays between them and the company. Under SEBI's issue rules, it does not. If the company goes on to list, the price you paid is likely to appear in its offer document, next to the IPO price band.
 
 ## The 18-month look-back

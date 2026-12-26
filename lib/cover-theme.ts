@@ -41,16 +41,29 @@ const SLUG_PHOTO: Record<string, string> = {
   "foreign-selling-weaker-rupee-pre-ipo-prices": "photo-1759430710977-a557a49897ff",
   "sebi-unlisted-platforms-private-placement": "photo-1562564055-71e051d33c19",
   "september-record-ipo-month-read-closely": "photo-1595658658481-d53d3f999875",
+  "ipo-2026-middle-of-the-market": "photo-1569758267239-d08deb78bb1a",
+  "ipo-2026-year-in-numbers": "photo-1595658658481-d53d3f999875",
+  "ccps-conversion-before-ipo-holding-period-lock-in": "photo-1569758267239-d08deb78bb1a",
+  "nbfc-ipo-tier-1-capital-pre-ipo-lender": "photo-1595658658481-d53d3f999875",
+  "encube-lender-books-oyo-atomberg-week-ahead-14-december": "photo-1569758267239-d08deb78bb1a",
+  "matangi-monomark-swara-week-ahead-7-december": "photo-1611974789855-9c2a0a7236a3",
+  "anchor-book-what-it-tells-pre-ipo-investor": "photo-1595658658481-d53d3f999875",
+  "mahanadi-crystal-crop-listings-week-ahead-1-december": "photo-1569758267239-d08deb78bb1a",
+  "mahanadi-close-foodlink-integris-week-ahead": "photo-1595658658481-d53d3f999875",
+  "mahanadi-coalfields-crystal-crop-week-ahead": "photo-1611974789855-9c2a0a7236a3",
 };
 const MOTIF_PHOTO: Record<Motif, string> = {
   tower: "photo-1592762323693-ac6e4af302a6", ship: "photo-1708342421457-9c59f4843fe1", percent: "photo-1565371767810-ef913a6c8315",
   drop: "photo-1639941798780-04529d362f9a", globe: "photo-1759430710977-a557a49897ff", shield: "photo-1562564055-71e051d33c19",
   bell: "photo-1569758267239-d08deb78bb1a", bars: "photo-1611974789855-9c2a0a7236a3",
 };
+// IPO articles are the most common, so they share a few market photographs instead of repeating one.
+const BELL_PHOTOS = [MOTIF_PHOTO.bell, "photo-1595658658481-d53d3f999875", MOTIF_PHOTO.bars];
 export const unsplash = (id: string, w = 1200, h = 630) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=75`;
 
 /** The cover photo URL for an article: its own image if the desk set one, else a chosen editorial photo. */
 export function coverPhoto(a: { slug: string; title: string; image?: string | null }, w = 1200, h = 630) {
   if (a.image) return a.image;
-  return unsplash(SLUG_PHOTO[a.slug] || MOTIF_PHOTO[coverTheme(a).motif], w, h);
+  const m = coverTheme(a).motif;
+  return unsplash(SLUG_PHOTO[a.slug] || (m === "bell" ? BELL_PHOTOS[hash(a.slug) % BELL_PHOTOS.length] : MOTIF_PHOTO[m]), w, h);
 }

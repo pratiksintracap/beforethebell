@@ -117,7 +117,7 @@ function SideBar({ user, unread }: { user: SessionUser | null; unread: number })
     { href: "/", label: "Home", icon: TAB_ICONS.home },
     { href: "/deals", label: "Deals", icon: TAB_ICONS.deals },
     { href: "/how-it-works", label: "How", icon: TAB_ICONS.how },
-    { href: "/articles", label: "Notes", icon: TAB_ICONS.notes, also: "/ipo-calendar /pre-ipo-investing" },
+    { href: "/articles", label: "Articles", icon: TAB_ICONS.notes, also: "/ipo-calendar /pre-ipo-investing" },
     { href: "/register", label: "Join", icon: TAB_ICONS.join, also: "/login /forgot /reset" },
   ] : user.role === "promoter" ? [
     { href: "/founder", label: "Company", icon: TAB_ICONS.home }, bell, { href: "/support", label: "Support", icon: TAB_ICONS.help },

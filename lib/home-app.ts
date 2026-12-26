@@ -1,5 +1,5 @@
 // The home page, as HTML: five views behind a tab bar. Everything is rendered on the server and works as plain links;
-// HOME_SCRIPT adds the tabs, the deal sheets and the film. Company names never appear here.
+// HOME_SCRIPT adds the tabs, the deal sheets and the film. Only the secondaries carry company names; rounds never do.
 import { boardLabel } from "@/lib/board";
 import { esc } from "@/lib/render";
 import type { Deal } from "@/lib/deals";
@@ -26,7 +26,7 @@ type Note = { date: string; href: string; title: string; external: boolean };
 
 const ic = (p: string) => `<svg class="bx-ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const art = (d: Deal) => `<figure class="bx-art" aria-hidden="true">${d.art || ""}</figure>`;
-const TABS = [["home", "Home", TAB_ICONS.home], ["deals", "Deals", TAB_ICONS.deals], ["how", "How", TAB_ICONS.how], ["notes", "Notes", TAB_ICONS.notes], ["join", "Join", TAB_ICONS.join]];
+const TABS = [["home", "Home", TAB_ICONS.home], ["deals", "Deals", TAB_ICONS.deals], ["how", "How", TAB_ICONS.how], ["articles", "Articles", TAB_ICONS.notes], ["join", "Join", TAB_ICONS.join]];
 const STEPS = [["Register", "One short form"], ["Sign the NDA", "On screen"], ["Read the room", "Numbers, terms, risks"], ["Meet the promoter", "Calls and written answers"], ["Invest, or pass", "We handle the paperwork"]];
 const LOOK = [
   ['<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', "Found by us", "Not on any platform"],
@@ -38,7 +38,7 @@ const LOOK = [
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const BELL = '<svg viewBox="0 0 40 42" aria-hidden="true"><path d="M20 2a3 3 0 0 0-3 3v1C10.5 7.5 7 13 7 19v9l-4 5v2h34v-2l-4-5v-9c0-6-3.5-11.5-10-13V5a3 3 0 0 0-3-3zM15 37a5 5 0 0 0 10 0z"/></svg>';
 
-export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { title: string; sector: string; art: string }[] = [], now = new Date()) {
+export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { name: string; title: string; sector: string; art: string }[] = [], now = new Date()) {
   const item = (d: Deal, open: boolean): Item => {
     const key = listingKey(d);
     return { d, key, open, when: key ? d.listingLabel.replace("September", "Sept") : "To be set" };
@@ -52,7 +52,7 @@ export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], seco
   const card = (x: Item) => `<a class="bx-deal" ${at(x)} data-open="${x.open ? 1 : 0}">${art(x.d)}<div><p><b>${esc(x.d.title)}</b><br><span>${x.open ? kind(x) : "Opening next"}</span></p><p><span>Target listing</span><br><em>${esc(x.when)}</em></p></div></a>`;
   const note = (n: Note) => `<a class="bx-note" href="${esc(n.href)}"${n.external ? ' target="_blank" rel="noopener"' : ""}><span>${esc(n.date)}</span>${esc(n.title)}</a>`;
 
-  const sec = secondaries.map((x) => `<a class="bx-deal bx-seccard" href="/deals#secondaries"><figure class="bx-art" aria-hidden="true">${x.art}</figure><div><p><b>${esc(x.title)}</b><br><span>${esc(x.sector)}</span></p></div></a>`).join("");
+  const sec = secondaries.map((x) => `<a class="bx-deal bx-seccard" href="/deals#secondaries"><figure class="bx-art" aria-hidden="true">${x.art}</figure><div><p><b>${esc(x.name)}</b><br><span>${esc(x.title)}</span></p></div></a>`).join("");
   const secBlock = (rail: boolean) => !sec ? "" : `<div><div class="bx-hd" style="padding:0 6px;margin-bottom:4px"><h2>Well-known names</h2>${rail ? `<a href="/deals#secondaries">See all</a>` : ""}</div><div class="${rail ? "bx-rail" : "bx-grid"}"${rail ? ` tabindex="0" role="group" aria-label="Secondaries"` : ""}>${sec}</div></div>`;
 
   const lead = list.find((x) => x.key && monthsAway(x.key, now) > 0);
@@ -65,10 +65,10 @@ export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], seco
 
   return `<header class="bx-top"><div class="bx-brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#1b2a52"/><path d="M11 23v-6a7 7 0 0 1 14 0v6l2 2H9zM16.5 28h3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="3.2" fill="#2ed39a"/></svg>Before the Bell</div><a href="/login">Sign in</a></header>
 <main>
-<section class="bx-view" id="bx-v-home"><div class="bx-hi"><p id="bx-gm">Welcome</p><h1>Pre-IPO rounds in profitable Indian companies</h1></div>${hero}<div class="bx-nums"><a class="bx-g" href="#deals" data-f="1"><span>Open now</span><strong>${open.length}</strong></a><a class="bx-bl" href="#deals" data-f="0"><span>Opening next</span><strong>${next.length}</strong></a><a class="bx-film" href="/film/before-the-bell.mp4" data-film><i></i><span>Watch the film<small>48 seconds</small></span></a></div>${open.length ? `<div><div class="bx-hd" style="padding:0 6px;margin-bottom:4px"><h2>Open now</h2><a href="#deals" data-f="all">All deals</a></div><div class="bx-rail" tabindex="0" role="group" aria-label="Rounds open now">${open.map(card).join("")}</div></div>` : ""}${secBlock(true)}<div class="bx-card bx-tl"><div class="bx-hd"><h2>Who lists next</h2></div><ol>${list.map((x) => `<li class="${x === lead ? "bx-on" : ""}"><a ${at(x)}><i></i><b>${esc(x.d.title)}</b><span>${esc(x.when)}</span></a></li>`).join("")}</ol></div><div class="bx-side">${notes.length ? `<div class="bx-card"><div class="bx-hd" style="margin:0"><h2>Notes</h2><a href="#notes">All notes</a></div>${notes.slice(0, 2).map(note).join("")}</div>` : ""}<div class="bx-card bx-raise"><h2>Run a company?</h2><div><a class="bx-btn blue" href="/raise">Raise equity${ARROW}</a><a class="bx-btn blue" href="/private-credit">Raise debt${ARROW}</a></div></div></div></section>
+<section class="bx-view" id="bx-v-home"><div class="bx-hi"><p id="bx-gm">Welcome</p><h1>Pre-IPO rounds in profitable Indian companies</h1></div>${hero}<div class="bx-nums"><a class="bx-g" href="#deals" data-f="1"><span>Open now</span><strong>${open.length}</strong></a><a class="bx-bl" href="#deals" data-f="0"><span>Opening next</span><strong>${next.length}</strong></a><a class="bx-film" href="/film/before-the-bell.mp4" data-film><i></i><span>Watch the film<small>48 seconds</small></span></a></div>${open.length ? `<div><div class="bx-hd" style="padding:0 6px;margin-bottom:4px"><h2>Open now</h2><a href="#deals" data-f="all">All deals</a></div><div class="bx-rail" tabindex="0" role="group" aria-label="Rounds open now">${open.map(card).join("")}</div></div>` : ""}${secBlock(true)}<div class="bx-card bx-tl"><div class="bx-hd"><h2>Who lists next</h2></div><ol>${list.map((x) => `<li class="${x === lead ? "bx-on" : ""}"><a ${at(x)}><i></i><b>${esc(x.d.title)}</b><span>${esc(x.when)}</span></a></li>`).join("")}</ol></div><div class="bx-side">${notes.length ? `<div class="bx-card"><div class="bx-hd" style="margin:0"><h2>Articles</h2><a href="#articles">All articles</a></div>${notes.slice(0, 2).map(note).join("")}</div>` : ""}<div class="bx-card bx-raise"><h2>Run a company?</h2><div><a class="bx-btn blue" href="/raise">Raise equity${ARROW}</a><a class="bx-btn blue" href="/private-credit">Raise debt${ARROW}</a></div></div></div></section>
 <section class="bx-view" id="bx-v-deals"><div class="bx-hi"><h2 class="bx-h">Deals</h2></div><div class="bx-chips" role="group" aria-label="Filter">${[["all", "All"], ["1", "Open"], ["0", "Opening next"]].map(([a, b]) => `<button type="button" data-f="${a}" aria-pressed="${a === "all"}">${b}</button>`).join("")}</div><div class="bx-grid">${list.map(card).join("")}</div>${secBlock(false)}<p class="bx-more"><a href="/deals">Full list with details</a></p></section>
 <section class="bx-view" id="bx-v-how"><div class="bx-hi"><h2 class="bx-h">How a round works</h2></div><div class="bx-card"><ol class="bx-steps">${STEPS.map(([a, b], i) => `<li><i>${i + 1}</i><p><b>${a}</b><span>${b}</span></p></li>`).join("")}</ol></div><h2 class="bx-sub">What we look for</h2><ul class="bx-five">${LOOK.map(([a, b, c]) => `<li>${ic(a)}<b>${b}</b><span>${c}</span></li>`).join("")}</ul><h2 class="bx-sub">Not another unlisted-share platform</h2><div class="bx-vs"><div class="bx-x"><h3>Unlisted platforms</h3><ul><li>The same forty names</li><li>Price set by the seller</li><li>A forwarded PDF</li><li>Questions lost in a chat</li></ul></div><div class="bx-y"><h3>Before the Bell</h3><ul><li>Found by us</li><li>Below listed peers</li><li>Checked on site</li><li>Answers in writing</li></ul></div></div><p class="bx-more"><a href="/how-it-works">How it works in detail</a></p></section>
-<section class="bx-view" id="bx-v-notes"><div class="bx-hi"><h2 class="bx-h">Notes</h2></div><div class="bx-card">${notes.map(note).join("")}</div><p class="bx-more"><a href="/articles">All articles</a><a href="/ipo-calendar">IPO calendar</a><a href="/pre-ipo-investing">Pre-IPO investing guide</a></p></section>
+<section class="bx-view" id="bx-v-articles"><div class="bx-hi"><h2 class="bx-h">Articles</h2></div><div class="bx-card">${notes.map(note).join("")}</div><p class="bx-more"><a href="/articles">All articles</a><a href="/ipo-calendar">IPO calendar</a><a href="/pre-ipo-investing">Pre-IPO investing guide</a></p></section>
 <section class="bx-view" id="bx-v-join"><div class="bx-hi"><h2 class="bx-h">See the companies by name</h2></div><div class="bx-card bx-stack"><p>Register once. After we approve your office, each round opens with its name, numbers and pitch deck.</p><a class="bx-btn" href="/register">Register</a><a class="bx-btn blue" href="/login">Sign in</a></div><div class="bx-co"><a href="/about">About us<span>Who runs the desk</span></a><a href="/partners">Partners<span>For advisers</span></a><a href="/founders">List your company<span>For founders</span></a><a href="/sell">Sell shares<span>Pre-IPO holdings</span></a></div></section>
 <div class="bx-foot"><p>${FOOT_LINE}</p><details><summary>More pages and legal details</summary><div>${FOOT_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="#" data-show-disclaimer="">Disclaimer</a><a href="mailto:${DESK_EMAIL}">${DESK_EMAIL}</a></div><p>${FOOT_COMPANY} Grievance officer: ${esc(GRIEVANCE.name)}, <a href="mailto:${GRIEVANCE.email}">${GRIEVANCE.email}</a>.</p><p>${FOOT_DISCLAIMER}</p></details></div>
 </main>
@@ -88,8 +88,8 @@ export function countdownHtml(d: Deal, now = new Date()) {
 
 /** Tabs (kept in the address as #deals, #how …), deal sheets, filter and film. Runs before first paint. */
 export const HOME_SCRIPT = `(function(){var R=document.querySelector(".bx");if(!R)return;
-var T=["home","deals","how","notes","join"],$=function(i){return document.getElementById("bx-"+i)};
-function show(){var v=location.hash.slice(1);if(T.indexOf(v)<0)v="home";T.forEach(function(t){$("v-"+t).hidden=t!==v});
+var T=["home","deals","how","articles","join"],$=function(i){return document.getElementById("bx-"+i)};
+function show(){var v=location.hash.slice(1);if(v==="notes")v="articles";if(T.indexOf(v)<0)v="home";T.forEach(function(t){$("v-"+t).hidden=t!==v});
 R.querySelectorAll("[data-tab]").forEach(function(a){a.dataset.tab===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")})}
 function filter(f){R.querySelectorAll(".bx-chips button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.f===f))});
 R.querySelectorAll(".bx-grid .bx-deal[data-open]").forEach(function(c){c.hidden=f!=="all"&&c.dataset.open!==f})}
