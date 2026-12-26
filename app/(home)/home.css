@@ -68,9 +68,6 @@
 .bx .bx-hero .bx-btn{margin-top:auto}
 .bx .bx-nums{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .bx .bx-nums>*{border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;min-height:158px;font-weight:600}
-.bx .bx-nums strong{font-size:82px;line-height:.95;letter-spacing:-.05em}
-.bx .bx-nums .bx-g{background:var(--gold);color:#0b1730}
-.bx .bx-nums .bx-bl{background:linear-gradient(150deg,#26365f,#0b1730 70%);color:#fff}
 .bx .bx-film{grid-column:span 2;background:#05070d url(/film/poster-room.jpg) 100% 47%/ 40% auto no-repeat;color:#fff;min-height:112px!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:14px}
 .bx .bx-film i{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
 .bx .bx-film i::after{content:"";border-left:16px solid #0b1730;border-block:10px solid transparent;margin-left:4px}
@@ -188,8 +185,7 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .bx .bx-hero .o3{position:absolute;right:-26px;top:44px;width:54%;background:none;overflow:visible}.bx .bx-hero .o3 i{width:100%;height:auto}
 .bx .bx-hero .bx-when{max-width:4.2em;font-size:clamp(50px,14vw,76px)}.bx .bx-hero h2{max-width:11em}
 @media(max-width:959px){.bx .bx-hero .bx-when{margin-top:214px}.bx .bx-hero .o3{width:300px;right:50%;margin-right:-150px;top:26px}}
-@media(min-width:960px){.bx .bx-hero .o3{width:min(52%,340px);right:0;top:22px}.bx .bx-hero .bx-bells{margin-top:44px}}
-.bx .bx-nums .bx-g{background:radial-gradient(90% 90% at 20% 0,#ffe39a,#f5b72e 75%)}.bx .bx-nums>*{box-shadow:0 1px 0 #ffffff80 inset,0 22px 36px -22px #0b173080;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.bx .bx-nums .bx-bl{box-shadow:0 1px 0 #ffffff3d inset,0 22px 36px -22px #0b1730cc}@media (hover:hover){.bx .bx-nums>*:hover{transform:translateY(-4px)}}
+@media(min-width:960px){.bx .bx-hero .o3{width:min(52%,340px);right:0;top:22px}.bx .bx-hero .bx-bells{margin-top:44px}}.bx .bx-nums>*{box-shadow:0 1px 0 #ffffff80 inset,0 22px 36px -22px #0b173080;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.bx .bx-nums .bx-bl{box-shadow:0 1px 0 #ffffff3d inset,0 22px 36px -22px #0b1730cc}@media (hover:hover){.bx .bx-nums>*:hover{transform:translateY(-4px)}}
 .bx .bx-tl img{width:60px;height:50px;border-radius:12px;background:radial-gradient(75% 85% at 50% 42%,#2c3750,#141b2b 58%,#0b1019);display:block;transition:transform .3s}.bx .bx-tl li a{min-height:62px}.bx .bx-tl li+li{border-top:1px solid var(--line)}@media (hover:hover){.bx .bx-tl li a:hover img{transform:scale(1.12)}}
 .bx #bx-sheet .o3{height:270px}
 .bx .bx-hd a,.bx .bx-more a,.bx .bx-foot a,.bx .bx-foot summary{text-underline-offset:4px}.bx .bx-more a,.bx .bx-foot p a{text-decoration:underline}
@@ -204,3 +200,8 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .bx .bx-tl img.lg{background:#fff;object-fit:contain;padding:6px;box-shadow:inset 0 0 0 1px #0b173014}
 .bx .logo-plate:not(.dark){background:#fff}.bx .logo-plate:not(.dark) img{mix-blend-mode:multiply}
 .bx #bx-sheet .logo-plate{height:220px}
+/* The film stands alone beside the main card. */
+.bx .bx-nums{grid-template-columns:1fr}.bx .bx-film{grid-column:auto}
+@media(min-width:960px){.bx .bx-nums .bx-film{background-size:cover;background-position:50% 29%;align-items:flex-end;background-color:#05070d;position:relative;overflow:hidden;padding:26px}
+.bx .bx-nums .bx-film::before{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#05070d00,#05070de6 62%)}.bx .bx-nums .bx-film>*{position:relative}}
+@media(min-width:960px) and (max-width:1279px){.bx .bx-hero .bx-when{font-size:50px;margin-top:74px}.bx .bx-hero .o3{width:44%;top:58px;right:-14px}}
