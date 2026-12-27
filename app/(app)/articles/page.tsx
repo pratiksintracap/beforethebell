@@ -13,8 +13,7 @@ const GUIDES: [string, string, string, string][] = [
   ["/sell", "For shareholders", "Selling pre-IPO shares", "How a secondary sale works and what buyers look for."],
 ];
 
-export default async function Articles({ searchParams }: { searchParams: Promise<{ subscribed?: string; error?: string }> }) {
-  const { subscribed, error } = await searchParams;
+export default async function Articles() {
   const list = await listArticles();
   return (
     <main>
@@ -29,17 +28,6 @@ export default async function Articles({ searchParams }: { searchParams: Promise
             <h2>{a.title}</h2>{a.dek && <p>{a.dek}</p>}<span className="art-more">Read →</span>
           </a>))}
           {!list.length && <p>No articles yet.</p>}</div>
-        <div className="subscribe rv inview" id="subscribe">
-          <div><span className="eyebrow">Articles by email</span><h2 style={{ margin: "4px 0 2px", fontSize: 22 }}>About one a week, written for family offices</h2>
-            <p className="fine">New pieces from the desk, every Monday morning. Unsubscribe with one click.</p></div>
-          {subscribed ? <p className="ok show" role="status">You&apos;re on the list. A confirmation is on its way.</p> : <>
-            {error && <p className="ok show bad" role="alert">{error}</p>}
-            <form method="post" action="/api/subscribe" data-api="">
-              <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
-              <input type="email" name="email" required maxLength={200} placeholder="you@familyoffice.in" aria-label="Email address" />
-              <button className="btn primary" type="submit">Send me the articles</button>
-            </form></>}
-        </div>
       </div></section>
     </main>
   );

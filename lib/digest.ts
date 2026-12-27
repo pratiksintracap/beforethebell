@@ -18,6 +18,7 @@ const unsubLink = (token: string) => `${SITE_URL}/api/unsubscribe?s=${token}`;
 export async function subscribe(emailRaw: string, nameRaw: string) {
   const email = emailRaw.trim().toLowerCase(), name = nameRaw.trim().slice(0, 120) || null;
   if (!EMAIL.test(email)) return { ok: false as const, error: "Please enter a valid email address." };
+  if (ON_HOLD) return { ok: false as const, error: "Articles by email are not available right now." };
   const db = await getDb();
   const [cur] = await db.select().from(subscribers).where(eq(subscribers.email, email));
   let token = cur?.token;
@@ -47,7 +48,7 @@ export async function unsubscribeToken(token: string) {
   return r.length > 0;
 }
 
-// Off until Pratik approves the new layout (26 Dec 2026). Set to false to start the Monday email again.
+// Off: the Monday email is not being sent (decided 27 Dec 2026), and the sign-up box is off /articles. Set to false to bring both back.
 const ON_HOLD = true;
 
 /** Monday 9 AM IST: every article published in the last seven days, to public subscribers and to registered offices
