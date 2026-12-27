@@ -20,7 +20,7 @@
 .bx .bx-brand{display:flex;gap:11px;align-items:center;font-weight:700;font-size:18px}
 .bx .bx-brand svg{width:36px;height:36px}
 .bx .bx-top a{color:#fff;font-weight:600;text-decoration:none;border:1.5px solid #ffffff55;border-radius:12px;min-height:44px;display:flex;align-items:center;padding:0 16px}
-.bx nav{position:fixed;z-index:6;left:0;right:0;bottom:0;background:var(--navy);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 6px 9px}
+.bx nav{position:fixed;z-index:6;left:0;right:0;bottom:0;background:var(--navy);display:grid;grid-template-columns:repeat(var(--tabs,5),1fr);padding:7px 6px 9px}
 .bx nav a{color:#a9b5d1;font-size:13px;font-weight:600;display:grid;justify-items:center;gap:3px;padding:7px 0;border-radius:14px;min-height:54px}
 .bx nav svg,.bx .bx-ic{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bx nav a[aria-current=page]{color:var(--gold);background:#ffffff14}

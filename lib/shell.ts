@@ -10,7 +10,7 @@ export const TAB_ICONS = {
   help: '<path d="M4 5h16v11H10l-4 4v-4H4zM9 10.5h6"/>',
 };
 /** Under the tabs on a computer. */
-export const MORE_LINKS: [string, string][] = [["/how-it-works", "How it works"], ["/about", "About us"], ["/founders", "List your company"], ["/private-credit", "Raise debt"], ["/app", "Get the app"]];
+export const MORE_LINKS: [string, string][] = [["/articles", "Articles"], ["/how-it-works", "How it works"], ["/about", "About us"], ["/founders", "List your company"], ["/private-credit", "Raise debt"], ["/app", "Get the app"]];
 export const FOOT_LINKS: [string, string][] = [["/how-it-works", "How it works"], ["/about", "About us"], ["/founders", "List your company"], ["/raise", "Raise before an IPO"], ["/sell", "Sell pre-IPO shares"], ["/private-credit", "Debt for companies"], ["/partners", "Partners"],
   ["/articles", "Articles"], ["/ipo-calendar", "IPO calendar"], ["/pre-ipo-investing", "Pre-IPO investing guide"], ["/app", "Get the app"], ["/legal", "Terms and privacy"]];
 export const FOOT_COMPANY = "Operated by SintraCap Advisors LLP (LLPIN ACL-6334), 602 Lodha Supremus, Lower Parel, Mumbai 400013. Registered office: B/3501, World View, Lodha World Towers, S.B. Marg, Lower Parel, Mumbai 400013.";

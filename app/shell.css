@@ -184,3 +184,4 @@ main.axp>.wrap.phead{padding-left:var(--gutter);padding-right:var(--gutter)}
 .ax-fc .fc-tags{flex:1 1 0;min-width:0}.ax-fc .fc-pic{flex:0 1 104px;min-width:64px}.fc-pic img.chip,.fc-pic img.bare{max-width:100%}
 @media (max-width:640px){.shelf:has(.ax-fc){grid-template-columns:1fr}}
 .ax-fc .o3 img{display:block;width:100%;height:100%;object-fit:contain}
+.ax-nav .ax-more a[aria-current=page]{color:#f5b72e}

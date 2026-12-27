@@ -28,7 +28,7 @@ type Note = { date: string; href: string; title: string; external: boolean };
 
 const ic = (p: string) => `<svg class="bx-ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const art = (d: Deal, cls = "") => (d.logo ? logoFigure({ id: "", name: d.company, logo: d.logo }) : objHtml(objFor(d.title), cls));
-const TABS = [["home", "Home", TAB_ICONS.home], ["deals", "Primary", TAB_ICONS.deals], ["secondaries", "Secondary", TAB_ICONS.second], ["articles", "Articles", TAB_ICONS.notes], ["join", "Register", TAB_ICONS.join]];
+const TABS = [["home", "Home", TAB_ICONS.home], ["deals", "Primary", TAB_ICONS.deals], ["secondaries", "Secondary", TAB_ICONS.second], ["join", "Register", TAB_ICONS.join]];
 const STEPS = [["Register", "One short form"], ["Sign the NDA", "On screen"], ["Read the room", "Numbers, terms, risks"], ["Meet the promoter", "Calls and written answers"], ["Invest, or pass", "We handle the paperwork"]];
 const LOOK = [
   ['<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', "Found by us", "Not on any platform"],
@@ -82,7 +82,7 @@ export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], seco
 <section class="bx-view" id="bx-v-join"><div class="bx-hi"><h2 class="bx-h">See the companies by name</h2></div><div class="bx-card bx-stack"><p>Register once. After we approve your office, each round opens with its name, numbers and pitch deck.</p><a class="bx-btn" href="/register">Register</a><a class="bx-btn ink" href="/login">Sign in</a></div><div class="bx-co"><a href="/about">About us<span>Who runs the desk</span></a><a href="/partners">Partners<span>For advisers</span></a><a href="/founders">List your company<span>For founders</span></a><a href="/sell">Sell shares<span>Pre-IPO holdings</span></a></div></section>
 <div class="bx-foot"><p>${FOOT_LINE}</p><details><summary>More pages and legal details</summary><div>${FOOT_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="#" data-show-disclaimer="">Disclaimer</a><a href="mailto:${DESK_EMAIL}">${DESK_EMAIL}</a></div><p>${FOOT_COMPANY} Grievance officer: ${esc(GRIEVANCE.name)}, <a href="mailto:${GRIEVANCE.email}">${GRIEVANCE.email}</a>.</p><p>${FOOT_DISCLAIMER}</p></details></div>
 </main>
-<nav aria-label="Main">${TABS.map(([a, b, c]) => `<a href="#${a}" data-tab="${a}">${ic(c)}${b}</a>`).join("")}<div class="bx-morelinks">${MORE_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div></nav>
+<nav aria-label="Main" style="--tabs:${TABS.length}">${TABS.map(([a, b, c]) => `<a href="#${a}" data-tab="${a}">${ic(c)}${b}</a>`).join("")}<div class="bx-morelinks">${MORE_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div></nav>
 ${sheets}<dialog id="bx-sheet" aria-label="Deal"></dialog><dialog id="bx-vid" aria-label="Film"><button type="button" class="bx-cl" data-close aria-label="Close">×</button><video controls playsinline preload="none" poster="/film/poster-room.jpg" src="/film/before-the-bell.mp4"></video></dialog>`;
 }
 
