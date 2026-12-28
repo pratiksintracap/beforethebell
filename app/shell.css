@@ -124,7 +124,7 @@ body:has(.ax-nav) :is(.card,.chart,.detail .side,.steps3>li,.art-card,.gate,.up-
 body:has(.ax-nav) .btn.primary{position:relative;overflow:hidden;isolation:isolate;border:0;background:linear-gradient(180deg,#ffd878,#f3ac24);box-shadow:0 1px 0 #fff9 inset,0 -2px 0 #c57f0a40 inset,0 12px 22px -12px #d8930fa6;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
 body:has(.ax-nav) .btn.primary:hover{background:linear-gradient(180deg,#ffe09a,#f6b433)}
 body:has(.ax-nav) .btn.primary::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 -60%;width:45%;background:linear-gradient(100deg,#fff0,#ffffff73,#fff0);transform:skewX(-18deg);animation:ax-shine 6s ease-in-out 1.2s infinite}
-@keyframes ax-shine{0%{left:-60%}22%,100%{left:130%}}
+@keyframes ax-shine{0%{transform:translateX(0) skewX(-18deg)}22%,100%{transform:translateX(423%) skewX(-18deg)}}
 @media (hover:hover){body:has(.ax-nav) .btn.primary:hover{transform:translateY(-2px)}}body:has(.ax-nav) .btn.primary:active{transform:translateY(1px) scale(.985)}
 @media (prefers-reduced-motion:reduce){body:has(.ax-nav) .btn.primary::before{display:none}.ax-deal,.o3 i{transition:none}}
 .logo-plate{display:grid;place-items:center;height:220px;margin:0;padding:0;background:linear-gradient(180deg,#fff,#f3f5f9);border-bottom:1px solid #0b173012}.logo-plate img{display:block;width:62%;height:58%;object-fit:contain;transition:transform .4s cubic-bezier(.2,.8,.2,1)}

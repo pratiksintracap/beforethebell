@@ -176,7 +176,7 @@ body:has(.bx) .discbar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .bx .bx-btn{position:relative;overflow:hidden;gap:10px;background:linear-gradient(180deg,#ffd878,#f3ac24);box-shadow:0 1px 0 #fff9 inset,0 -2px 0 #c57f0a40 inset,0 12px 22px -10px #d8930fa6;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
 .bx .bx-btn.ink{color:#fff;background:linear-gradient(180deg,#33446f,#0b1730 82%);box-shadow:0 1px 0 #ffffff3d inset,0 -2px 0 #0006 inset,0 14px 24px -10px #0b1730a6}
 .bx .bx-btn::before{content:"";position:absolute;inset:0 auto 0 -60%;width:45%;background:linear-gradient(100deg,#fff0,#ffffff73,#fff0);transform:skewX(-18deg);animation:bx-shine 6s ease-in-out 1.2s infinite}.bx .bx-btn.ink::before{background:linear-gradient(100deg,#ffd27a00,#ffd27a59,#ffd27a00)}.bx .bx-btn.ink+.bx-btn::before{animation-delay:1.7s}
-@keyframes bx-shine{0%{left:-60%}22%,100%{left:130%}}
+@keyframes bx-shine{0%{transform:translateX(0) skewX(-18deg)}22%,100%{transform:translateX(423%) skewX(-18deg)}}
 .bx .bx-btn svg{transition:transform .25s}.bx .bx-btn.ink svg{stroke:#f7c040}
 @media (hover:hover){.bx .bx-btn:hover{transform:translateY(-3px)}.bx .bx-btn:hover svg{transform:translateX(5px)}}
 .bx .bx-btn:active{transform:translateY(2px) scale(.985)}

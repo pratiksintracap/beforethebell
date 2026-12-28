@@ -9,13 +9,16 @@ export const objFor = (title: string) => RULES.find(([re]) => re.test(title))?.[
 export const objById = (id: string) => (KNOWN.has(id) ? id : "bell");
 export const objHtml = (id: string, cls = "") => `<figure class="o3 ${cls}" data-o3="${id}" aria-hidden="true"><i><img src="/3d/${id}-s.webp" alt="" width="400" height="334" loading="lazy" decoding="async"></i></figure>`;
 
-/** Turns the objects: a slow sway while on screen, and towards the pointer on a computer. Still when motion is reduced. */
+/** Turns the objects: a slow sway while on screen, and towards the pointer on a computer. Still when motion is reduced.
+ *  On a phone or tablet the small pictures on cards stay still: turning one means loading a 2000-pixel sheet of 20 frames
+ *  and redrawing from it many times a second, which made scrolling stutter on iPhones for a picture 100 pixels wide. */
 export const OBJ_SCRIPT = `(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||!("IntersectionObserver" in window))return;
 var L=new Map(),run=0;function set(o){var f=Math.max(0,Math.min(19,Math.round(9.5+o.a*9.5)));if(f!==o.f){o.f=f;o.el.style.backgroundPosition=(f%5)*25+"% "+Math.floor(f/5)*33.3333+"%"}}
 function tick(t){run=0;L.forEach(function(o){if(!o.on||!o.ok)return;var g=o.p===null?Math.sin(t/1900+o.s)*.62:o.p;o.a+=(g-o.a)*.09;set(o);run=1});if(run)requestAnimationFrame(tick)}
 function go(){if(!run){run=1;requestAnimationFrame(tick)}}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){var o=L.get(e.target);o.on=e.isIntersecting;if(o.on&&!o.ld){o.ld=1;var im=new Image();im.onload=function(){o.el.style.backgroundImage="url("+im.src+")";set(o);o.el.classList.add("on");o.ok=1;go()};im.src="/3d/"+e.target.dataset.o3+".webp"}});go()},{rootMargin:"120px"});
-window.btbObjects=function(root){root.querySelectorAll("[data-o3]").forEach(function(f,i){if(L.has(f))return;var o={el:f.firstElementChild,a:-.3,f:-1,s:i*.9,p:null,on:false,ok:0};L.set(f,o);io.observe(f);
+var touch=matchMedia("(pointer:coarse)").matches;
+window.btbObjects=function(root){root.querySelectorAll("[data-o3]").forEach(function(f,i){if(L.has(f))return;if(touch&&f.clientWidth<180)return;var o={el:f.firstElementChild,a:-.3,f:-1,s:i*.9,p:null,on:false,ok:0};L.set(f,o);io.observe(f);
 var h=f.closest("a,.bx-hero,article")||f;h.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;o.p=x;h.style.setProperty("--rx",(-y*3).toFixed(2)+"deg");h.style.setProperty("--ry",(x*4).toFixed(2)+"deg")});
 h.addEventListener("pointerleave",function(){o.p=null;h.style.removeProperty("--rx");h.style.removeProperty("--ry")})})};window.btbObjects(document)})();`;
 
