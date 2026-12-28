@@ -1,6 +1,164 @@
 // The desk's opening articles. Edit or add more in /admin/articles.
 export const SEED_ARTICLES = [
   {
+    slug: "carlsberg-svatantra-sagar-defence-week-ahead-28-december",
+    title: "Institutions bid 178 times and the shares opened 20% higher: last week's listings, and the IPO calendar for 28 December–1 January",
+    dek: "Carlsberg India, entirely an offer for sale, listed about 20% above its price after a 178-times institutional book; Svatantra Microfin listed about 2% higher. Sagar Defence, Supreet Chemicals and Krishna Buildspace list on 30 December, and three main-board issues open before the new year.",
+    publishedAt: "2026-12-29T09:00:00+05:30",
+    published: false,
+    body: `Two large issues listed in the days before Christmas. One drew 178 times its institutional portion and opened about 20% above its price. The other opened about 2% higher. The year ends with a shorter calendar: four issues worth more than ₹1,035 Cr open this week, and nine companies are due to list.
+
+## Last week's listings
+
+- Svatantra Microfin listed on 23 December at ₹112.10 on the BSE and ₹112 on the NSE against an issue price of ₹110, premiums of 1.91% and 1.82%. The ₹2,115 Cr issue combined a fresh issue of about ₹1,365 Cr with an offer for sale of about ₹750 Cr.
+- Carlsberg India listed on 24 December at ₹510 on the BSE and ₹509 on the NSE against ₹425, premiums of 20% and 19.76%. The ₹3,672.80 Cr issue was entirely an offer for sale by the parent. It was subscribed 64.76 times: institutions 178 times, non-institutional investors 46.58 times and retail 7.84 times.
+
+## The books that closed on 24 December
+
+- Sagar Defence Engineering: ₹3,409.29 Cr, of which ₹1,199.79 Cr was fresh and ₹2,209.50 Cr an offer for sale. At 5 pm on the closing day the book stood at 1.84 times: employees 4.27 times, retail 2.97 times, non-institutional investors 1.82 times and institutions, excluding anchors, 1.47 times. Anchors had taken about ₹1,508.27 Cr.
+- Supreet Chemicals: ₹400 Cr, all fresh, subscribed 42.69 times.
+- Krishna Buildspace: about ₹135 Cr, mostly fresh, subscribed 6.52 times.
+
+All three are due to list on 30 December. Maharaja Polyfab lists on the BSE SME platform the same day.
+
+## Opening this week: 28 to 30 December
+
+- Oswal Cables: ₹100 to ₹106, ₹435 Cr, of which ₹300 Cr is fresh and ₹135 Cr an offer for sale. Anchors took about ₹130.5 Cr on 24 December. The fresh money is for manufacturing expansion, repaying debt and general purposes.
+- Transline Technologies: ₹252 to ₹265, ₹429.07 Cr, entirely an offer for sale, so none of it reaches the company. Anchors took about ₹128.72 Cr.
+- Shriram Food Industry: ₹52 to ₹57, about ₹150 Cr, a mix of fresh shares and an offer for sale. About ₹70 Cr is planned for repaying borrowings.
+- On the NSE SME platform, Conceptia Technologies: ₹77 to ₹81, ₹21.07 Cr, all fresh.
+
+All four close on 30 December and are due to list on 4 January.
+
+## Listings this week
+
+- 28 December: Anjali LabTech on the main board, and Apar Advertisers on the BSE SME platform.
+- 29 December: Eco Fuel Systems (India) and Neptune Holidays, both SME.
+- 30 December: Sagar Defence Engineering, Krishna Buildspace and Supreet Chemicals, and Maharaja Polyfab on the SME platform.
+- 31 December: units of NDR InvIT Trust.
+
+Further out, EQT-backed Straive has filed a draft prospectus for an offer for sale of up to ₹3,000 Cr. No dates have been announced.
+
+## What it means if you invest before an IPO
+
+- Carlsberg India was entirely a sale by an existing holder, and it still listed about 20% higher. When institutions want the stock, an offer for sale does not have to price at a discount. What decided the outcome was the institutional book, not the split between fresh and secondary shares.
+- Read the split anyway. Transline is entirely an offer for sale, and ₹2,209.50 Cr of Sagar Defence's ₹3,409.29 Cr was one. In those issues the price reflects what the sellers will accept, and an investor who bought earlier is selling alongside them or waiting behind them.
+- Anchors still turn up in a holiday week. Oswal Cables placed about ₹130.5 Cr with anchors and Transline about ₹128.72 Cr before opening. A company planning a listing in a quiet month should know which anchors it can call on.
+- A smaller calendar at the turn of the year is normal. If the company you have backed plans to list in January, ask how many issues it expects to compete with for the same institutional money, and what it does if the window narrows.`,
+    sources: [
+      { title: "Carlsberg India make strong stock market debut, shares list at 20% premium (Business Today, 24 December 2026)", url: "https://www.businesstoday.in/markets/trending-stocks/story/carlsberg-india-make-strong-stock-market-debut-shares-list-at-20-premium-check-fresh-targets-575435-2026-12-24" },
+      { title: "Svatantra Microfin shares list at 1.91% premium on BSE (HDFC Sky, 23 December 2026)", url: "https://hdfcsky.com/news/svatantra-microfin-ipo-listing-share-price" },
+      { title: "Sagar Defence Engineering IPO subscription status, day 3 (HDFC Sky, 24 December 2026)", url: "https://hdfcsky.com/news/sagar-defence-engineering-ipo-subscription-status-day-3" },
+      { title: "Upcoming IPOs next week: Sagar Defence, Anjali LabTech listings in focus (NiftyTrader, 26 December 2026)", url: "https://www.niftytrader.in/markets/upcoming-ipos-next-week-dec-28-2026/" },
+      { title: "Four IPOs to hit the market next week, while nine companies prepare to debut (The Hawk, 27 December 2026)", url: "https://www.thehawk.in/news/economy-and-business/market/four-ipos-to-hit-the-market-next-week-while-nine-companies-prepare-to-make-their-stock-market-debut" },
+      { title: "IPO alert: 3 main-board and 3 SME IPOs open this week (ETV Bharat, 21 December 2026)", url: "https://www.etvbharat.com/en/business/sagar-defense-engineering-ipo-krishna-buildspace-ipo-supreet-chemicals-ipo-ecofuel-systems-ipo-neptune-holidays-ipo-maharaja-polyfab-ipo-enn26122102163" },
+    ],
+  },
+  {
+    slug: "fpi-2026-net-sellers-seven-months-december-inflow",
+    title: "Foreign investors sold in seven months of 2026. Two months of buying shrank the year's outflow from nearly ₹3 lakh crore to ₹1.06 lakh crore",
+    dek: "Net foreign selling of Indian equities stood at about ₹1.06 lakh crore by 24 December, down from nearly ₹3 lakh crore a few weeks earlier. ₹10,226 Cr of December's buying to 19 December came through IPOs and block deals.",
+    publishedAt: "2026-12-30T09:00:00+05:30",
+    published: false,
+    body: `Foreign portfolio investors took a net ₹1.06 lakh crore, about $11.2 billion, out of Indian equities in 2026 up to 24 December, according to depository data reported by PTI. A few weeks earlier the figure for the year was nearly ₹3 lakh crore. Two months of buying did most of the repair.
+
+## The year, month by month
+
+- January: an outflow of nearly ₹36,000 Cr.
+- March: an outflow of about ₹1.17 lakh crore.
+- July and August together: a net inflow of ₹49,831 Cr.
+- November: a record net inflow of ₹1.56 lakh crore.
+- December to 24 December: a net inflow of ₹31,958 Cr.
+
+Foreign investors were net sellers in seven of the twelve months. They were net buyers in February, July, August and November.
+
+For comparison, 2025 was a record year of selling, with a net outflow of ₹1.66 lakh crore. In 2024 the net inflow was ₹427 Cr, and in 2023 it was ₹1.71 lakh crore. In debt, foreign investors were net buyers in 2026, with about ₹65,450 Cr up to 24 December.
+
+## Why they sold
+
+Analysts quoted in the PTI report pointed to high crude prices linked to the West Asia conflict, high US bond yields, a rupee near 97 to the dollar, a record low, high valuations and weaker corporate earnings. One also cited the AI rally drawing money to the US, Taiwan and South Korea. Domestic institutions and SIP inflows cushioned the selling.
+
+## How December's money came in
+
+A compilation of depository data by Univest breaks down the first part of the month:
+
+- To 19 December, foreign investors put in ₹30,683 Cr.
+- ₹20,457 Cr of it came through the stock exchanges, to 18 December.
+- ₹10,226 Cr came through the primary market, which includes IPOs and block deals.
+
+In the first fortnight, financial services drew ₹24,332 Cr, consumer services ₹8,587 Cr and information technology about ₹6,500 Cr. Power saw net selling of ₹18,414 Cr. Fortnightly sector figures move a lot, so one period is a pointer rather than a trend.
+
+## What the forecasts say about 2027
+
+JM Financial expects foreign inflows of $10 billion to $15 billion in 2027, rising to $20 billion to $25 billion if crude stays low and the Union Budget offers tax relief. Morningstar's view, as reported, is that flows will depend on an earnings recovery, valuations, monetary policy and a stable rupee. Both are conditional, and the conditions are outside any company's control.
+
+## What it means if you invest before an IPO
+
+- Foreign institutions are a large part of most anchor and institutional books. Of the ₹30,683 Cr foreign investors put in to 19 December, ₹10,226 Cr went through the primary market and block deals. When they return, IPO books fill; in a month like March, they did not.
+- Do not build a plan on the 2027 forecast. If the company you back expects to list within a year, ask what its listing looks like in a year with seven selling months, because 2026 was one.
+- The sectors foreign money is buying matter for pricing. Financial services led December's inflows in the first fortnight. If the company you back is a lender, that is the buyer it will be pricing for. A pre-IPO price set in a month of selling may look different when the institutional buyers come back.
+- Watch the rupee as well as the flows. A weaker rupee lowers the dollar return for a foreign investor, which can make foreign anchors more careful on price even when they are buying.`,
+    sources: [
+      { title: "FPIs pull out ₹1 trillion from Indian equities, inflows may return in 2027 (Business Standard / PTI, 27 December 2026)", url: "https://www.business-standard.com/markets/news/fpis-pull-out-1-trillion-from-indian-equities-inflows-may-return-in-2027-126122700199_1.html" },
+      { title: "FPI inflows in December 2026 at ₹30,683 crore: sector split (Univest, 23 December 2026)", url: "https://univest.in/blogs/fpi-inflows-in-december-2026-reach-rs-30683-crore-sector-flows-primary-market-and-risks" },
+    ],
+  },
+  {
+    slug: "grey-market-premium-sebi-warning-pre-ipo-investor",
+    title: "The grey market premium is not a price. What SEBI's warning means if you invest before an IPO",
+    dek: "SEBI has asked registered intermediaries to stop publishing grey market premiums, calling them unofficial, unverified and unregulated. It is also weighing a regulated exchange for shares of companies preparing to list.",
+    publishedAt: "2026-12-31T09:00:00+05:30",
+    published: false,
+    body: `On 23 November SEBI asked all registered intermediaries and market participants to stop publishing, displaying or circulating grey market premium (GMP) figures for IPOs, on websites, by email or SMS, or on social media. It called the figures "unofficial, unverified, and unregulated".
+
+For someone who buys into a company before it lists, the advisory is a reminder of the difference between a price and a rumour of one.
+
+## What the grey market is
+
+The grey market is the informal trading of IPO shares before they list, outside the exchanges. The premium that gets published is the supposed price at which those trades happen, shaped by sentiment, buyer and seller interest, subscription numbers and views on valuation.
+
+SEBI's advisory, as reported, describes these trades as having:
+
+- no settlement guarantee;
+- no regulatory oversight;
+- no formal process of price discovery.
+
+## What SEBI said is wrong with it
+
+- The figures can shift quickly and may not reflect the listing price. SEBI noted that for some recent larger IPOs the premium did not match where the shares listed.
+- The figures are often presented as a guide to the listing price or likely gains, and SEBI said that could harm investors.
+- Disputes from grey market deals fall outside SEBI's and the exchanges' jurisdiction. The exchange grievance process and the online dispute resolution portal would not apply.
+
+SEBI told investors not to treat GMP as an indicator of listing price or returns, to avoid GMP-linked transactions, and to deal in IPOs only through registered intermediaries and authorised platforms.
+
+## A pre-IPO round is a different thing
+
+A grey market trade is a side bet on shares that have not yet been allotted. A pre-IPO round is a company issuing shares, or an existing holder transferring them, under signed documents, with the shares recorded in the company's register. As we wrote in November, the price of a significant pre-IPO round is disclosed in the offer document if the company files for an IPO. The two have nothing in common except timing.
+
+## SEBI may build a regulated venue
+
+Five days after the advisory, SEBI's chairman, Tuhin Kanta Pandey, said the regulator was considering "a trading exchange, for pre-IPO shares". As reported:
+
+- it would be limited to companies preparing for an IPO, not the wider unlisted market;
+- SEBI would issue a consultation paper "soon";
+- investor protection and extra disclosure are still being worked out;
+- nothing has been approved, and there is no timeline.
+
+SEBI has also said it is working on a pilot for to-be-listed companies, possibly exchange-based, to curb grey market activity.
+
+## What it means if you invest before an IPO
+
+- Do not price your entry, or judge your holding, off a published premium. It describes a trade in IPO allotments days before listing. Your pre-IPO shares are locked in for months after it.
+- A strong premium on a company you hold tells you about sentiment in the week of the issue. It does not tell you what you will be able to sell at when your lock-in ends.
+- If anyone offers you IPO-bound shares through an informal deal, SEBI's point applies: there is no settlement guarantee and no regulator to complain to. Insist on documented transfers, recorded in the company's books.
+- Watch for the consultation paper. A regulated venue for shares of companies preparing to list could change how pre-IPO shares are priced and sold before listing. Until it exists, your exit terms are the ones in your agreement.`,
+    sources: [
+      { title: "Stop publishing grey market premiums for IPOs: SEBI to market players (Business Standard, 23 November 2026)", url: "https://www.business-standard.com/markets/news/sebi-asks-market-players-to-stop-publishing-grey-market-premiums-for-ipos-126112301145_1.html" },
+      { title: "Don't rely on grey market premium for IPOs, SEBI asks intermediaries to stop publishing GMP figures (Moneylife, 24 November 2026)", url: "https://www.moneylife.in/article/dont-rely-on-grey-market-premium-for-ipos-sebi-asks-intermediaries-to-stop-publishing-gmp-figures/82261.html" },
+      { title: "India's SEBI weighs exchange platform for pre-IPO shares (Investing.com via Yahoo Finance, 28 November 2026)", url: "https://finance.yahoo.com/markets/stocks/articles/india-sebi-weighs-exchange-platform-135907315.html" },
+    ],
+  },
+  {
     slug: "ipo-2026-middle-of-the-market",
     title: "The biggest names took the headlines. The middle of the IPO market did the growing in 2026",
     dek: "Issuers worth less than ₹5,000 Cr raised about 48% more than last year, while larger ones raised slightly less. Demand per issue thinned, so price mattered more.",
