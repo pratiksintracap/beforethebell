@@ -1,0 +1,122 @@
+/* Light mode, done properly: white cards and navy text. Dark mode is not touched.
+   This is the source. Run `node scripts/light-css.mjs` to write app/light.css, which
+   repeats every rule for the two ways a visitor can be in light mode (their device's
+   setting, or the theme button). tests/light-css.test.ts fails if the two drift apart. */
+
+/* ---- menu: side menu on a computer, tab bar on a phone ---- */
+nav.ax-nav.appbar.ax-nav{background:#fff;box-shadow:0 0 0 1px #0b173014}
+.ax-nav.ax-nav>a{color:#56617d}
+.ax-nav.ax-nav>a[aria-current=page]{color:#0b1730;background:#0b17300d}
+.ax-nav.ax-nav>a.ax-logo{color:#0b1730}
+.ax-nav .ax-more{border-top-color:#0b17301a}
+.ax-nav .ax-more a{color:#56617d}
+.ax-nav .ax-more a:hover{color:#0b1730}
+.ax-nav .ax-more a[aria-current=page]{color:#0b1730;font-weight:600}
+@media (min-width:960px){
+.ax-nav.ax-nav>a[aria-current=page]{box-shadow:inset 3px 0 0 #f5b72e}
+}
+@media (max-width:959px){
+.ax-nav.ax-nav>a[aria-current=page]{background:none;border-radius:0;box-shadow:inset 0 3px 0 #f5b72e}
+.hdr.ax-top{background:#fff;color:#0b1730;box-shadow:0 1px 0 #0b17301a}
+.hdr.ax-top .logo{color:#0b1730}
+.hdr.ax-top .iconbtn,.hdr.ax-top .mnav-btn{border-color:#0b173030;color:#0b1730}
+.hdr.ax-top .iconbtn svg,.hdr.ax-top .mnav-btn svg{stroke:#0b1730}
+}
+
+/* ---- fact cards ---- */
+.card.ax-fc,.up-card.ax-fc{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
+.ax-fc .fc-st{color:#3b4663;border-color:#0b173026}
+.ax-fc .fc-st.ok{color:#0a7d57;border-color:#0e9f6e66}
+.ax-fc h3{color:#0b1730}
+.ax-fc h3 a:hover{color:#b8801a}
+.ax-fc .fc-sub{color:#56617d}
+.ax-fc .fc-f::before{background:#0b17301a}
+.ax-fc .fc-f>span{color:#0b1730}
+.ax-fc i{color:#6b7590}
+.ax-fc .fc-when{color:#0b1730}
+.ax-fc .fc-when em{color:#b8801a}
+.ax-fc .acts .btn:not(.primary){background:#fff;border-color:#0b173030;color:#0b1730}
+.ax-fc .save{background:#fff;border-color:#0b173030;color:#0b1730}
+.ax-fc .save[aria-pressed=true]{color:#b8801a;border-color:#b8801a}
+.ax-fc .save[aria-pressed=true] svg{fill:#b8801a}
+.fc-pic img.chip{box-shadow:0 0 0 1px #0b17301f}
+/* a white logo keeps a navy plate behind it, or it would vanish on a white card */
+.fc-pic img.bare{background:#0b1730;border-radius:14px;padding:9px 12px;box-sizing:border-box}
+
+/* ---- "before you buy" boxes ---- */
+.ax-know{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
+.ax-know h3{color:#0b1730}
+.ax-know li{background:#f1f3f8;color:#46516d}
+.ax-know b{color:#0b1730}
+
+/* ---- a secondary name's page and its enquiry form ---- */
+.sx-card h1{color:#0b1730}
+.sx-ind{color:#56617d}
+.sx-form{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
+.sx-form h2{color:#0b1730}
+.sx-form .fine{color:#56617d}
+.sx-form .fine a{color:#0b1730}
+.sx-form label{color:#3b4663}
+.sx-form input:not([type=radio]):not([type=hidden]),.sx-form textarea{background:#fff;border-color:#0b173038;color:#0b1730}
+.sx-form input::placeholder,.sx-form textarea::placeholder{color:#8a94ad}
+.sx-seg legend{color:#3b4663}
+.sx-seg span{border-color:#0b173030;background:#f1f3f8;color:#0b1730}
+.sx-form .sx-seg input:checked+span{background:#0b1730;border-color:#0b1730;color:#fff}
+
+/* ---- the sample promoter dashboard ---- */
+.pd{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
+.pd small{color:#6b7590}
+.pd-tiles>div,.pd-box{background:#f4f6fa;border-color:#0b173014}
+.pd-tiles span,.pd-box>span{color:#56617d}
+.pd-tiles b{color:#0b1730}
+.pd-bars em{color:#0b1730}
+.pd-q{color:#0b1730}
+.pd-road li{color:#6b7590}
+.pd-road li i{border-color:#0b173040;background:#fff}
+.pd-road li:not(:last-child)::after{background:#0b173026}
+.pd-road li.now i{border-color:#f5b72e}
+.pd-road li.now b{color:#0b1730}
+.pd-road small{color:#b8801a}
+.pd-note{color:#56617d}
+
+/* ---- a company's page: listing date and "our money" blocks ---- */
+.ax-count{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
+.ax-count>span{color:#6b7590}
+.ax-count p{color:#56617d}
+.ax-count p b{color:#0b1730}
+.ax-bells li{color:#6b7590}
+.ax-bells path{fill:#c9cfdc}
+.ax-road{background:#0b173014}
+.ax-money{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
+.ax-money h2{color:#0b1730}
+.ax-money>div p{background:#f1f3f8}
+.ax-money span{color:#56617d}
+.ax-money i{color:#b8801a}
+.ax-never{color:#b8801a}
+
+/* ---- home page ---- */
+.bx nav{background:#fff;box-shadow:0 0 0 1px #0b173014}
+.bx nav a{color:#56617d}
+.bx nav a[aria-current=page]{color:#0b1730;background:#0b17300d}
+.bx nav::before{color:#0b1730}
+.bx .bx-morelinks{border-top-color:#0b17301a}
+.bx .bx-top a{color:#0b1730;border-color:#0b173040}
+@media (min-width:960px){
+.bx nav a[aria-current=page]{box-shadow:inset 3px 0 0 #f5b72e}
+}
+@media (max-width:959px){
+.bx nav a[aria-current=page]{background:none;border-radius:0;box-shadow:inset 0 3px 0 #f5b72e}
+.bx .bx-top{background:#fff;color:#0b1730;box-shadow:0 1px 0 #0b17301a}
+}
+.bx .bx-deal.bx-fc{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
+.bx .bx-fc .fc-st{color:#3b4663;border-color:#0b173026}
+.bx .bx-fc>b{color:#0b1730}
+.bx .bx-fc .fc-sub{color:#56617d}
+.bx .bx-fc .fc-f::before{background:#0b17301a}
+.bx .bx-fc .fc-f>span{color:#0b1730}
+.bx .bx-fc i{color:#6b7590}
+.bx .bx-fc .fc-when{color:#0b1730}
+.bx .bx-fc .fc-when em{color:#b8801a}
+.bx .bx-fc .ask{color:#0b1730}
+.bx .fc-pic img.chip{box-shadow:0 0 0 1px #0b17301f}
+.bx .bx-deal.bx-fc:hover{box-shadow:0 0 0 1px #0b17300f,0 34px 60px -26px #0b173066}
