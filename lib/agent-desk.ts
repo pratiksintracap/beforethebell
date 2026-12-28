@@ -685,6 +685,24 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
     return ({ ok: true, id, shown: map[id] ?? null });
   }
+  // { action: "secondary_facts", id: "milk", about, rows: [["Founded", "2015"], …], listing, asOf, sources } — what the name's page says
+  // about the company, from public news only. Send the id alone to take it off. Never the seller's figures, never the seller.
+  if (b.action === "secondary_facts") {
+    const { SECONDARY_IDS, parseFacts } = await import("@/lib/secondaries");
+    const { settings } = await import("@/db/schema");
+    const id = s(b.id, 20);
+    if (!SECONDARY_IDS.includes(id)) return ({ error: "Unknown id." });
+    const db = await getDb();
+    const [row] = await db.select().from(settings).where(eq(settings.key, "secondary_facts"));
+    const map = parseFacts(row?.value);
+    const next = parseFacts(JSON.stringify({ [id]: { about: b.about, rows: b.rows, listing: b.listing, asOf: b.asOf, sources: b.sources } }))[id];
+    if (next) map[id] = next; else delete map[id];
+    const value = JSON.stringify(map);
+    await db.insert(settings).values({ key: "secondary_facts", value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+    await log(WHO, `${next ? "Set" : "Removed"} the company facts on a secondary (${id})`);
+    try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
+    return ({ ok: true, id, shown: next ?? null });
+  }
   // { action: "secondary_logo", id: "milk", url: "https://…", dark?: true } — puts the company's own logo, read once from its own
   // website, on its card; dark sets a dark plate behind a white logo. An empty url takes the logo off.
   if (b.action === "secondary_logo") {

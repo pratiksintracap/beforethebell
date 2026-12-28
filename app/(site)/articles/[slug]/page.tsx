@@ -5,6 +5,7 @@ import { md } from "@/lib/md";
 import { Cover } from "@/components/Cover";
 import { coverPhoto } from "@/lib/cover-theme";
 import { pageMeta, fitsWithBrand, articleLd, crumbsLd, ld } from "@/lib/seo";
+import { secondaryLinksHtml } from "@/lib/secondaries";
 
 type P = { params: Promise<{ slug: string }> };
 // Built on first visit, then cached like the rest of app/(site).
@@ -24,6 +25,7 @@ export default async function Article({ params }: P) {
   if (!a || !a.published || a.publishedAt > new Date()) notFound();
   if (a.externalUrl) redirect(a.externalUrl);
   const more = (await listArticles(4)).filter((x) => x.id !== a.id).slice(0, 3);
+  const names = await secondaryLinksHtml("", false);
   return (
     <main><div className="wrap" style={{ paddingTop: 24, paddingBottom: 56 }}>
       <p className="crumb"><a href="/articles">← All articles</a></p>
@@ -41,6 +43,7 @@ export default async function Article({ params }: P) {
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Articles", "/articles"], [a.title, `/articles/${a.slug}`]]))} />
       {more.length > 0 && <section className="sec tight"><span className="eyebrow">More from the desk</span>
         <ul className="more">{more.map((m) => <li key={m.id}><a href={artHref(m)}><span className="s">{m.title}</span><span className="f">{artDate(m.publishedAt, true)}</span></a></li>)}</ul></section>}
+      {names && <div dangerouslySetInnerHTML={{ __html: names }} />}
     </div></main>
   );
 }

@@ -1,36 +1,43 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/auth";
-import { faqLd, ld, pageMeta } from "@/lib/seo";
+import { crumbsLd, faqLd, ld, pageMeta } from "@/lib/seo";
 import { esc } from "@/lib/render";
 import { chipHtml, objById, objHtml } from "@/lib/obj3d";
-import { SECONDARY_NOTE, listSecondaries } from "@/lib/secondaries";
+import { SECONDARY_NOTE, listSecondaries, secondaryLinksHtml } from "@/lib/secondaries";
 
 // One page per secondary name, open to everyone: what is on offer in a line, the facts the desk has chosen to show, and an
 // enquiry form that reaches the desk as a lead (kind "secondary"). The name comes from the database; nothing about the
-// seller, and no price unless the desk has set one.
+// seller, and no price unless the desk has set one. What it says about the company comes from public news only.
+// The title, the description and the questions are written the way people search: "<name> unlisted share price", "how to buy".
 type P = { params: Promise<{ slug: string }> };
 const find = async (slug: string) => (await listSecondaries()).find((x) => x.slug === slug);
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const x = await find((await params).slug);
   if (!x) return { title: "Not found", robots: { index: false, follow: false } };
-  return pageMeta({ path: `/secondaries/${x.slug}`, title: `${x.name} unlisted shares`,
-    description: `Existing shares in ${x.name}, an unlisted company, from a current shareholder. Send an enquiry to the desk. Detailed financials open under an NDA.` });
+  const title = x.price ? `${x.name} unlisted share price ₹${x.price}: buy or sell` : `${x.name} unlisted shares: buy or sell`;
+  const description = `${x.price ? `${x.name} unlisted share price: indicative ₹${x.price}${x.asOf ? ` (${x.asOf})` : ""}.` : `Existing shares in ${x.name}, an unlisted company.`} ${x.title}. Enquire with the desk to buy or sell. Financials under an NDA.`;
+  return pageMeta({ path: `/secondaries/${x.slug}`, title, description });
 }
 
 export default async function SecondaryName({ params }: P) {
   const [x, user] = await Promise.all([find((await params).slug), getUser()]);
   if (!x) notFound();
   const n = esc(x.name);
-  const faq = `<div class="faq">
-<details><summary>Is this an offer to sell ${n} shares?</summary><p>No. This page tells you that existing shares in ${n} may be available from a current shareholder. An enquiry starts a conversation with the desk. It is not an order, and nothing here is an offer or advice.</p></details>
-<details><summary>What will I see before I decide?</summary><p>The desk shares what the seller has cleared. MIS and detailed financials are shared only after you sign an NDA.</p></details>
-<details><summary>Is ${n} about to list?</summary><p>The company has not given the desk a target date for a listing, so plan to hold the shares for longer.</p></details>
-<details><summary>Can the company stop the purchase?</summary><p>It may. Some companies can refuse a transfer or have the right to buy the shares first.</p></details>
-<details><summary>Is ${n} involved in this sale?</summary><p>No. The name and logo belong to ${n}, which has not endorsed or arranged this sale.</p></details>
-<details><summary>I hold ${n} shares. Can I sell them?</summary><p>Yes. Choose Sell in the form and tell the desk what you hold.</p></details>
-</div>`;
+  const f = x.facts;
+  const qa: [string, string][] = [
+    ...(x.price ? [[`What is the ${n} unlisted share price?`, `The indicative price on this desk is ₹${esc(x.price)} a share${x.asOf ? `, as of ${esc(x.asOf)}` : ""}. It is not a quote. The final price is agreed between the buyer and the seller.`] as [string, string]] : []),
+    [`How do I buy ${n} unlisted shares in India?`, `Send an enquiry from this page. The desk calls you within two working days, confirms what is available and shares what the seller has cleared. Detailed financials come after you sign an NDA. If you go ahead, the sale is done under a share purchase agreement and the shares are transferred into your name.`],
+    [`Is this an offer to sell ${n} shares?`, `No. This page tells you that existing shares in ${n} may be available from a current shareholder. An enquiry starts a conversation with the desk. It is not an order, and nothing here is an offer or advice.`],
+    ["What will I see before I decide?", "The desk shares what the seller has cleared. MIS and detailed financials are shared only after you sign an NDA."],
+    [`Is ${n} planning an IPO?`, f?.listing ? `${esc(f.listing)} Nothing about a listing is certain, so plan to hold the shares for longer.` : "The company has not given the desk a target date for a listing, so plan to hold the shares for longer."],
+    ["Can the company stop the purchase?", "It may. Some companies can refuse a transfer or have the right to buy the shares first."],
+    [`Is ${n} involved in this sale?`, `No. The name and logo belong to ${n}, which has not endorsed or arranged this sale.`],
+    [`I hold ${n} shares. Can I sell them?`, "Yes. Choose Sell in the form and tell the desk what you hold."],
+  ];
+  const faq = `<div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
+  const more = await secondaryLinksHtml(x.id);
   const ask = faqLd(faq);
   return (
     <main className="axp" data-shelf="secondary">
@@ -49,6 +56,13 @@ export default async function SecondaryName({ params }: P) {
             </div>
             {x.price && <p className="sx-ind">Indicative only. The price is agreed between the buyer and the seller.</p>}
           </div>
+          {f && <section className="sx-about">
+            <h2>About {x.name}</h2>
+            {f.about && <p>{f.about}</p>}
+            {f.rows.length > 0 && <dl>{f.rows.map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>}
+            {f.listing && <p className="sx-list"><b>Listing plans.</b> {f.listing}</p>}
+            <p className="sx-src">From public news reports{f.sources ? ` (${f.sources})` : ""}{f.asOf ? `, as of ${f.asOf}` : ""}. Not from the seller, and not verified by Before the Bell.</p>
+          </section>}
           <div className="ax-know"><h2>Before you buy</h2><ul>
             <li><b>Growing, not yet profitable</b>Most companies on this shelf still make a loss.</li>
             <li><b>No listing date</b>Plan to hold the shares for longer.</li>
@@ -57,6 +71,8 @@ export default async function SecondaryName({ params }: P) {
           </ul></div>
           <h2 className="sx-h">Questions</h2>
           <div className="sx-faq" dangerouslySetInnerHTML={{ __html: faq }} />
+          {more && <div className="sx-morewrap" dangerouslySetInnerHTML={{ __html: more }} />}
+          <p className="sx-read">Read next: <a href="/pre-ipo-investing/tax-on-pre-ipo-shares">how unlisted shares are taxed</a>, <a href="/pre-ipo-investing/lock-in-after-ipo">the lock-in after a listing</a> and <a href="/pre-ipo-investing/sell-pre-ipo-shares">how to sell unlisted shares</a>.</p>
           <p className="fine">{SECONDARY_NOTE} Unlisted shares are hard to sell and can lose their entire value.</p>
         </div>
         <aside className="sx-side" id="enquire">
@@ -81,6 +97,7 @@ export default async function SecondaryName({ params }: P) {
         </aside>
       </div>
       {ask && <script type="application/ld+json" dangerouslySetInnerHTML={ld(ask)} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Secondary rounds", "/secondaries"], [`${x.name} unlisted shares`, `/secondaries/${x.slug}`]]))} />
     </main>
   );
 }

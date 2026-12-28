@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { pageMeta, faqLd, crumbsLd, ld } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { INVESTOR_GUIDES, investorGuideBySlug } from "@/lib/investor-guides";
+import { secondaryLinksHtml } from "@/lib/secondaries";
 
 // One guide for investors (lib/investor-guides.ts). Reference first; the desk appears only at the end.
 type P = { params: Promise<{ slug: string }> };
@@ -29,6 +30,7 @@ export default async function InvestorGuide({ params }: P) {
     author: { "@type": "Organization", name: "Before the Bell", url: SITE_URL }, publisher: { "@id": `${SITE_URL}/#org` } };
   const others = INVESTOR_GUIDES.filter((x) => x.slug !== g.slug);
   const selling = g.slug === "sell-pre-ipo-shares";
+  const names = await secondaryLinksHtml("", false);
   return (
     <main><div className="wrap" style={{ paddingTop: 24, paddingBottom: 56 }}>
       <p className="crumb"><a href="/pre-ipo-investing">← Pre-IPO investing guides</a></p>
@@ -54,6 +56,7 @@ export default async function InvestorGuide({ params }: P) {
         <ul className="raise-more"><li><a href="/pre-ipo-investing">Pre-IPO investing in India: a guide for investors</a></li>{others.map((o) => <li key={o.slug}><a href={`/pre-ipo-investing/${o.slug}`}>{o.title}</a></li>)}</ul>
         <p className="fine" style={{ marginTop: 18 }}>For information only. Not an offer, legal, tax or investment advice, or a recommendation to buy or sell any security. Regulations and tax rates change; take advice on your own position.</p>
       </article>
+      {names && <div dangerouslySetInnerHTML={{ __html: names }} />}
       {faq && <script type="application/ld+json" dangerouslySetInnerHTML={ld(faq)} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(article)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Pre-IPO investing in India", "/pre-ipo-investing"], [g.title, path]]))} />

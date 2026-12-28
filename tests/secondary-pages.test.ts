@@ -19,3 +19,11 @@ test("indicative terms are read safely and trimmed", async () => {
   assert.deepEqual(parseTerms('{"ring":{"price":" 1,250 ","lot":"100 shares","asOf":"28 Dec 2026","seller":"X"}}'), { ring: { price: "1,250", lot: "100 shares", asOf: "28 Dec 2026" } });
   assert.deepEqual(parseTerms('{"ring":"x","pet":null}'), {});
 });
+
+test("company facts are trimmed, and a name with nothing to say is dropped", async () => {
+  const { parseFacts } = await load();
+  const got = parseFacts(JSON.stringify({ a: { about: "  Makes things.  ", rows: [["Founded", "2019"], ["", "x"], ["Too", "many", "cells"], "bad"], listing: "None reported.", asOf: "28 Dec 2026", sources: "News" }, b: { about: "", rows: [] }, c: null }));
+  assert.deepEqual(got, { a: { about: "Makes things.", rows: [["Founded", "2019"]], listing: "None reported.", asOf: "28 Dec 2026", sources: "News" } });
+  assert.deepEqual(parseFacts("not json"), {});
+  assert.equal(parseFacts(JSON.stringify({ a: { about: "x".repeat(900) } })).a.about.length, 420);
+});
