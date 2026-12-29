@@ -167,6 +167,26 @@ export async function inboxAction(b: Record<string, unknown>): Promise<Record<st
       room: { lede: "", why: "", round: "", ticket: "", snapshot: [], risks: [], feed: [], multiples: [], terms: [], path: [], checks: [], mine: [], interest: { min: 0, max: 0, step: 0, def: 0, note: "" }, alerts: [], passReasons: [] } }).returning({ id: deals.id });
     return { ok: true, company, id: row.id, log: { text: `Assistant added the debt deal ${company} at Sourced (desk only)`, dealId: row.id } };
   }
+  // { action: "debt_update", company, ...any of debt_new's fields, summary? } — fills in or corrects an existing debt deal's details.
+  // Only the fields sent are changed; the deal stays desk-only.
+  if (b.action === "debt_update") {
+    const name = s(b.company, 200).toLowerCase();
+    const hits = name ? (await deskDeals({ kind: "debt" })).filter((d) => d.company.toLowerCase().includes(name)) : [];
+    if (hits.length !== 1) return { error: hits.length ? "Several debt deals match that name: name one." : "No debt deal by that name." };
+    const d = hits[0];
+    const info: Record<string, unknown> = { ...(d.debtInfo ?? {}) }, changed: string[] = [];
+    for (const k of ["borrowerType", "sector", "facility", "rateBand", "security", "purpose", "side", "lenders", "counterparty", "source", "rating"]) {
+      if (b[k] === undefined) continue; const v = s(b[k], 300); if (v !== (info[k] ?? "")) { if (v) info[k] = v; else delete info[k]; changed.push(k); }
+    }
+    const num = (v: unknown) => { const x = parseFloat(String(v ?? "").replace(/[₹,\s]/g, "")); return isFinite(x) && x > 0 ? x : null; };
+    for (const k of ["amountCr", "tenorMonths"]) { if (b[k] === undefined) continue; const v = num(b[k]); if (v !== (info[k] ?? null)) { info[k] = v; changed.push(k); } }
+    const summary = b.summary === undefined ? null : s(b.summary, 2000);
+    if (summary !== null && summary !== d.headline) changed.push("summary");
+    if (!changed.length) return { ok: true, company: d.company, unchanged: true };
+    await db.update(deals).set({ debtInfo: info, ...(summary !== null ? { headline: summary } : {}),
+      ...(changed.includes("sector") && info.sector ? { title: info.sector as string } : {}), ...(changed.includes("facility") && info.facility ? { category: info.facility as string } : {}), updatedAt: new Date() }).where(eq(deals.id, d.id));
+    return { ok: true, company: d.company, id: d.id, changed, log: { text: `Assistant updated the debt deal ${d.company}: ${changed.join(", ")}`, dealId: d.id } };
+  }
   // A first draft of a deal room, only while the deal is in preparation (desk only) and only into fields that are still empty.
   if (b.action === "room_draft") {
     const d = await oneDeal(s(b.company, 200));
