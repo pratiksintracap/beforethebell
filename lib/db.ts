@@ -8,6 +8,7 @@ import * as schema from "@/db/schema";
 import { SEED_DEALS } from "@/lib/seed";
 import { SEED_ARTICLES } from "@/lib/seed-articles";
 import { releaseArticles } from "@/lib/articles-release";
+import { DB_TARGET } from "@/lib/db-target";
 
 export type DB = NodePgDatabase<typeof schema>;
 type State = { db: DB; ready: Promise<void>; kind: "postgres" | "pglite" };
@@ -24,7 +25,10 @@ export function dbKind() { return connect().kind; }
 
 function connect(): State {
   if (g.__pr_db) return g.__pr_db;
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const sg = DB_TARGET === "sg";
+  const url = sg ? process.env.SG_DATABASE_URL || process.env.SG_POSTGRES_URL : process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  // On the server a missing address must stop the site, not quietly start it on an empty built-in database.
+  if (sg && !url && process.env.VERCEL) throw new Error("The Singapore database is not connected to this project.");
   let state: State;
   if (url) {
     // Neon / any Postgres. node-postgres works in Vercel's Node runtime.
@@ -45,7 +49,7 @@ function connect(): State {
       // session lock can be taken on one server connection and never released, which once hung every cold start.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { Client } = require("pg") as typeof import("pg");
-      const direct = process.env.DATABASE_URL_UNPOOLED || process.env.POSTGRES_URL_NON_POOLING || url;
+      const direct = (sg ? process.env.SG_DATABASE_URL_UNPOOLED || process.env.SG_POSTGRES_URL_NON_POOLING : process.env.DATABASE_URL_UNPOOLED || process.env.POSTGRES_URL_NON_POOLING) || url;
       const lock = new Client({ connectionString: direct, ssl: /localhost|127\.0\.0\.1/.test(direct) ? undefined : { rejectUnauthorized: false } });
       await lock.connect();
       try {

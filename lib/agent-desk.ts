@@ -767,6 +767,8 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
   if (b.action === "offices_new") return newOffices();
   if (b.action === "listed") return listedBook();
   if (b.action === "compliance") return complianceGaps();
+  // Moving the database between regions (lib/db-move.ts): loaded only when asked for.
+  if (typeof b.action === "string" && b.action.startsWith("dbmove_")) return (await import("@/lib/db-move")).moveAction(b);
   const r = (await inboxAction(b)) ?? (await booksAction(b));
   if (r) {
     const l = r.log as { text: string; dealId: number | null } | undefined;
