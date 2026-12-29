@@ -31,6 +31,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0b1730", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+// The site opens light for everyone, whatever the device is set to; dark is only what a visitor picks with the theme button.
 const THEME = `try{var t=JSON.parse(localStorage.getItem("ud_theme")||"null");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}
 try{var nat=/BeforeTheBellApp/.test(navigator.userAgent);if(nat){document.documentElement.classList.add("is-native");var vt=document.createElement("style");vt.textContent="@view-transition{navigation:auto}";document.head.appendChild(vt);document.addEventListener("DOMContentLoaded",function(){var m=document.querySelector("meta[name=viewport]");if(m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1,user-scalable=no"})}if(nat||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){document.documentElement.classList.add("is-app");var p=location.pathname;if(p==="/"||p==="/app"||p==="/how-it-works"||p==="/about"||p==="/founders"||p==="/webinars")location.replace("/dashboard")}}catch(e){}`;
 
@@ -40,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [deals, st] = await Promise.all([listDeals(), getSettings()]);
   const data = JSON.stringify(publicData(deals)).replace(/</g, "\\u003c");
   return (
-    <html lang="en-IN" suppressHydrationWarning>
+    <html lang="en-IN" data-theme="light" suppressHydrationWarning>
       <head>
         {/* The three fonts every page opens with, fetched alongside the styles so text never redraws in a second font. */}
         {FONTS.map((f) => <link key={f} rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />)}
