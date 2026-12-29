@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
@@ -33,9 +34,9 @@ export async function destroySession() {
 
 export type SessionUser = typeof users.$inferSelect & { office: typeof offices.$inferSelect | null };
 
-export async function getUser(): Promise<SessionUser | null> {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
+// Looked up once per page: the frame around a page and the page itself both ask who is signed in, and the answer
+// is the same for the whole request. (Outside a page render, e.g. in a form action, every call still reads afresh.)
+const userOf = cache(async (token: string): Promise<SessionUser | null> => {
   try {
     const { payload } = await jwtVerify(token, secret());
     const uid = Number(payload.uid);
@@ -48,6 +49,14 @@ export async function getUser(): Promise<SessionUser | null> {
   } catch {
     return null;
   }
+});
+
+export async function getUser(): Promise<SessionUser | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const u = await userOf(token);
+  // Each caller gets its own copy, so one page section can never change what another reads.
+  return u ? { ...u, office: u.office ? { ...u.office } : null } : null;
 }
 
 /** Ends every existing sign-in of this user (after a password change, or when the desk disables them). */

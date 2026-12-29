@@ -34,12 +34,17 @@ export const viewport: Viewport = { themeColor: "#0b1730", width: "device-width"
 const THEME = `try{var t=JSON.parse(localStorage.getItem("ud_theme")||"null");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}
 try{var nat=/BeforeTheBellApp/.test(navigator.userAgent);if(nat){document.documentElement.classList.add("is-native");var vt=document.createElement("style");vt.textContent="@view-transition{navigation:auto}";document.head.appendChild(vt);document.addEventListener("DOMContentLoaded",function(){var m=document.querySelector("meta[name=viewport]");if(m&&!/maximum-scale/.test(m.content))m.content+=",maximum-scale=1,user-scalable=no"})}if(nat||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){document.documentElement.classList.add("is-app");var p=location.pathname;if(p==="/"||p==="/app"||p==="/how-it-works"||p==="/about"||p==="/founders"||p==="/webinars")location.replace("/dashboard")}}catch(e){}`;
 
+const FONTS = ["plex-400", "plex-600", "source-serif-4-latin-600-normal"];
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [deals, st] = await Promise.all([listDeals(), getSettings()]);
   const data = JSON.stringify(publicData(deals)).replace(/</g, "\\u003c");
   return (
     <html lang="en-IN" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME }} /><script type="application/ld+json" dangerouslySetInnerHTML={ld(orgLd())} /></head>
+      <head>
+        {/* The three fonts every page opens with, fetched alongside the styles so text never redraws in a second font. */}
+        {FONTS.map((f) => <link key={f} rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />)}
+        <script dangerouslySetInnerHTML={{ __html: THEME }} /><script type="application/ld+json" dangerouslySetInnerHTML={ld(orgLd())} /></head>
       <body data-user="">
         {st.announcement && (
           <div className="annc"><div className="wrap">{st.announcementLink ? <a href={st.announcementLink}>{st.announcement} <span aria-hidden="true">→</span></a> : st.announcement}</div></div>)}
@@ -49,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script id="ud-data" type="application/json" dangerouslySetInnerHTML={{ __html: data }} />
         <div dangerouslySetInnerHTML={{ __html: content("drawer") }} />
         <div dangerouslySetInnerHTML={{ __html: content("disclaimer") }} />
-        <Script src="/js/site.js?v=58" strategy="afterInteractive" />
+        <Script src="/js/site.js?v=59" strategy="afterInteractive" />
         <Script id="app-bridge" strategy="afterInteractive">{`if(/BeforeTheBellApp/.test(navigator.userAgent)){var s=document.createElement("script");s.src="/js/app-bridge.js?v=2";document.body.appendChild(s)}`}</Script>
         <Analytics />
       </body>

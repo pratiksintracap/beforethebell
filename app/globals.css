@@ -1211,6 +1211,7 @@ html.is-native{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:
 html.is-native body{overscroll-behavior-y:none}
 html.is-native .appbar,html.is-native .hdr,html.is-native button,html.is-native .btn,html.is-native .dk-row,html.is-native .dk-chips,html.is-native .dk-seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.is-native a,html.is-native button,html.is-native input,html.is-native select{touch-action:manipulation}
+html.is-app a,html.is-app button,html.is-app summary,html.is-app label{touch-action:manipulation}
 html.is-native input,html.is-native select,html.is-native textarea{font-size:max(16px,1em)} /* stops iOS zooming into a field */
 html.is-app .appbar{view-transition-name:appbar}
 html.is-app .hdr{view-transition-name:hdr}
@@ -1222,6 +1223,7 @@ html.is-app .appbar a[aria-current=page] svg{stroke-width:2.1}
 /* a thin bar while the next screen loads, and pull-to-refresh */
 .nav-bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:100;transition:width 8s cubic-bezier(.1,.6,.1,1),opacity .2s;opacity:0;pointer-events:none}
 html.navigating .nav-bar{width:85%;opacity:1}
+html.is-app:not(.is-native) .nav-bar{top:env(safe-area-inset-top,0px)}
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--bg2);box-shadow:0 2px 10px #0b173026;display:grid;place-items:center;z-index:99;opacity:0;transform:translateY(-40px);pointer-events:none}
 .ptr svg{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}
 .ptr.go svg{animation:ptrspin .7s linear infinite}

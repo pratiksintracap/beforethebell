@@ -669,7 +669,11 @@
 
 /* Installable app: service worker, "Get the app" buttons per phone, and app-only touches. */
 (function () {
-  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  // Registered once the page has finished loading, or straight away if it already has (this script can run after that).
+  if ("serviceWorker" in navigator) {
+    var swOn = function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); };
+    if (document.readyState === "complete") swOn(); else window.addEventListener("load", swOn);
+  }
   var standalone = /BeforeTheBellApp/.test(navigator.userAgent) || window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   var ua = navigator.userAgent || "";
   var iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -704,6 +708,29 @@
 
   function run() {
     if (standalone) document.documentElement.classList.add("is-app");
+    // The installed app has no browser bar to show that a page is loading: a thin line and the tapped tab answer the tap at once.
+    // (The app-store app does the same in app-bridge.js.)
+    if (standalone && !/BeforeTheBellApp/.test(ua)) {
+      var root = document.documentElement, navBar = document.createElement("div"), navT = 0;
+      navBar.className = "nav-bar"; document.body.appendChild(navBar);
+      var going = function () { root.classList.add("navigating"); clearTimeout(navT); navT = setTimeout(function () { root.classList.remove("navigating"); }, 8000); };
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[href]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        var h = a.getAttribute("href"); if (!h || h.charAt(0) === "#" || a.target === "_blank" || a.hasAttribute("download")) return;
+        try { var u = new URL(a.href, location.href); if (u.host !== location.host || (u.pathname === location.pathname && u.search === location.search && u.hash)) return; } catch (x) { return; }
+        // After every other handler has had its say: a link that a script handles itself is not a page load.
+        setTimeout(function () {
+          if (e.defaultPrevented) return;
+          going();
+          var tab = a.closest(".appbar"); if (tab) { Array.prototype.forEach.call(tab.querySelectorAll("a"), function (x) { x.removeAttribute("aria-current"); }); a.setAttribute("aria-current", "page"); }
+        }, 0);
+      });
+      document.addEventListener("submit", function (e) { setTimeout(function () { if (!e.defaultPrevented) going(); }, 0); });
+      // Coming back with the Back gesture shows the page from memory: clear the line.
+      window.addEventListener("pageshow", function () { clearTimeout(navT); root.classList.remove("navigating"); });
+      // iOS shows a pressed state only when something listens for touches.
+      document.addEventListener("touchstart", function () {}, { passive: true });
+    }
     var done = document.querySelector(".appx-installed");
     if (standalone && done) done.hidden = false;
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });

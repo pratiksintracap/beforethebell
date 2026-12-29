@@ -27,6 +27,12 @@ const config: NextConfig = {
   },
   async headers() {
     return [
+      // Files that never change under the same address (fonts; scripts carry ?v=): kept on the device for a year, never re-checked.
+      { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/js/:path*", has: [{ type: "query", key: "v" }], headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Pictures, the film's posters and icons: used from the device for a day, then refreshed in the background.
+      { source: "/:dir(3d|film|mail)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
+      { source: "/:file(icon-192.png|icon-512.png|icon-maskable-512.png|apple-touch-icon.png|favicon-32.png|favicon.ico|mark-email.png)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
       { source: "/(room|dashboard|admin|nda)(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }, { key: "Cache-Control", value: "private, no-store" }] },
       { source: "/(.*)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
       // The private-credit console holds confidential borrower files: never indexed, cached, framed or referred.

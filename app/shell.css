@@ -12,7 +12,7 @@ nav.ax-nav.appbar.ax-nav{position:fixed;z-index:50;left:0;right:0;bottom:0;top:a
 .ax-nav.ax-nav>a.ax-logo,.ax-nav .ax-more{display:none}
 @media (max-width:959px){
 body:has(.ax-nav){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-.hdr.ax-top{background:#0b1730;color:#fff;border:0;position:sticky;top:0}.hdr.ax-top .in{min-height:62px}
+.hdr.ax-top{background:#0b1730;color:#fff;border:0;position:sticky;top:0;-webkit-backdrop-filter:none;backdrop-filter:none}.hdr.ax-top .in{min-height:62px}
 .hdr.ax-top .logo{color:#fff;font-size:18px}.hdr.ax-top>.wrap>nav{display:none}
 .hdr.ax-top .iconbtn,.hdr.ax-top .mnav-btn{background:none;border:1.5px solid #ffffff55;color:#fff;border-radius:12px;width:44px;height:44px}.hdr.ax-top .iconbtn svg,.hdr.ax-top .mnav-btn svg{stroke:#fff}
 .hdr.ax-top #theme-btn{display:none}
@@ -73,7 +73,8 @@ body:has(.ax-nav) :is(.lp-copy,.lp-stats,.lp-perks,.lp-perkwrap,.lp-block,.lp-tw
 
 /* Footer */
 footer.ax-foot{background:none;border:0;padding:30px 0 34px;color:var(--ink2);font-size:14px}.ax-foot nav{display:flex;flex-wrap:wrap;gap:2px 20px;margin-bottom:12px}.ax-foot nav a{min-height:36px;display:flex;align-items:center;color:var(--accent);text-decoration:none}.ax-foot p{margin:0 0 10px;max-width:none;line-height:1.5}
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+/* The fade between pages is for a mouse and a big screen. On a phone the next page simply appears, which is quicker. */
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){@view-transition{navigation:auto}}
 
 /* Tidying after the first pass */
 body:has(.ax-nav) .wrap.sec{padding-left:var(--gutter);padding-right:var(--gutter)}
