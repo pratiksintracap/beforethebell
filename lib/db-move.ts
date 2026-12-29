@@ -240,6 +240,7 @@ async function shape(b: Row) {
 }
 
 export async function moveAction(b: Row): Promise<Row> {
+  if (process.env.NODE_ENV === "test") return { error: "Not available in tests." };
   try {
     if (b.action === "dbmove_status") return await status();
     if (b.action === "dbmove_prepare") return await prepare();

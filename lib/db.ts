@@ -26,9 +26,11 @@ export function dbKind() { return connect().kind; }
 function connect(): State {
   if (g.__pr_db) return g.__pr_db;
   const sg = DB_TARGET === "sg";
-  const url = sg ? process.env.SG_DATABASE_URL || process.env.SG_POSTGRES_URL : process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  // Tests always run on the built-in database, even inside the Vercel build where the real addresses are set.
+  const testing = process.env.NODE_ENV === "test";
+  const url = testing ? "" : sg ? process.env.SG_DATABASE_URL || process.env.SG_POSTGRES_URL : process.env.DATABASE_URL || process.env.POSTGRES_URL;
   // On the server a missing address must stop the site, not quietly start it on an empty built-in database.
-  if (sg && !url && process.env.VERCEL) throw new Error("The Singapore database is not connected to this project.");
+  if (sg && !url && process.env.VERCEL && !testing) throw new Error("The Singapore database is not connected to this project.");
   let state: State;
   if (url) {
     // Neon / any Postgres. node-postgres works in Vercel's Node runtime.
