@@ -4,7 +4,7 @@ import { publicTitle } from "@/lib/public-name";
 import { boardLabel, onPrimary, onSecondary } from "@/lib/board";
 import { esc } from "@/lib/render";
 import type { Deal } from "@/lib/deals";
-import { chipHtml, dealPic, logoFigure, objById, objFor, objHtml } from "@/lib/obj3d";
+import { chipHtml, dealPic, logoFigure, monoHtml, objById, objFor, objHtml } from "@/lib/obj3d";
 import { DESK_EMAIL, GRIEVANCE } from "@/lib/site";
 import { FOOT_LINKS, FOOT_LINE, FOOT_COMPANY, FOOT_DISCLAIMER, MORE_LINKS, TAB_ICONS } from "@/lib/shell";
 
@@ -40,7 +40,7 @@ const LOOK = [
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const BELL = '<svg viewBox="0 0 40 42" aria-hidden="true"><path d="M20 2a3 3 0 0 0-3 3v1C10.5 7.5 7 13 7 19v9l-4 5v2h34v-2l-4-5v-9c0-6-3.5-11.5-10-13V5a3 3 0 0 0-3-3zM15 37a5 5 0 0 0 10 0z"/></svg>';
 
-export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { id: string; slug: string; logo?: string | null; dark?: boolean; name: string; title: string; sector: string }[] = [], now = new Date()) {
+export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { id: string; slug: string; logo?: string | null; dark?: boolean; own?: boolean; price?: string; name: string; title: string; sector: string }[] = [], now = new Date()) {
   const item = (d: Deal, open: boolean): Item => {
     const key = listingKey(d);
     return { d, key, open, when: key ? d.listingLabel.replace("September", "Sept") : "To be set" };
@@ -52,16 +52,18 @@ export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], seco
   const kind = (x: Item) => esc([boardLabel(x.d.board)?.replace("Board", "board"), x.d.category].filter(Boolean).join(" · "));
   // Fact-led cards: a small picture or the company's logo, then what an investor reads first.
   const st = (open: boolean) => `<small class="fc-st${open ? " on" : ""}">${open ? "Open now" : "Opening next"}</small>`;
-  const card = (x: Item) => `<a class="bx-deal bx-fc" ${at(x)} data-open="${x.open ? 1 : 0}"><span class="fc-top">${st(x.open)}${dealPic(x.d)}</span><b>${esc(publicTitle(x.d))}</b>${x.d.nameOpen ? `<span class="fc-sub">${esc(x.d.title)}</span>` : ""}<span class="fc-f"><span><i>Round</i>${esc(x.d.category)}</span><span><i>Lists on</i>${esc(boardLabel(x.d.board)?.replace("Board", "board") ?? "To be set")}</span></span><span class="fc-when"><i>Target listing</i><em>${esc(x.when)}</em></span></a>`;
+  const card = (x: Item) => `<a class="bx-deal bx-fc" ${at(x)} data-open="${x.open ? 1 : 0}"><span class="fc-top">${st(x.open)}${dealPic(x.d)}</span><b>${esc(publicTitle(x.d))}</b>${x.d.nameOpen ? `<span class="fc-sub">${esc(x.d.title)}</span>` : ""}${onPrimary(x.d) ? `<span class="fc-f"><span><i>Round</i>${esc(x.d.category)}</span><span><i>Lists on</i>${esc(boardLabel(x.d.board)?.replace("Board", "board") ?? "To be set")}</span></span><span class="fc-when"><i>Target listing</i><em>${esc(x.when)}</em></span>` : `<span class="fc-f"><span><i>Round</i>${esc(x.d.category)}</span></span><span class="fc-when ask">Ask for details${ARROW}</span>`}</a>`;
   const note = (n: Note) => `<a class="bx-note" href="${esc(n.href)}"${n.external ? ' target="_blank" rel="noopener"' : ""}><span>${esc(n.date)}</span>${esc(n.title)}</a>`;
 
   const prim = list.filter((x) => onPrimary(x.d)), second = list.filter((x) => onSecondary(x.d));
-  const names = secondaries.map((x) => `<a class="bx-deal bx-fc" href="/secondaries/${x.slug}"><span class="fc-top"><small class="fc-st">Existing shares</small>${x.logo ? chipHtml(x.logo, x.name, x.dark) : objHtml(objById(x.id), "fc-pic")}</span><b>${esc(x.name)}</b><span class="fc-sub">${esc(x.title)}</span><span class="fc-f"><span><i>Round</i>Secondary</span><span><i>Listing</i>No date yet</span></span><span class="fc-when ask">Ask for details${ARROW}</span></a>`).join("");
-  const sec = second.map(card).join("") + names;
+  const nameCard = (x: (typeof secondaries)[number]) => `<a class="bx-deal bx-fc" href="/secondaries/${x.slug}"><span class="fc-top"><small class="fc-st">Existing shares</small>${x.logo ? chipHtml(x.logo, x.name, x.dark) : (x.own ? objHtml(objById(x.id), "fc-pic") : monoHtml(x.name))}</span><b>${esc(x.name)}</b><span class="fc-sub">${esc(x.title)}</span><span class="fc-f"><span><i>Indicative price</i>${x.price ? `₹${esc(x.price)} a share` : "On request"}</span></span><span class="fc-when ask">Ask for details${ARROW}</span></a>`;
+  // The home rail shows the first eight names; the Secondary view below shows them all.
+  const sec = second.map(card).join("") + secondaries.map(nameCard).join(""), secRail = second.map(card).join("") + secondaries.slice(0, 8).map(nameCard).join("");
   const rail = (id: string, title: string, sub: string, cards: string) => !cards ? "" : `<div class="bx-sect"><div class="bx-hd"><div><h2>${title}</h2><p>${sub}</p></div><a href="#${id}">See all${ARROW}</a></div><div class="bx-rail" tabindex="0" role="group" aria-label="${title}">${cards}</div></div>`;
   const PRIM = "New shares. Your money goes into the company.", SECO = "Existing shares, bought from someone who holds them.";
 
-  const lead = list.find((x) => x.key && monthsAway(x.key, now) > 0);
+  // Only a primary round carries a target listing; a sale of existing shares never shows one.
+  const lead = list.find((x) => onPrimary(x.d) && x.key && monthsAway(x.key, now) > 0);
   const n = lead ? monthsAway(lead.key!, now) : 0, shown = Math.min(12, n);
   const first = lead ? Number(lead.key!.split("-")[1]) - 1 - (shown - 1) : 0;
   const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -70,11 +72,11 @@ export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], seco
   const leadBlock = `<div class="bx-lead"><h1>India’s next listings, before the bell.</h1><p>Primary rounds in profitable companies, found and checked by our desk before you see them. Plus secondary rounds in existing shares.</p><div class="bx-cta"><a class="bx-btn" href="/register">Register${ARROW}</a><a class="bx-btn ghost" href="#deals">See the rounds</a></div><p class="bx-pk">In every primary round</p><ul class="bx-proof">${PROOF.map(([a, b, c]) => `<li>${ic(a)}<b>${b}</b><span>${c}</span></li>`).join("")}</ul></div>`;
   const FILM = `<a class="bx-film" href="/film/before-the-bell.mp4" data-film><i></i><span>Watch the film<small>48 seconds</small></span></a>`;
 
-  const sheets = list.map((x, i) => `<template id="bx-s${i}"><button type="button" class="bx-cl" data-close aria-label="Close">×</button>${art(x.d)}<div class="bx-in"><h2>${esc(publicTitle(x.d))}</h2>${x.d.headline ? `<p>${esc(x.d.headline)}</p>` : ""}<div class="bx-facts"><div><span>Target listing</span>${esc(x.when)}</div><div><span>Status</span>${x.open ? "Open now" : "Opening next"}</div><div><span>Round</span>${esc(x.d.category)}</div>${x.d.nameOpen ? `<div><span>Numbers and documents</span>Open on approval</div>` : `<div><span>Company name</span>Opens on approval</div>`}</div><a class="bx-btn" href="${x.open ? href(x) : "/register"}">${x.open ? (onPrimary(x.d) ? "See this round" : "See details") : "Tell me when it opens"}</a></div></template>`).join("");
+  const sheets = list.map((x, i) => `<template id="bx-s${i}"><button type="button" class="bx-cl" data-close aria-label="Close">×</button>${art(x.d)}<div class="bx-in"><h2>${esc(publicTitle(x.d))}</h2>${x.d.headline ? `<p>${esc(x.d.headline)}</p>` : ""}<div class="bx-facts">${onPrimary(x.d) ? `<div><span>Target listing</span>${esc(x.when)}</div>` : ""}<div><span>Status</span>${x.open ? "Open now" : "Opening next"}</div><div><span>Round</span>${esc(x.d.category)}</div>${x.d.nameOpen ? `<div><span>Numbers and documents</span>Open on approval</div>` : `<div><span>Company name</span>Opens on approval</div>`}</div><a class="bx-btn" href="${x.open ? href(x) : "/register"}">${x.open ? (onPrimary(x.d) ? "See this round" : "See details") : "Tell me when it opens"}</a></div></template>`).join("");
 
   return `<header class="bx-top"><div class="bx-brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#1b2a52"/><path d="M11 23v-6a7 7 0 0 1 14 0v6l2 2H9zM16.5 28h3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="3.2" fill="#2ed39a"/></svg>Before the Bell</div><a href="/login">Sign in</a></header>
 <main>
-<section class="bx-view" id="bx-v-home">${leadBlock}${next}${rail("deals", "Primary rounds", PRIM, prim.map(card).join(""))}${rail("secondaries", "Secondary rounds", SECO, sec)}${notes.length ? `<div class="bx-card bx-arts"><div class="bx-hd" style="margin:0"><h2>Articles</h2><a href="#articles">All articles</a></div>${notes.slice(0, 3).map(note).join("")}</div>` : ""}<div class="bx-side"><a class="bx-link" href="#how"><span><b>New here?</b>How a round works, in five steps</span>${ARROW}</a><div class="bx-card bx-raise"><h2>Run a company?</h2><div><a class="bx-btn ink" href="/raise">Raise equity${ARROW}</a><a class="bx-btn ink" href="/private-credit">Raise debt${ARROW}</a></div></div></div></section>
+<section class="bx-view" id="bx-v-home">${leadBlock}${next}${rail("deals", "Primary rounds", PRIM, prim.map(card).join(""))}${rail("secondaries", "Secondary rounds", SECO, secRail)}${notes.length ? `<div class="bx-card bx-arts"><div class="bx-hd" style="margin:0"><h2>Articles</h2><a href="#articles">All articles</a></div>${notes.slice(0, 3).map(note).join("")}</div>` : ""}<div class="bx-side"><a class="bx-link" href="#how"><span><b>New here?</b>How a round works, in five steps</span>${ARROW}</a><div class="bx-card bx-raise"><h2>Run a company?</h2><div><a class="bx-btn ink" href="/raise">Raise equity${ARROW}</a><a class="bx-btn ink" href="/private-credit">Raise debt${ARROW}</a></div></div></div></section>
 <section class="bx-view" id="bx-v-deals"><div class="bx-hi"><h2 class="bx-h">Primary rounds</h2><p>${PRIM}</p></div><div class="bx-chips" role="group" aria-label="Filter">${[["all", "All"], ["1", "Open"], ["0", "Opening next"]].map(([a, b]) => `<button type="button" data-f="${a}" aria-pressed="${a === "all"}">${b}</button>`).join("")}</div><div class="bx-grid">${prim.map(card).join("")}</div><p class="bx-more"><a href="/deals">Full list with details</a></p></section>
 <section class="bx-view" id="bx-v-secondaries"><div class="bx-hi"><h2 class="bx-h">Secondary rounds</h2><p>${SECO} Detailed financials open under an NDA.</p></div>${sec ? `<div class="bx-grid">${sec}</div>` : `<p>Nothing is on offer right now.</p>`}<p class="bx-more"><a href="/secondaries">What to know before you buy</a></p></section>
 <section class="bx-view" id="bx-v-how"><div class="bx-hi"><h2 class="bx-h">How a round works</h2></div>${FILM}<div class="bx-card"><ol class="bx-steps">${STEPS.map(([a, b], i) => `<li><i>${i + 1}</i><p><b>${a}</b><span>${b}</span></p></li>`).join("")}</ol></div><h2 class="bx-sub">What we look for</h2><ul class="bx-five">${LOOK.map(([a, b, c]) => `<li>${ic(a)}<b>${b}</b><span>${c}</span></li>`).join("")}</ul><h2 class="bx-sub">Not another unlisted-share platform</h2><div class="bx-vs"><div class="bx-x"><h3>Unlisted platforms</h3><ul><li>The same forty names</li><li>Price set by the seller</li><li>A forwarded PDF</li><li>Questions lost in a chat</li></ul></div><div class="bx-y"><h3>Before the Bell</h3><ul><li>Found by us</li><li>Below listed peers</li><li>Checked on site</li><li>Answers in writing</li></ul></div></div><p class="bx-more"><a href="/how-it-works">How it works in detail</a></p></section>
@@ -88,6 +90,7 @@ ${sheets}<dialog id="bx-sheet" aria-label="Deal"></dialog><dialog id="bx-vid" ar
 
 /** The dark "target listing" panel on a company's page: one bell a month in the last year, a line before that. */
 export function countdownHtml(d: Deal, now = new Date()) {
+  if (!onPrimary(d)) return "";
   const key = listingKey(d);
   if (!key) return `<div class="ax-count"><span>Target listing</span><strong>To be set</strong></div>`;
   const n = monthsAway(key, now), m = Number(key.split("-")[1]) - 1;

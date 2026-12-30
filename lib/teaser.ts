@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/site";
+import { onPrimary } from "@/lib/board";
 
 type TeaserDeal = { slug: string; title: string; category: string; headline: string; listingLabel: string; score: number | null; company: string };
 
@@ -11,7 +12,7 @@ export function teaser(d: TeaserDeal, refCode?: string | null) {
   const lines = [
     `A pre-IPO company on Before the Bell: ${d.title} (${d.category}).`,
     d.headline,
-    `Target listing: ${d.listingLabel}.`,
+    ...(onPrimary(d) ? [`Target listing: ${d.listingLabel}.`] : []),
     `The company's name, round and pitch deck open to approved investors: ${url}`,
   ];
   let text = lines.filter(Boolean).join("\n\n");

@@ -66,7 +66,7 @@ nav.ax-nav.appbar.ax-nav{background:#fff;box-shadow:0 0 0 1px #0b173014}
 .sx-about{background:#fff;color:#0b1730;box-shadow:0 0 0 1px #0b17300f,0 1px 2px #0b17300a,0 14px 34px -18px #0b173038}
 .sx-about h2{color:#0b1730}
 .sx-about p{color:#46516d}
-.sx-about dl>div{background:#f1f3f8}
+.sx-about dl>div{border-top-color:#0b17301a}
 .sx-about dt{color:#6b7590}
 .sx-about dd{color:#0b1730}
 .sx-about .sx-list b{color:#0b1730}
@@ -129,3 +129,6 @@ nav.ax-nav.appbar.ax-nav{background:#fff;box-shadow:0 0 0 1px #0b173014}
 .bx .bx-fc .ask{color:#0b1730}
 .bx .fc-pic img.chip{box-shadow:0 0 0 1px #0b17301f}
 .bx .bx-deal.bx-fc:hover{box-shadow:0 0 0 1px #0b17300f,0 34px 60px -26px #0b173066}
+.uh h1{color:#fff}
+.uh-sub{color:#c9d3ea}
+.uh-ind{color:#aab6d3}

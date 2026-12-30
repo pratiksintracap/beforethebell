@@ -30,6 +30,13 @@ export const logoFigure = (x: { id: string; name: string; logo?: string | null; 
 
 const attr = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 /** The small picture on a fact card: the company's logo as a badge, the desk's uploaded picture, or the 3D piece. */
+/** Two letters for a company without a logo: "Rebel Foods" gives RF, "OneCard" gives ON. */
+export const initials = (name: string) => {
+  const w = name.replace(/\(.*?\)/g, " ").split(/[^A-Za-z0-9]+/).filter(Boolean);
+  return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 2)).toUpperCase();
+};
+/** A letter plate for a company whose logo the desk has not uploaded yet: dark metal with gold initials, never a borrowed picture. */
+export const monoHtml = (name: string) => `<span class="fc-pic"><span class="mono" aria-hidden="true">${initials(name)}</span></span>`;
 export const chipHtml = (src: string, name: string, bare = false) => `<span class="fc-pic"><img class="${bare ? "bare" : "chip"}" src="${src}" alt="${attr(name)} logo" loading="lazy" decoding="async"></span>`;
 export const dealPic = (d: { art?: string | null; title: string; company: string; logo?: string | null }) =>
   (d.logo ? chipHtml(d.logo, d.company) : d.art?.startsWith("<img") ? `<span class="fc-pic up">${d.art}</span>` : objHtml(objFor(d.title), "fc-pic"));

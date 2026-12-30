@@ -47,8 +47,9 @@ export function scoreHtml(_d: Pick<Deal, "score">) {
 const SAVE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.5L5 17z"></path></svg>';
 
 const boardOf = (d: Deal) => boardLabel(d.board)?.replace("Board", "board") ?? "To be set";
-const facts = (d: Deal) => `<div class="fc-f"><span><i>Round</i>${esc(d.category)}</span><span><i>Lists on</i>${esc(boardOf(d))}</span></div>`;
-const when = (d: Deal) => `<p class="fc-when"><i>Target listing</i><em>${esc((d.listingMonth || /20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set").replace("September", "Sept"))}</em></p>`;
+// A sale of existing shares shows no board and no target listing: the desk does not comment on when such a company lists (Pratik, 30 Dec 2026).
+const facts = (d: Deal) => `<div class="fc-f"><span><i>Round</i>${esc(d.category)}</span>${onPrimary(d) ? `<span><i>Lists on</i>${esc(boardOf(d))}</span>` : ""}</div>`;
+const when = (d: Deal) => !onPrimary(d) ? "" : `<p class="fc-when"><i>Target listing</i><em>${esc((d.listingMonth || /20\d\d/.test(d.listingLabel) ? d.listingLabel : "To be set").replace("September", "Sept"))}</em></p>`;
 
 /** A fact-led card: status, a small picture, the name, then round, board and target listing. */
 export function cardHtml(d: Deal, i: number, signed: boolean, approved = false) {

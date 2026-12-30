@@ -42,6 +42,12 @@ export function orgLd() {
   };
 }
 
+/** A list of pages, for a page that is itself a list (the price board). */
+export function itemListLd(name: string, items: [string, string][]) {
+  return { "@context": "https://schema.org", "@type": "ItemList", name, numberOfItems: items.length,
+    itemListElement: items.map(([n, path], i) => ({ "@type": "ListItem", position: i + 1, name: n, url: abs(path) })) };
+}
+
 export function crumbsLd(items: [string, string][]) {
   return { "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(path) })) };

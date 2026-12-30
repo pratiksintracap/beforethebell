@@ -1,4 +1,5 @@
 import "server-only";
+import { onPrimary } from "@/lib/board";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { cachedPublic } from "@/lib/cache";
@@ -89,7 +90,8 @@ export function trackerCounts(d: Deal) {
 /** What ud.js needs for the shortlist and compare (public, anonymised fields only). */
 export function publicData(list: Deal[]) {
   return list.map((d) => ({ slug: d.slug, sector: d.title, category: d.category,
-    listing: d.listingMonth ? `${d.listingLabel} (target)` : d.listingLabel, status: d.status }));
+    // No listing date for a sale of existing shares: the desk does not comment on it.
+    listing: !onPrimary(d) ? "" : d.listingMonth ? `${d.listingLabel} (target)` : d.listingLabel, status: d.status }));
 }
 
 /** Whether this visitor sees company names and round terms (registered and, if required, approved). */

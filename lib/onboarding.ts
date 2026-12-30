@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gt, inArray, lte, notInArray, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { onPrimary } from "@/lib/board";
 import { articles, deals, emailQueue, interests, ndas, offices, users } from "@/db/schema";
 import { E, emailReady, layout, sendRaw } from "@/lib/email";
 import { getSettings } from "@/lib/settings";
@@ -20,7 +21,7 @@ type Step = { key: string; anchor: "register" | "approved"; days: number; name: 
   subject: (c: Ctx) => string; preheader: (c: Ctx) => string; body: (c: Ctx) => string; skip?: (c: Ctx) => string | null; signature?: string };
 
 const first = (c: Ctx) => c.user.name.split(" ")[0];
-const dealList = (list: Ctx["deals"]) => list.map((d) => E.deal(d.title, `${d.category} · target listing ${d.listingLabel}`, null, `/deals/${d.slug}`)).join("");
+const dealList = (list: Ctx["deals"]) => list.map((d) => E.deal(d.title, onPrimary(d) ? `${d.category} · target listing ${d.listingLabel}` : d.category, null, `/deals/${d.slug}`)).join("");
 
 export const SERIES: Step[] = [
   { key: "welcome", anchor: "register", days: 0, name: "Welcome", purpose: "Confirms the registration and says what happens next",

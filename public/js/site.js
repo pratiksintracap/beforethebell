@@ -76,7 +76,7 @@
         var li = document.createElement("li");
         li.innerHTML = '<a class="s" href="/deals/' + s + '"></a><span class="f"></span><button type="button" class="iconbtn" data-unsave="' + s + '" aria-label="Remove">×</button>';
         li.querySelector(".s").textContent = d.sector;
-        li.querySelector(".f").textContent = d.category + " · " + d.listing;
+        li.querySelector(".f").textContent = d.category + (d.listing ? " · " + d.listing : "");
         list.appendChild(li);
       });
       $$("a.s", list).forEach(fixHref);
@@ -117,7 +117,7 @@
     if (!dlg || !btn || !body) return;
     var ROWS = [
       ["Structure", function (d) { return d.category; }],
-      ["Target listing", function (d) { return d.listing; }],
+      ["Target listing", function (d) { return d.listing || "—"; }],
       ["Status", function (d) { return d.status; }]
     ];
     btn.addEventListener("click", function () {

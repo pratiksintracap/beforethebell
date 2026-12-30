@@ -4,7 +4,7 @@ import { cachedPublic } from "@/lib/cache";
 import { getDb } from "@/lib/db";
 import { settings } from "@/db/schema";
 import { esc } from "@/lib/render";
-import { chipHtml, objById, objHtml } from "@/lib/obj3d";
+import { initials } from "@/lib/obj3d";
 
 // Secondaries: existing shares in well-known unlisted companies, on /secondaries and the home page. The company's name is open to
 // everyone (Pratik, 26 Dec 2026); MIS and detailed financials go out only under an NDA. The names live in the database
@@ -13,13 +13,34 @@ import { chipHtml, objById, objHtml } from "@/lib/obj3d";
 // An indicative price and a lot size show only when the desk sets them (setting "secondary_terms"); none is set in code.
 // What a page says about the company comes from public news only (setting "secondary_facts"); none of that is in code either.
 // Never add the seller or a fee here.
-type Item = { id: string; title: string; sector: string };
+// `own` marks the five that have a 3D piece of their own (used on the home rail); elsewhere a name shows its logo, or a letter plate until the desk uploads one.
+// `group` is the filter a name sits under on the price board.
+type Item = { id: string; title: string; sector: string; group: string; own?: boolean };
+export const GROUPS: [string, string][] = [["consumer", "Consumer brands"], ["food", "Food"], ["fintech", "Fintech"], ["software", "Software and media"], ["logistics", "Logistics and mobility"], ["health", "Health and education"]];
 const ITEMS: Item[] = [
-  { id: "milk", title: "Milk and groceries at the door", sector: "Consumer · daily subscription" },
-  { id: "ring", title: "Everyday fine jewellery", sector: "Consumer · stores and online" },
-  { id: "food", title: "Restaurant and kitchen brands", sector: "Food · delivery and outlets" },
-  { id: "case", title: "Travel luggage", sector: "Consumer · stores and online" },
-  { id: "pet", title: "Pet care", sector: "Consumer · app and clinics" },
+  { id: "milk", title: "Milk and groceries at the door", sector: "Consumer · daily subscription", group: "consumer", own: true },
+  { id: "ring", title: "Everyday fine jewellery", sector: "Consumer · stores and online", group: "consumer", own: true },
+  { id: "food", title: "Restaurant and kitchen brands", sector: "Food · delivery and outlets", group: "food", own: true },
+  { id: "case", title: "Travel luggage", sector: "Consumer · stores and online", group: "consumer", own: true },
+  { id: "pet", title: "Pet care", sector: "Consumer · app and clinics", group: "consumer", own: true },
+  { id: "kitchen", title: "Cloud kitchen brands", sector: "Food · delivery", group: "food" },
+  { id: "card", title: "Mobile-first credit card", sector: "Fintech · cards", group: "fintech" },
+  { id: "neo", title: "Banking app", sector: "Fintech · accounts and cards", group: "fintech" },
+  { id: "sleep", title: "Mattresses and chairs", sector: "Consumer · stores and online", group: "consumer" },
+  { id: "well", title: "Health and wellness brands", sector: "Consumer · online", group: "consumer" },
+  { id: "brands", title: "House of online brands", sector: "Consumer · brands", group: "consumer" },
+  { id: "stay", title: "Managed student and co-living housing", sector: "Housing · managed", group: "health" },
+  { id: "kirana", title: "Wholesale groceries for kirana shops", sector: "B2B · marketplace", group: "logistics" },
+  { id: "cloud", title: "Cloud calling for businesses", sector: "Software · customer contact", group: "software" },
+  { id: "story", title: "Stories and audio in Indian languages", sector: "Consumer internet · media", group: "software" },
+  { id: "wear", title: "Men's innerwear and apparel", sector: "Consumer · online and stores", group: "consumer" },
+  { id: "campus", title: "Career-focused higher education", sector: "Education · campuses", group: "health" },
+  { id: "rural", title: "Loans for rural households", sector: "Fintech · lending", group: "fintech" },
+  { id: "parcel", title: "Delivery and logistics network", sector: "Logistics · B2B", group: "logistics" },
+  { id: "pharma", title: "Generic medicine pharmacies", sector: "Healthcare · stores and app", group: "health" },
+  { id: "cycle", title: "Bicycles and e-cycles", sector: "Consumer · stores and online", group: "consumer" },
+  { id: "water", title: "Water purifiers on subscription", sector: "Consumer · subscription", group: "consumer" },
+  { id: "bus", title: "Office commute by bus", sector: "Mobility · app", group: "logistics" },
 ];
 export const SECONDARY_IDS = ITEMS.map((x) => x.id);
 
@@ -85,21 +106,43 @@ export async function listSecondaries() {
 }
 export type Secondary = Awaited<ReturnType<typeof listSecondaries>>[number];
 
-export const KNOW = [["Growing, not yet profitable", "Most of these companies still make a loss."], ["No listing date", "None has given us a target date, so plan to hold for longer."], ["The company may need to agree", "Some can refuse a transfer or buy the shares first."]];
+export const KNOW = [["Growing, not yet profitable", "Most of these companies still make a loss."], ["You may hold for years", "There may be no easy way to sell these shares for a long time."], ["The company may need to agree", "Some can refuse a transfer or buy the shares first."]];
 
 export const SECONDARY_NOTE = "Before the Bell is not a stock exchange or a trading platform, and is not registered with SEBI. An enquiry is not an order, and nothing here is an offer or advice. Names and logos belong to their companies, which have not endorsed or arranged these sales.";
 
-/** The two facts on a card: the indicative price and lot when the desk has set them, otherwise the round and the listing. */
-export const factsHtml = (x: Secondary) => (x.price
-  ? `<div class="fc-f"><span><i>Indicative price</i>₹${esc(x.price)}</span><span><i>${x.lot ? "Lot" : "Listing"}</i>${x.lot ? esc(x.lot) : "No date yet"}</span></div>`
-  : `<div class="fc-f"><span><i>Round</i>Secondary</span><span><i>Listing</i>No date yet</span></div>`);
+const CHEV = `<svg class="ub-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-/** The cards on /secondaries, in one shelf: `lead` holds the rounds with a listing date, then the other companies. Each card opens the name's own page, where anyone can send an enquiry. */
-export function secondariesHtml(list: Secondary[], lead = "") {
-  if (!list.length && !lead) return "";
-  const cards = list.map((x) => `<article class="card ax-deal ax-fc ax-sec"><div class="fc-top"><span class="fc-tags"><small class="fc-st">Existing shares</small></span>${x.logo ? chipHtml(x.logo, x.name, x.dark) : objHtml(objById(x.id), "fc-pic")}</div><h3><a href="/secondaries/${x.slug}">${esc(x.name)}</a></h3><p class="fc-sub">${esc(x.title)}<br>${esc(x.sector)}</p>${factsHtml(x)}<div class="acts"><a class="btn primary" href="/secondaries/${x.slug}#enquire">Ask for details</a></div></article>`).join("");
-  return `<section class="sec tight" id="secondaries"><div class="wrap"><div class="shelf">${lead}${cards}</div>${list.length ? `<div class="ax-know"><h3>Before you buy shares with no listing date</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div><p class="fine">${SECONDARY_NOTE}</p>` : ""}</div></section>`;
+/** A name's small plate: its own logo when the desk has uploaded one, otherwise dark metal with gold initials. */
+export const plateHtml = (x: Secondary) => (x.logo
+  ? `<span class="ub-pl${x.dark ? " dk" : ""}"><img src="${x.logo}" alt="" loading="lazy" decoding="async"></span>`
+  : `<span class="ub-pl mo" aria-hidden="true">${initials(x.name)}</span>`);
+
+/** The tape across the top of /secondaries: every priced name with its indicative price, moving slowly. The list is written
+ *  twice so the loop has no seam; the copy is hidden from screen readers and from the keyboard. */
+export function tapeHtml(list: Secondary[]) {
+  const priced = list.filter((x) => x.price);
+  if (priced.length < 4) return "";
+  const run = (copy: boolean) => `<ul${copy ? ' aria-hidden="true"' : ""}>${priced.map((x) => `<li><a href="/secondaries/${x.slug}"${copy ? ' tabindex="-1"' : ""}>${esc(x.name)}<b>₹${esc(x.price)}</b></a></li>`).join("")}</ul>`;
+  return `<div class="ub-tape" role="group" aria-label="Indicative prices"><div class="ub-run" style="--n:${priced.length}">${run(false)}${run(true)}</div></div>`;
 }
+
+/** A sale of existing shares that the desk runs as a deal (it has a page under /deals), shown as a row on the same board. */
+export type BoardRound = { slug: string; name: string; sub: string; logo?: string | null };
+
+/** The price board on /secondaries: one row a name, with what the company does and its indicative price. Each row opens the
+ *  name's own page. The search box and the filter above it (components/BoardFilter) hide rows by data-n and data-g.
+ *  Nothing on the board says when a company may list: the desk does not comment on that (Pratik, 30 Dec 2026). */
+export function boardHtml(list: Secondary[], rounds: BoardRound[] = []) {
+  if (!list.length && !rounds.length) return "";
+  const asOf = list.find((x) => x.asOf)?.asOf ?? "";
+  const row = (o: { href: string; g: string; name: string; sub: string; plate: string; price?: string }) => `<li data-g="${o.g}" data-n="${esc(`${o.name} ${o.sub}`.toLowerCase())}"><a href="${o.href}" aria-label="${esc(o.name)} unlisted shares, ${o.price ? `₹${esc(o.price)} a share` : "price on request"}">${o.plate}<span class="ub-n"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></span><span class="ub-p">${o.price ? `<b>₹${esc(o.price)}</b><small>a share</small>` : `<b class="rq">On request</b>`}</span>${CHEV}</a></li>`;
+  const rows = rounds.map((r) => row({ href: `/deals/${r.slug}`, g: "", name: r.name, sub: r.sub, plate: r.logo ? `<span class="ub-pl"><img src="${esc(r.logo)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="ub-pl mo" aria-hidden="true">${initials(r.name)}</span>` })).join("")
+    + list.map((x) => row({ href: `/secondaries/${x.slug}`, g: x.group, name: x.name, sub: x.title, plate: plateHtml(x), price: x.price })).join("");
+  return `<div class="ub-board" id="board"><div class="ub-hd"><span>Company</span><span>Indicative price${asOf ? `, ${esc(asOf)}` : ""}</span></div><ol class="ub" id="ub-rows">${rows}</ol><p class="ub-none" id="ub-none" hidden>No company here matches that. <a href="#ask">Ask the desk for it</a>.</p></div><p class="fine ub-fine">Indicative prices are not quotes. The final price is agreed for each sale.</p>`;
+}
+
+/** How a purchase runs, in the order it happens, and what to know first. */
+export const stepsHtml = () => `<section class="sec tight"><div class="wrap"><h2 class="pl-h">How a purchase works</h2><ol class="ub-steps"><li><b>Send an enquiry</b>Pick a company and say how much you want to buy. It is not an order.</li><li><b>The desk calls you</b>Within two working days, with what is available and the price. Detailed financials come after you sign an NDA.</li><li><b>Sign and take the shares</b>The sale is done under a share purchase agreement and the shares are transferred into your name.</li></ol><div class="ax-know"><h3>Before you buy</h3><ul>${KNOW.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div><p class="fine">${SECONDARY_NOTE}</p></div></section>`;
 
 /** A short row of links to every name's page, for the foot of articles and guides: it helps a reader, and it tells a search
  *  engine these pages exist. Empty when no name is on show. */

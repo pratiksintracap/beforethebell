@@ -1,6 +1,7 @@
 import "server-only";
 import { layout, E, esc, SIGNATURE } from "@/lib/email";
 import { SITE_URL, DESK_EMAIL } from "@/lib/site";
+import { onPrimary } from "@/lib/board";
 
 /** The personal invitation an investor gets from the desk: written as a letter from the person inviting them,
  *  not a system notice. The link registers them already approved. */
@@ -40,7 +41,7 @@ export function inviteFollowUpEmail(o: { name?: string | null; officeName?: stri
       <div style="font:600 11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b7590">On the desk now</div>
       <div style="font-weight:700;font-size:16px;margin:4px 0">${esc(d.title)}</div>
       ${d.headline ? `<div style="color:#3b4663">${esc(d.headline)}</div>` : ""}
-      <div style="color:#6b7590;margin-top:6px">${esc(d.category)} · target listing ${esc(/20\d\d/.test(d.listingLabel) ? d.listingLabel : "to be set")}</div>
+      <div style="color:#6b7590;margin-top:6px">${esc(d.category)}${onPrimary(d) ? ` · target listing ${esc(/20\d\d/.test(d.listingLabel) ? d.listingLabel : "to be set")}` : ""}</div>
     </td></tr></table>` : "";
   const body =
     E.p(`Dear ${esc(first || "Investor")},`) +
