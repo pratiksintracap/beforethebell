@@ -23,12 +23,12 @@ export default async function Secondaries() {
   const rounds = all.filter(onSecondary), coming = upcoming.filter(onSecondary);
   const canSee = await canSeeNames(user);
   const total = names.length + rounds.length;
-  const asRows = rounds.map((d) => { const open = canSee || !!d.nameOpen; return { slug: d.slug, name: open ? d.company : d.title, sub: open ? d.title : d.category, logo: open ? d.logo : null }; });
+  const asRows = rounds.map((d) => { const open = canSee || !!d.nameOpen; return { slug: d.slug, name: open ? d.company.replace(/\s+(Pvt\.?\s+)?(Ltd|Limited)\.?$/i, "") : d.title, sub: open ? d.title : d.category, logo: open ? d.logo : null }; });
   const groups = GROUPS.filter(([id]) => names.some((x) => x.group === id));
   return (
     <main className="axp ubp">
       <div className="wrap phead"><h1>Unlisted shares</h1>
-        <p>{total > 1 ? `Existing shares in ${total} private Indian companies, bought from people who already hold them.` : "Existing shares, bought from someone who holds them."} Detailed financials open under an NDA.</p></div>
+        <p>{total > 1 ? `Existing shares in ${total} unlisted Indian companies, bought from people who already hold them.` : "Existing shares, bought from someone who holds them."} Detailed financials open under an NDA.</p></div>
       {total > 0 && <div className="wrap ub-wrap">
         <div dangerouslySetInnerHTML={{ __html: tapeHtml(names) }} />
         {total > 5 && <BoardFilter groups={groups} total={total} />}
