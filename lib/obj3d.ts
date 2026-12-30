@@ -30,7 +30,7 @@ export const logoFigure = (x: { id: string; name: string; logo?: string | null; 
 
 const attr = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 /** The small picture on a fact card: the company's logo as a badge, the desk's uploaded picture, or the 3D piece. */
-/** Two letters for a company without a logo: "Rebel Foods" gives RF, "OneCard" gives ON. */
+/** Two letters for a company without a logo: the first letters of its first two words, or the first two letters of a single word. */
 export const initials = (name: string) => {
   const w = name.replace(/\(.*?\)/g, " ").split(/[^A-Za-z0-9]+/).filter(Boolean);
   return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 2)).toUpperCase();
