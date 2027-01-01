@@ -3,13 +3,14 @@ import { listArticles } from "@/lib/articles";
 import { listDeals } from "@/lib/deals";
 import { SITE_URL } from "@/lib/site";
 import { INVESTOR_GUIDES } from "@/lib/investor-guides";
+import { listSecondaries } from "@/lib/secondaries";
 
 // llms.txt: a plain summary of the site for AI search assistants (ChatGPT, Perplexity, Gemini, Claude),
 // so they describe the desk accurately and link to the right pages. Public, anonymised information only.
 export const revalidate = 3600;
 
 export async function GET() {
-  const [deals, arts] = await Promise.all([listDeals(), listArticles(30)]);
+  const [deals, arts, names] = await Promise.all([listDeals(), listArticles(30), listSecondaries()]);
   const live = deals.filter((d) => d.published);
   const lines = [
     "# Before the Bell",
@@ -21,6 +22,7 @@ export async function GET() {
     "## Key pages",
     `- [Pre-IPO investing in India: a guide](${SITE_URL}/pre-ipo-investing): primary vs secondary rounds, who can invest, lock-in, tax, what to check, risks`,
     ...INVESTOR_GUIDES.map((g) => `- [${g.title}](${SITE_URL}/pre-ipo-investing/${g.slug}): ${g.desc}`),
+    `- [Unlisted shares price list](${SITE_URL}/secondaries): indicative prices for unlisted shares the desk can source, with a page for each company`,
     `- [Sell your pre-IPO shares](${SITE_URL}/sell): for holders of unlisted shares who want to sell before the listing`,
     `- [Partner with the desk](${SITE_URL}/partners): for wealth managers, RIAs, CAs and family-office advisers`,
     `- [How it works](${SITE_URL}/how-it-works): from registration to allotment, and an FAQ`,
@@ -30,6 +32,12 @@ export async function GET() {
     `- [Register](${SITE_URL}/register): investor registration`,
     `- [Articles](${SITE_URL}/articles): notes on Indian IPOs, pre-IPO rounds and markets ([RSS](${SITE_URL}/articles/feed.xml))`,
     "",
+    ...(names.length ? [
+      "## Unlisted shares: indicative prices",
+      `Existing shares in unlisted Indian companies, bought from current holders. Prices are indicative, not quotes. Full list: ${SITE_URL}/secondaries`,
+      ...names.map((x) => `- [${x.name} unlisted shares](${SITE_URL}/secondaries/${x.slug}): ${x.title}. ${x.price ? `Indicative price ₹${x.price} a share${x.asOf ? ` (${x.asOf})` : ""}` : "Price on request"}`),
+      "",
+    ] : []),
     "## Current deal overviews (anonymised)",
     ...live.map((d) => `- [${publicTitle(d)}](${SITE_URL}/deals/${d.slug}): ${d.category}, ${d.stage}`),
     "",

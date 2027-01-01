@@ -167,6 +167,71 @@ export const INVESTOR_GUIDES: Guide[] = [
     ],
   },
   {
+    slug: "buy-unlisted-shares",
+    title: "How to buy unlisted shares in India: steps, checks and costs",
+    short: "Buying unlisted shares",
+    desc: "How to buy unlisted shares in India: where the shares come from, what to check before you pay, how the price is set, the demat transfer and stamp duty, and what happens after you buy.",
+    lede: "Where the shares come from, what to check before you pay, how the transfer works, and what you can and cannot do afterwards.",
+    updated: "2027-01-01",
+    body: `
+<p>Shares of a company that is not on NSE or BSE cannot be bought through a trading app. There is no exchange and no order book. You buy them privately, from someone who already holds them, and the shares move into your demat account by an off-market transfer. The steps are simple; the care is in the checks before you pay.</p>
+
+<h2>1. Where the shares come from</h2>
+<ul>
+<li><b>Employees</b> who have exercised stock options and want cash before a listing.</li>
+<li><b>Early investors</b>, such as angels and seed funds, selling part of a holding.</li>
+<li><b>Funds and lenders</b> that hold equity and are exiting a position.</li>
+</ul>
+<p>Most buyers do not find these sellers themselves. They go through an intermediary or a desk that knows who is selling, at what price and in what quantity.</p>
+
+<h2>2. What to check before you pay</h2>
+<ul>
+<li><b>The shares are in demat</b> and have an ISIN. Avoid paper certificates.</li>
+<li><b>The seller owns them.</b> Ask for a recent demat holding statement showing the company's ISIN and the quantity.</li>
+<li><b>The class of share.</b> Equity shares and preference shares (often CCPS in venture-backed companies) carry different rights. Know which you are buying.</li>
+<li><b>Transfer restrictions.</b> A private limited company's articles, and any shareholders' agreement, can give existing shareholders a right of first refusal or require board consent. Ask whether a waiver or consent is needed and who will get it.</li>
+<li><b>The company's numbers.</b> Read the latest audited accounts. Many well-known unlisted companies are still making losses.</li>
+<li><b>The price against the last funding round.</b> Ask what valuation the asking price implies and how that compares with the most recent round.</li>
+<li><b>Who you are paying.</b> Pay by bank transfer to the seller or the named intermediary, against a written deal note or agreement. Never in cash.</li>
+</ul>
+
+<h2>3. How the price is set</h2>
+<p>There is no official price for an unlisted share. Prices shown on websites, including ours, are indicative: they tell you roughly where sellers are, not what a deal will close at. The final price is negotiated for each sale, usually against the last funding round, the company's latest results and listed peers, and it moves with how many shares are on offer.</p>
+
+<h2>4. How the purchase runs</h2>
+<ul>
+<li>You agree the quantity and the price, and sign a <b>deal note or a share purchase agreement</b>.</li>
+<li>Where the company's consent or a waiver of first refusal is needed, it is obtained before the transfer.</li>
+<li>You pay by bank transfer.</li>
+<li>The seller gives a delivery instruction and the shares move to your demat account by an <b>off-market transfer</b>. Stamp duty of 0.015% is collected by the depository.</li>
+<li>The shares then show in your demat account under the company's ISIN. You do not need a separate demat account for unlisted shares.</li>
+</ul>
+
+<h2>5. After you buy</h2>
+<ul>
+<li><b>There is no daily price.</b> You will not see a live quote in your demat account.</li>
+<li><b>You can sell only if you find a buyer.</b> See <a href="/pre-ipo-investing/sell-pre-ipo-shares">how to sell unlisted shares</a>.</li>
+<li><b>If the company lists, a lock-in applies</b> to shares bought before the IPO. See <a href="/pre-ipo-investing/lock-in-after-ipo">the lock-in after a listing</a>.</li>
+<li><b>Tax differs from listed shares.</b> See <a href="/pre-ipo-investing/tax-on-pre-ipo-shares">how unlisted shares are taxed</a>.</li>
+</ul>
+
+<h2>6. The risks</h2>
+<ul>
+<li><b>You may not be able to sell</b> for years, or at all.</li>
+<li><b>You know less than the insiders.</b> Unlisted companies publish far less than listed ones, and detailed financials usually come only under an NDA.</li>
+<li><b>The price can fall.</b> A later funding round can be done at a lower valuation than the one you paid.</li>
+<li><b>The transfer can be refused</b> where the articles allow it.</li>
+</ul>
+<p>Before the Bell shows indicative prices for the unlisted shares its desk can source on its <a href="/secondaries">price list</a>, with a page for each company.</p>
+`,
+    faq: [
+      ["Is it legal to buy unlisted shares in India?", "Yes. Shares of an unlisted company can be bought and sold privately between a buyer and a seller, subject to the company's articles and any shareholders' agreement. There is no exchange; the shares move by an off-market demat transfer."],
+      ["Do I need a separate demat account for unlisted shares?", "No. Unlisted shares in demat form are credited to your existing demat account, under the company's own ISIN."],
+      ["How is the price of an unlisted share decided?", "By negotiation for each sale, usually against the last funding round, the company's latest results and listed peers. Prices shown on websites are indicative, not quotes."],
+      ["Can I sell unlisted shares whenever I want?", "Only if you find a buyer. There is no exchange for unlisted shares, and if the company lists, shares bought before the IPO are locked in for a period after listing."],
+    ],
+  },
+  {
     slug: "sell-pre-ipo-shares",
     title: "How to sell pre-IPO or unlisted shares before the IPO",
     short: "Selling before the IPO",

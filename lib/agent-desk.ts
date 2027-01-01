@@ -724,6 +724,23 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
     return ({ ok: true, logos: map, mime: got?.mime, bytes: got?.bytes });
   }
+  // { action: "indexnow", paths?: ["/secondaries", …] } — tells Bing and the other IndexNow search engines that pages have
+  // changed, so they are crawled soon. With no paths it sends the price board, every name's page and the guides.
+  // Google does not take IndexNow; it reads the sitemap.
+  if (b.action === "indexnow") {
+    const { listSecondaries } = await import("@/lib/secondaries");
+    const { INVESTOR_GUIDES } = await import("@/lib/investor-guides");
+    const { SITE_URL } = await import("@/lib/site");
+    const KEY = "d499b03ea0f067af14eecdb5d6c221a3"; // public/<KEY>.txt
+    const given = Array.isArray(b.paths) ? b.paths.map((p) => s(p, 200)).filter((p) => p.startsWith("/")) : [];
+    const paths = given.length ? given : ["/", "/secondaries", "/pre-ipo-investing", ...(await listSecondaries()).map((x) => `/secondaries/${x.slug}`), ...INVESTOR_GUIDES.map((g) => `/pre-ipo-investing/${g.slug}`)];
+    try {
+      const res = await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ host: new URL(SITE_URL).host, key: KEY, keyLocation: `${SITE_URL}/${KEY}.txt`, urlList: paths.slice(0, 500).map((p) => SITE_URL + p) }) });
+      await log(WHO, `Told search engines about ${paths.length} changed pages (IndexNow ${res.status})`);
+      return ({ ok: res.ok, status: res.status, sent: paths.length });
+    } catch (e) { return ({ error: `IndexNow did not answer: ${String(e).slice(0, 120)}` }); }
+  }
   // { action: "deal_logo", company, url } — the company's own logo, read once from its own website, in place of the 3D picture.
   // It shows only while the company's name is open to everyone. An empty url takes it off.
   if (b.action === "deal_logo") {

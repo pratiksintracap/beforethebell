@@ -11,13 +11,18 @@ import { SECONDARY_NOTE, listSecondaries, plateHtml, secondaryLinksHtml } from "
 // The title, the description and the questions are written the way people search: "<name> unlisted share price", "how to buy".
 type P = { params: Promise<{ slug: string }> };
 const find = async (slug: string) => (await listSecondaries()).find((x) => x.slug === slug);
+// One of the public facts the desk has loaded for a name, by its label: "Founders", "Investors include", "Revenue, FY26".
+const row = (x: { facts?: { rows: [string, string][] } | null }, label: RegExp) => x.facts?.rows.find(([l]) => label.test(l))?.[1] ?? "";
+const rowPair = (x: { facts?: { rows: [string, string][] } | null }, label: RegExp) => x.facts?.rows.find(([l]) => label.test(l));
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const x = await find((await params).slug);
   if (!x) return { title: "Not found", robots: { index: false, follow: false } };
   const title = x.price ? `${x.name} unlisted share price ₹${x.price}: buy or sell` : `${x.name} unlisted shares: buy or sell`;
-  const description = `${x.price ? `${x.name} unlisted share price: indicative ₹${x.price}${x.asOf ? ` (${x.asOf})` : ""}.` : `Existing shares in ${x.name}, an unlisted company.`} ${x.title}. Enquire with the desk to buy or sell. Financials under an NDA.`;
-  return pageMeta({ path: `/secondaries/${x.slug}`, title, description });
+  const aka = row(x, /^also known as/i);
+  const who = `${x.name}${aka ? ` (${aka})` : ""}`;
+  const description = `${x.price ? `${who} unlisted share price: indicative ₹${x.price}${x.asOf ? ` (${x.asOf})` : ""}.` : `Existing shares in ${who}, an unlisted company.`} ${x.title}. Enquire with the desk to buy or sell. Financials under an NDA.`;
+  return pageMeta({ path: `/secondaries/${x.slug}`, title, description, image: { url: `/secondaries/${x.slug}/opengraph-image`, width: 1200, height: 630, alt: `${x.name} unlisted shares` } });
 }
 
 export default async function SecondaryName({ params }: P) {
@@ -25,9 +30,24 @@ export default async function SecondaryName({ params }: P) {
   if (!x) notFound();
   const n = esc(x.name);
   const f = x.facts;
+  // The questions are the ones people type into a search box about an unlisted share. The answers about the company come
+  // only from the public facts the desk has loaded for it. Nothing here says when, or whether, the company will list.
+  const short = n.replace(/^The /, "");
+  const founded = row(x, /^founded$/i), founders = row(x, /^founders?$/i), investors = row(x, /^investors/i), based = row(x, /^(headquarters|based in)$/i);
+  const revenue = rowPair(x, /^revenue/i), round = rowPair(x, /^last reported/i), aka = row(x, /^also known as/i);
+  const period = revenue ? revenue[0].replace(/^revenue,?\s*/i, "") : "";
+  const opt = (q: string, a: string | false | null | undefined) => (a ? [[q, a] as [string, string]] : []);
   const qa: [string, string][] = [
-    ...(x.price ? [[`What is the ${n.replace(/^The /, "")} unlisted share price?`, `The indicative price on this desk is ₹${esc(x.price)} a share${x.asOf ? `, as of ${esc(x.asOf)}` : ""}. It is not a quote. The final price is agreed between the buyer and the seller.`] as [string, string]] : []),
-    [`How do I buy ${n} unlisted shares in India?`, `Send an enquiry from this page. The desk calls you within two working days, confirms what is available and shares what the seller has cleared. Detailed financials come after you sign an NDA. If you go ahead, the sale is done under a share purchase agreement and the shares are transferred into your name.`],
+    ...opt(`What is the ${short} unlisted share price?`, x.price && `The indicative price on this desk is ₹${esc(x.price)} a share${x.asOf ? `, as of ${esc(x.asOf)}` : ""}. It is not a quote. The final price is agreed between the buyer and the seller.`),
+    [`Is ${n} listed on NSE or BSE?`, `No. ${n} is an unlisted company, so its shares do not trade on NSE or BSE. Existing shares change hands privately, between a current holder and a buyer.`],
+    [`How do I buy ${n} unlisted shares in India?`, `Send an enquiry from this page. The desk calls you within two working days, confirms what is available and shares what the seller has cleared. Detailed financials come after you sign an NDA. If you go ahead, the sale is done under a share purchase agreement and the shares are transferred into your name. Our guide on <a href="/pre-ipo-investing/buy-unlisted-shares">how to buy unlisted shares</a> explains each step.`],
+    ...opt(`Is ${n} the same as ${esc(aka)}?`, aka && `Yes. ${n} and ${esc(aka)} are names for the same company.`),
+    ...opt(`Who founded ${n}?`, founders && `${n} was founded ${founded ? `in ${esc(founded)} ` : ""}by ${esc(founders)}.`),
+    ...opt(`Who are the investors in ${n}?`, investors && `Investors reported in the news include ${esc(investors)}.`),
+    ...opt(`What is ${n}'s revenue?`, revenue && `${period ? `For ${esc(period)}: ` : ""}${esc(revenue[1])}. This is from public news reports, not from the seller.`),
+    ...opt(`What was ${n}'s last funding round?`, round && `${esc(round[1])}.`),
+    ...opt(`Where is ${n} based?`, based && `${n} is based in ${esc(based)}.`),
+    [`How are gains on ${n} unlisted shares taxed?`, `They follow the rules for unlisted shares, which differ from listed shares. See <a href="/pre-ipo-investing/tax-on-pre-ipo-shares">how unlisted shares are taxed</a> and confirm with your CA.`],
     [`Is this an offer to sell ${n} shares?`, `No. This page tells you that existing shares in ${n} may be available from a current shareholder. An enquiry starts a conversation with the desk. It is not an order, and nothing here is an offer or advice.`],
     ["What will I see before I decide?", "The desk shares what the seller has cleared. MIS and detailed financials are shared only after you sign an NDA."],
     ["Can the company stop the purchase?", "It may. Some companies can refuse a transfer or have the right to buy the shares first."],
@@ -61,10 +81,10 @@ export default async function SecondaryName({ params }: P) {
             <li><b>The company may need to agree</b>Some can refuse a transfer or buy the shares first.</li>
             <li><b>Financials under an NDA</b>MIS and detailed financials are shared only after you sign one.</li>
           </ul></div>
-          <h2 className="sx-h">Questions</h2>
+          <h2 className="sx-h">Questions about {x.name} unlisted shares</h2>
           <div className="sx-faq" dangerouslySetInnerHTML={{ __html: faq }} />
           {more && <div className="sx-morewrap" dangerouslySetInnerHTML={{ __html: more }} />}
-          <p className="sx-read">Read next: <a href="/pre-ipo-investing/tax-on-pre-ipo-shares">how unlisted shares are taxed</a>, <a href="/pre-ipo-investing/lock-in-after-ipo">the lock-in after a listing</a> and <a href="/pre-ipo-investing/sell-pre-ipo-shares">how to sell unlisted shares</a>.</p>
+          <p className="sx-read">Read next: <a href="/pre-ipo-investing/buy-unlisted-shares">how to buy unlisted shares</a>, <a href="/pre-ipo-investing/tax-on-pre-ipo-shares">how unlisted shares are taxed</a>, <a href="/pre-ipo-investing/lock-in-after-ipo">the lock-in after a listing</a> and <a href="/pre-ipo-investing/sell-pre-ipo-shares">how to sell unlisted shares</a>.</p>
           <p className="fine">{SECONDARY_NOTE} Unlisted shares are hard to sell and can lose their entire value.</p>
         </div>
         <aside className="sx-side" id="enquire">
