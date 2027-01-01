@@ -7,15 +7,15 @@ import { canSeeNames, listDeals, listUpcoming } from "@/lib/deals";
 import { upcomingHtml } from "@/lib/render";
 import { GROUPS, boardHtml, listSecondaries, stepsHtml, tapeHtml } from "@/lib/secondaries";
 
-// /secondaries is a price board: every unlisted name on one screen, with a search box, and a row that opens the name's own page.
+// /secondaries is a board of indicative valuations: every unlisted name on one screen, with a search box, and a row that opens the name's own page.
 // A sale the desk runs as a deal is a row on the same board. Below the board, a short form for a company that is
 // not on it, then how a purchase works. Nothing here gives a listing date.
 const D = "Existing shares in Indian companies before they list, bought from a current shareholder. Detailed financials open under an NDA.";
 export async function generateMetadata(): Promise<Metadata> {
   const names = (await listSecondaries()).map((x) => x.name);
   if (names.length < 2) return pageMeta({ path: "/secondaries", title: "Secondary rounds: existing shares before the IPO", description: D });
-  return pageMeta({ path: "/secondaries", title: "Unlisted shares price list: buy or sell",
-    description: `Unlisted shares in ${names.length} Indian companies, with indicative prices: ${names.slice(0, 6).join(", ")} and more. Enquire to buy or sell. Detailed financials under an NDA.` });
+  return pageMeta({ path: "/secondaries", title: "Unlisted shares list with valuations: buy or sell",
+    description: `Unlisted shares in ${names.length} Indian companies, with indicative valuations: ${names.slice(0, 6).join(", ")} and more. Enquire to buy or sell. Detailed financials under an NDA.` });
 }
 
 export default async function Secondaries() {

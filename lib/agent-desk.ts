@@ -667,7 +667,8 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
     return ({ ok: true, shown: Object.keys(clean) });
   }
-  // { action: "secondary_terms", id: "milk", price?: "1,250", lot?: "100 shares", asOf?: "28 Dec 2026" } — the indicative price and lot the desk
+  // { action: "secondary_terms", id: "milk", val?: "8,268", price?: "1,250", lot?: "100 shares", asOf?: "28 Dec 2026" } — the indicative valuation
+  // (₹ crore, shown on the public pages), the price per share (kept for the desk, not shown) and the lot the desk
   // chooses to show on a name's card and page. Send the id alone to take them off. Never the seller.
   if (b.action === "secondary_terms") {
     const { SECONDARY_IDS, parseTerms } = await import("@/lib/secondaries");
@@ -677,8 +678,8 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     const db = await getDb();
     const [row] = await db.select().from(settings).where(eq(settings.key, "secondary_terms"));
     const map = parseTerms(row?.value);
-    const next = { price: s(b.price, 20), lot: s(b.lot, 30), asOf: s(b.asOf, 20) };
-    if (next.price || next.lot) map[id] = next; else delete map[id];
+    const next = { price: s(b.price, 20), val: s(b.val, 20), lot: s(b.lot, 30), asOf: s(b.asOf, 20) };
+    if (next.price || next.val || next.lot) map[id] = next; else delete map[id];
     const value = JSON.stringify(map);
     await db.insert(settings).values({ key: "secondary_terms", value }).onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
     await log(WHO, `${map[id] ? "Set" : "Removed"} the indicative terms on a secondary (${id})`);

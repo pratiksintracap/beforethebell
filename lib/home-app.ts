@@ -40,7 +40,7 @@ const LOOK = [
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const BELL = '<svg viewBox="0 0 40 42" aria-hidden="true"><path d="M20 2a3 3 0 0 0-3 3v1C10.5 7.5 7 13 7 19v9l-4 5v2h34v-2l-4-5v-9c0-6-3.5-11.5-10-13V5a3 3 0 0 0-3-3zM15 37a5 5 0 0 0 10 0z"/></svg>';
 
-export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { id: string; slug: string; logo?: string | null; dark?: boolean; own?: boolean; price?: string; name: string; title: string; sector: string }[] = [], now = new Date()) {
+export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], secondaries: { id: string; slug: string; logo?: string | null; dark?: boolean; own?: boolean; val?: string; name: string; title: string; sector: string }[] = [], now = new Date()) {
   const item = (d: Deal, open: boolean): Item => {
     const key = listingKey(d);
     return { d, key, open, when: key ? d.listingLabel.replace("September", "Sept") : "To be set" };
@@ -56,7 +56,7 @@ export function homeApp(published: Deal[], upcoming: Deal[], notes: Note[], seco
   const note = (n: Note) => `<a class="bx-note" href="${esc(n.href)}"${n.external ? ' target="_blank" rel="noopener"' : ""}><span>${esc(n.date)}</span>${esc(n.title)}</a>`;
 
   const prim = list.filter((x) => onPrimary(x.d)), second = list.filter((x) => onSecondary(x.d));
-  const nameCard = (x: (typeof secondaries)[number]) => `<a class="bx-deal bx-fc" href="/secondaries/${x.slug}"><span class="fc-top"><small class="fc-st">Existing shares</small>${x.logo ? chipHtml(x.logo, x.name, x.dark) : (x.own ? objHtml(objById(x.id), "fc-pic") : monoHtml(x.name))}</span><b>${esc(x.name)}</b><span class="fc-sub">${esc(x.title)}</span><span class="fc-f"><span><i>Indicative price</i>${x.price ? `₹${esc(x.price)} a share` : "On request"}</span></span><span class="fc-when ask">Ask for details${ARROW}</span></a>`;
+  const nameCard = (x: (typeof secondaries)[number]) => `<a class="bx-deal bx-fc" href="/secondaries/${x.slug}"><span class="fc-top"><small class="fc-st">Existing shares</small>${x.logo ? chipHtml(x.logo, x.name, x.dark) : (x.own ? objHtml(objById(x.id), "fc-pic") : monoHtml(x.name))}</span><b>${esc(x.name)}</b><span class="fc-sub">${esc(x.title)}</span><span class="fc-f"><span><i>Indicative valuation</i>${x.val ? `₹${esc(x.val)} Cr` : "On request"}</span></span><span class="fc-when ask">Ask for details${ARROW}</span></a>`;
   // The home rail shows the first eight names; the Secondary view below shows them all.
   const sec = second.map(card).join("") + secondaries.map(nameCard).join(""), secRail = second.map(card).join("") + secondaries.slice(0, 8).map(nameCard).join("");
   const rail = (id: string, title: string, sub: string, cards: string) => !cards ? "" : `<div class="bx-sect"><div class="bx-hd"><div><h2>${title}</h2><p>${sub}</p></div><a href="#${id}">See all${ARROW}</a></div><div class="bx-rail" tabindex="0" role="group" aria-label="${title}">${cards}</div></div>`;

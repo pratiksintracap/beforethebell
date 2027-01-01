@@ -16,7 +16,7 @@ test("indicative terms are read safely and trimmed", async () => {
   const { parseTerms } = await load();
   assert.deepEqual(parseTerms(""), {});
   assert.deepEqual(parseTerms("not json"), {});
-  assert.deepEqual(parseTerms('{"ring":{"price":" 1,250 ","lot":"100 shares","asOf":"28 Dec 2026","seller":"X"}}'), { ring: { price: "1,250", lot: "100 shares", asOf: "28 Dec 2026" } });
+  assert.deepEqual(parseTerms('{"ring":{"price":" 1,250 ","val":" 6,600 ","lot":"100 shares","asOf":"28 Dec 2026","seller":"X"}}'), { ring: { price: "1,250", val: "6,600", lot: "100 shares", asOf: "28 Dec 2026" } });
   assert.deepEqual(parseTerms('{"ring":"x","pet":null}'), {});
 });
 

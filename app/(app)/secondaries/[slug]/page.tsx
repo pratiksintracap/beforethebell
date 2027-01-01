@@ -18,10 +18,10 @@ const rowPair = (x: { facts?: { rows: [string, string][] } | null }, label: RegE
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const x = await find((await params).slug);
   if (!x) return { title: "Not found", robots: { index: false, follow: false } };
-  const title = x.price ? `${x.name} unlisted share price ₹${x.price}: buy or sell` : `${x.name} unlisted shares: buy or sell`;
+  const title = x.val ? `${x.name} unlisted shares: ₹${x.val} Cr valuation, buy or sell` : `${x.name} unlisted shares: buy or sell`;
   const aka = row(x, /^also known as/i);
   const who = `${x.name}${aka ? ` (${aka})` : ""}`;
-  const description = `${x.price ? `${who} unlisted share price: indicative ₹${x.price}${x.asOf ? ` (${x.asOf})` : ""}.` : `Existing shares in ${who}, an unlisted company.`} ${x.title}. Enquire with the desk to buy or sell. Financials under an NDA.`;
+  const description = `${x.val ? `${who} unlisted shares: indicative valuation ₹${x.val} Cr${x.asOf ? ` (${x.asOf})` : ""}. Price per share on enquiry.` : `Existing shares in ${who}, an unlisted company.`} ${x.title}. Enquire with the desk to buy or sell. Financials under an NDA.`;
   return pageMeta({ path: `/secondaries/${x.slug}`, title, description, image: { url: `/secondaries/${x.slug}/opengraph-image`, width: 1200, height: 630, alt: `${x.name} unlisted shares` } });
 }
 
@@ -38,7 +38,7 @@ export default async function SecondaryName({ params }: P) {
   const period = revenue ? revenue[0].replace(/^revenue,?\s*/i, "") : "";
   const opt = (q: string, a: string | false | null | undefined) => (a ? [[q, a] as [string, string]] : []);
   const qa: [string, string][] = [
-    ...opt(`What is the ${short} unlisted share price?`, x.price && `The indicative price on this desk is ₹${esc(x.price)} a share${x.asOf ? `, as of ${esc(x.asOf)}` : ""}. It is not a quote. The final price is agreed between the buyer and the seller.`),
+    ...opt(`What is the ${short} unlisted share price?`, x.val && `The desk shows ${n} at an indicative valuation of ₹${esc(x.val)} Cr${x.asOf ? `, as of ${esc(x.asOf)}` : ""}. The price per share follows from that valuation and the desk gives it when you enquire. It is not a quote. The final price is agreed between the buyer and the seller.`),
     [`Is ${n} listed on NSE or BSE?`, `No. ${n} is an unlisted company, so its shares do not trade on NSE or BSE. Existing shares change hands privately, between a current holder and a buyer.`],
     [`How do I buy ${n} unlisted shares in India?`, `Send an enquiry from this page. The desk calls you within two working days, confirms what is available and shares what the seller has cleared. Detailed financials come after you sign an NDA. If you go ahead, the sale is done under a share purchase agreement and the shares are transferred into your name. Our guide on <a href="/pre-ipo-investing/buy-unlisted-shares">how to buy unlisted shares</a> explains each step.`],
     ...opt(`Is ${n} the same as ${esc(aka)}?`, aka && `Yes. ${n} and ${esc(aka)} are names for the same company.`),
@@ -65,9 +65,9 @@ export default async function SecondaryName({ params }: P) {
           <div className="uh">
             <div className="uh-top"><span dangerouslySetInnerHTML={{ __html: plateHtml(x) }} /><h1>{x.name} unlisted shares</h1></div>
             <p className="uh-sub">{x.title}</p>
-            <div className="uh-price">{x.price ? <><b>₹{x.price}</b><span>a share, indicative{x.asOf ? ` as of ${x.asOf}` : ""}</span></> : <b className="rq">Price on request</b>}</div>
+            <div className="uh-price">{x.val ? <><b>₹{x.val} Cr</b><span>valuation, indicative{x.asOf ? ` as of ${x.asOf}` : ""}</span></> : <b className="rq">Valuation on request</b>}</div>
             {x.lot && <p className="uh-sub">Lot: {x.lot}</p>}
-            <p className="uh-ind">{x.price ? "Not a quote. The final price is agreed between the buyer and the seller." : "Send an enquiry and the desk will tell you the price."}</p>
+            <p className="uh-ind">{x.val ? "Not a quote. Send an enquiry for the price per share; the final price is agreed between the buyer and the seller." : "Send an enquiry and the desk will tell you the valuation and the price."}</p>
           </div>
           {f && <section className="sx-about">
             <h2>About {x.name}</h2>

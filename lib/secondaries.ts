@@ -10,7 +10,8 @@ import { initials } from "@/lib/obj3d";
 // everyone (Pratik, 26 Dec 2026); MIS and detailed financials go out only under an NDA. The names live in the database
 // (setting "secondaries"): remove an id there to take that card down, empty it to hide the section.
 // Each name has its own page, /secondaries/<name>-unlisted-shares, with an enquiry form anyone can send (28 Dec 2026).
-// An indicative price and a lot size show only when the desk sets them (setting "secondary_terms"); none is set in code.
+// An indicative valuation and a lot size show only when the desk sets them (setting "secondary_terms"); none is set in code.
+// The public pages show the valuation and never the price per share, which the desk gives on enquiry (Pratik, 2 Jan 2027).
 // What a page says about the company comes from public news only (setting "secondary_facts"); none of that is in code either.
 // Never add the seller or a fee here.
 // `own` marks the five that have a 3D piece of their own (used on the home rail); elsewhere a name shows its logo, or a letter plate until the desk uploads one.
@@ -58,13 +59,14 @@ const logos = cachedPublic(async (): Promise<Record<string, { img: number; dark:
   try { return JSON.parse(r?.value || "{}"); } catch { return {}; }
 }, "secondary-logos");
 
-/** What the desk has chosen to show for a name: setting "secondary_terms", id to {price, lot, asOf}. Empty until the desk sets it. */
-export type Terms = { price?: string; lot?: string; asOf?: string };
+/** What the desk has set for a name: setting "secondary_terms", id to {price, val, lot, asOf}. Empty until the desk sets it.
+ *  val is the indicative valuation in ₹ crore, as the desk writes it ("8,268"); it is what the public pages show. */
+export type Terms = { price?: string; val?: string; lot?: string; asOf?: string };
 export function parseTerms(raw: string | null | undefined): Record<string, Terms> {
   try {
     const o = JSON.parse(raw || "{}") as Record<string, Record<string, unknown>>;
     const t = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
-    return Object.fromEntries(Object.entries(o).filter(([, v]) => v && typeof v === "object").map(([id, v]) => [id, { price: t(v.price, 20), lot: t(v.lot, 30), asOf: t(v.asOf, 20) }]));
+    return Object.fromEntries(Object.entries(o).filter(([, v]) => v && typeof v === "object").map(([id, v]) => [id, { price: t(v.price, 20), val: t(v.val, 20), lot: t(v.lot, 30), asOf: t(v.asOf, 20) }]));
   } catch { return {}; }
 }
 const terms = cachedPublic(async () => {
@@ -102,7 +104,7 @@ export const slugOf = (name: string) => `${name.toLowerCase().normalize("NFKD").
 export async function listSecondaries() {
   const [n, l, t, f] = await Promise.all([names(), logos(), terms(), facts()]);
   return ITEMS.filter((x) => n[x.id]).map((x) => ({ ...x, name: n[x.id], slug: slugOf(n[x.id]), logo: Number.isInteger(l[x.id]?.img) ? `/api/deal-art/${l[x.id].img}` : null, dark: !!l[x.id]?.dark,
-    price: t[x.id]?.price || "", lot: t[x.id]?.lot || "", asOf: t[x.id]?.asOf || "", facts: f[x.id] ?? null }));
+    val: t[x.id]?.val || "", lot: t[x.id]?.lot || "", asOf: t[x.id]?.asOf || "", facts: f[x.id] ?? null }));
 }
 export type Secondary = Awaited<ReturnType<typeof listSecondaries>>[number];
 
@@ -117,28 +119,28 @@ export const plateHtml = (x: Secondary) => (x.logo
   ? `<span class="ub-pl${x.dark ? " dk" : ""}"><img src="${x.logo}" alt="" loading="lazy" decoding="async"></span>`
   : `<span class="ub-pl mo" aria-hidden="true">${initials(x.name)}</span>`);
 
-/** The tape across the top of /secondaries: every priced name with its indicative price, moving slowly. The list is written
+/** The tape across the top of /secondaries: every name with its indicative valuation, moving slowly. The list is written
  *  twice so the loop has no seam; the copy is hidden from screen readers and from the keyboard. */
 export function tapeHtml(list: Secondary[]) {
-  const priced = list.filter((x) => x.price);
+  const priced = list.filter((x) => x.val);
   if (priced.length < 4) return "";
-  const run = (copy: boolean) => `<ul${copy ? ' aria-hidden="true"' : ""}>${priced.map((x) => `<li><a href="/secondaries/${x.slug}"${copy ? ' tabindex="-1"' : ""}>${esc(x.name)}<b>₹${esc(x.price)}</b></a></li>`).join("")}</ul>`;
-  return `<div class="ub-tape" role="group" aria-label="Indicative prices"><div class="ub-run" style="--n:${priced.length}">${run(false)}${run(true)}</div></div>`;
+  const run = (copy: boolean) => `<ul${copy ? ' aria-hidden="true"' : ""}>${priced.map((x) => `<li><a href="/secondaries/${x.slug}"${copy ? ' tabindex="-1"' : ""}>${esc(x.name)}<b>₹${esc(x.val)} Cr</b></a></li>`).join("")}</ul>`;
+  return `<div class="ub-tape" role="group" aria-label="Indicative valuations"><div class="ub-run" style="--n:${priced.length}">${run(false)}${run(true)}</div></div>`;
 }
 
 /** A sale of existing shares that the desk runs as a deal (it has a page under /deals), shown as a row on the same board. */
 export type BoardRound = { slug: string; name: string; sub: string; logo?: string | null };
 
-/** The price board on /secondaries: one row a name, with what the company does and its indicative price. Each row opens the
+/** The price board on /secondaries: one row a name, with what the company does and its indicative valuation. Each row opens the
  *  name's own page. The search box and the filter above it (components/BoardFilter) hide rows by data-n and data-g.
  *  Nothing on the board says when a company may list: the desk does not comment on that (Pratik, 30 Dec 2026). */
 export function boardHtml(list: Secondary[], rounds: BoardRound[] = []) {
   if (!list.length && !rounds.length) return "";
   const asOf = list.find((x) => x.asOf)?.asOf ?? "";
-  const row = (o: { href: string; g: string; name: string; sub: string; plate: string; price?: string }) => `<li data-g="${o.g}" data-n="${esc(`${o.name} ${o.sub}`.toLowerCase())}"><a href="${o.href}" aria-label="${esc(o.name)} unlisted shares, ${o.price ? `₹${esc(o.price)} a share` : "price on request"}">${o.plate}<span class="ub-n"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></span><span class="ub-p">${o.price ? `<b>₹${esc(o.price)}</b><small>a share</small>` : `<b class="rq">On request</b>`}</span>${CHEV}</a></li>`;
+  const row = (o: { href: string; g: string; name: string; sub: string; plate: string; val?: string }) => `<li data-g="${o.g}" data-n="${esc(`${o.name} ${o.sub}`.toLowerCase())}"><a href="${o.href}" aria-label="${esc(o.name)} unlisted shares, ${o.val ? `valued at ₹${esc(o.val)} crore` : "valuation on request"}">${o.plate}<span class="ub-n"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></span><span class="ub-p">${o.val ? `<b>₹${esc(o.val)} Cr</b><small>valuation</small>` : `<b class="rq">On request</b>`}</span>${CHEV}</a></li>`;
   const rows = rounds.map((r) => row({ href: `/deals/${r.slug}`, g: "", name: r.name, sub: r.sub, plate: r.logo ? `<span class="ub-pl"><img src="${esc(r.logo)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="ub-pl mo" aria-hidden="true">${initials(r.name)}</span>` })).join("")
-    + list.map((x) => row({ href: `/secondaries/${x.slug}`, g: x.group, name: x.name, sub: x.title, plate: plateHtml(x), price: x.price })).join("");
-  return `<div class="ub-board" id="board"><div class="ub-hd"><span>Company</span><span>Indicative price${asOf ? `, ${esc(asOf)}` : ""}</span></div><ol class="ub" id="ub-rows">${rows}</ol><p class="ub-none" id="ub-none" hidden>No company here matches that. <a href="#ask">Ask the desk for it</a>.</p></div><p class="fine ub-fine">Indicative prices are not quotes. The final price is agreed for each sale.</p>`;
+    + list.map((x) => row({ href: `/secondaries/${x.slug}`, g: x.group, name: x.name, sub: x.title, plate: plateHtml(x), val: x.val })).join("");
+  return `<div class="ub-board" id="board"><div class="ub-hd"><span>Company</span><span>Indicative valuation${asOf ? `, ${esc(asOf)}` : ""}</span></div><ol class="ub" id="ub-rows">${rows}</ol><p class="ub-none" id="ub-none" hidden>No company here matches that. <a href="#ask">Ask the desk for it</a>.</p></div><p class="fine ub-fine">Indicative valuations are not quotes. The price per share is agreed for each sale.</p>`;
 }
 
 /** How a purchase runs, in the order it happens, and what to know first. */
@@ -149,7 +151,7 @@ export const stepsHtml = () => `<section class="sec tight"><div class="wrap"><h2
 export async function secondaryLinksHtml(skip = "", prices = true) {
   const list = (await listSecondaries()).filter((x) => x.id !== skip);
   if (!list.length) return "";
-  // On an article or a guide the row names the companies only; the price stays on the name's own page.
+  // On an article or a guide the row names the companies only; the valuation stays on the name's own page.
   return `<nav class="sx-more" aria-label="Unlisted shares on the desk"><h2>${skip ? "Other unlisted shares on the desk" : "Unlisted shares on the desk"}</h2><ul>${list.map((x) =>
-    `<li><a href="/secondaries/${x.slug}"><b>${esc(x.name)}${prices ? "" : " unlisted shares"}</b><span>${prices ? (x.price ? `₹${esc(x.price)} a share` : "Price on request") : esc(x.title)}</span></a></li>`).join("")}</ul></nav>`;
+    `<li><a href="/secondaries/${x.slug}"><b>${esc(x.name)}${prices ? "" : " unlisted shares"}</b><span>${prices ? (x.val ? `₹${esc(x.val)} Cr valuation` : "Valuation on request") : esc(x.title)}</span></a></li>`).join("")}</ul></nav>`;
 }
