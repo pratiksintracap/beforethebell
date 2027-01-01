@@ -7,15 +7,15 @@ import { canSeeNames, listDeals, listUpcoming } from "@/lib/deals";
 import { upcomingHtml } from "@/lib/render";
 import { GROUPS, boardHtml, listSecondaries, stepsHtml, tapeHtml } from "@/lib/secondaries";
 
-// /secondaries is a board of indicative valuations: every unlisted name on one screen, with a search box, and a row that opens the name's own page.
+// /secondaries is a board of unlisted names; an approved visitor also sees each indicative valuation: every unlisted name on one screen, with a search box, and a row that opens the name's own page.
 // A sale the desk runs as a deal is a row on the same board. Below the board, a short form for a company that is
 // not on it, then how a purchase works. Nothing here gives a listing date.
 const D = "Existing shares in Indian companies before they list, bought from a current shareholder. Detailed financials open under an NDA.";
 export async function generateMetadata(): Promise<Metadata> {
   const names = (await listSecondaries()).map((x) => x.name);
   if (names.length < 2) return pageMeta({ path: "/secondaries", title: "Secondary rounds: existing shares before the IPO", description: D });
-  return pageMeta({ path: "/secondaries", title: "Unlisted shares list with valuations: buy or sell",
-    description: `Unlisted shares in ${names.length} Indian companies, with indicative valuations: ${names.slice(0, 6).join(", ")} and more. Enquire to buy or sell. Detailed financials under an NDA.` });
+  return pageMeta({ path: "/secondaries", title: "Unlisted shares list: buy or sell",
+    description: `Unlisted shares in ${names.length} Indian companies, on one list: ${names.slice(0, 6).join(", ")} and more. Enquire to buy or sell. Valuations for approved investors; detailed financials under an NDA.` });
 }
 
 export default async function Secondaries() {
@@ -23,6 +23,7 @@ export default async function Secondaries() {
   const rounds = all.filter(onSecondary), coming = upcoming.filter(onSecondary);
   const canSee = await canSeeNames(user);
   const total = names.length + rounds.length;
+  const see = canSee ? "yes" : user ? "wait" : "no";
   const asRows = rounds.map((d) => { const open = canSee || !!d.nameOpen; return { slug: d.slug, name: open ? d.company.replace(/\s+(Pvt\.?\s+)?(Ltd|Limited)\.?$/i, "") : d.title, sub: open ? d.title : d.category, logo: open ? d.logo : null }; });
   const groups = GROUPS.filter(([id]) => names.some((x) => x.group === id));
   return (
@@ -30,9 +31,9 @@ export default async function Secondaries() {
       <div className="wrap phead"><h1>Unlisted shares</h1>
         <p>{total > 1 ? `Existing shares in ${total} unlisted Indian companies, bought from people who already hold them.` : "Existing shares, bought from someone who holds them."} Detailed financials open under an NDA.</p></div>
       {total > 0 && <div className="wrap ub-wrap">
-        <div dangerouslySetInnerHTML={{ __html: tapeHtml(names) }} />
+        <div dangerouslySetInnerHTML={{ __html: tapeHtml(names, see) }} />
         {total > 5 && <BoardFilter groups={groups} total={total} />}
-        <div dangerouslySetInnerHTML={{ __html: boardHtml(names, asRows) }} />
+        <div dangerouslySetInnerHTML={{ __html: boardHtml(names, asRows, see) }} />
       </div>}
       {total > 0 && <section className="sec tight" id="ask"><div className="wrap ub-ask">
         <div><h2>Want a company that is not on the board?</h2><p>Tell the desk which unlisted share you want to buy, or which one you hold and want to sell. The desk checks what is available and calls you within two working days.</p></div>

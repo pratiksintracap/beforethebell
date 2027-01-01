@@ -222,7 +222,7 @@ export const INVESTOR_GUIDES: Guide[] = [
 <li><b>The price can fall.</b> A later funding round can be done at a lower valuation than the one you paid.</li>
 <li><b>The transfer can be refused</b> where the articles allow it.</li>
 </ul>
-<p>Before the Bell shows indicative valuations for the unlisted shares its desk can source on its <a href="/secondaries">list</a>, with a page for each company.</p>
+<p>Before the Bell lists the unlisted shares its desk can source on its <a href="/secondaries">list</a>, with a page for each company. Indicative valuations are shown to registered, approved investors.</p>
 `,
     faq: [
       ["Is it legal to buy unlisted shares in India?", "Yes. Shares of an unlisted company can be bought and sold privately between a buyer and a seller, subject to the company's articles and any shareholders' agreement. There is no exchange; the shares move by an off-market demat transfer."],

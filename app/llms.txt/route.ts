@@ -33,9 +33,9 @@ export async function GET() {
     `- [Articles](${SITE_URL}/articles): notes on Indian IPOs, pre-IPO rounds and markets ([RSS](${SITE_URL}/articles/feed.xml))`,
     "",
     ...(names.length ? [
-      "## Unlisted shares: indicative valuations",
-      `Existing shares in unlisted Indian companies, bought from current holders. Valuations are indicative, not quotes; the price per share is given on enquiry. Full list: ${SITE_URL}/secondaries`,
-      ...names.map((x) => `- [${x.name} unlisted shares](${SITE_URL}/secondaries/${x.slug}): ${x.title}. ${x.val ? `Indicative valuation ₹${x.val} Cr${x.asOf ? ` (${x.asOf})` : ""}` : "Valuation on request"}`),
+      "## Unlisted shares",
+      `Existing shares in unlisted Indian companies, bought from current holders. Indicative valuations are shown to registered, approved investors; the price per share is given on enquiry. Full list: ${SITE_URL}/secondaries`,
+      ...names.map((x) => `- [${x.name} unlisted shares](${SITE_URL}/secondaries/${x.slug}): ${x.title}.`),
       "",
     ] : []),
     "## Current deal overviews (anonymised)",

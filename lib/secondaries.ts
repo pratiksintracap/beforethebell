@@ -11,7 +11,8 @@ import { initials } from "@/lib/obj3d";
 // (setting "secondaries"): remove an id there to take that card down, empty it to hide the section.
 // Each name has its own page, /secondaries/<name>-unlisted-shares, with an enquiry form anyone can send (28 Dec 2026).
 // An indicative valuation and a lot size show only when the desk sets them (setting "secondary_terms"); none is set in code.
-// The public pages show the valuation and never the price per share, which the desk gives on enquiry (Pratik, 2 Jan 2027).
+// The valuation shows only to a visitor who is signed in and approved (lib/deals canSeeNames); everyone else sees the names and
+// is asked to register. The price per share is never shown: the desk gives it on enquiry (Pratik, 2 Jan 2027).
 // What a page says about the company comes from public news only (setting "secondary_facts"); none of that is in code either.
 // Never add the seller or a fee here.
 // `own` marks the five that have a 3D piece of their own (used on the home rail); elsewhere a name shows its logo, or a letter plate until the desk uploads one.
@@ -119,9 +120,13 @@ export const plateHtml = (x: Secondary) => (x.logo
   ? `<span class="ub-pl${x.dark ? " dk" : ""}"><img src="${x.logo}" alt="" loading="lazy" decoding="async"></span>`
   : `<span class="ub-pl mo" aria-hidden="true">${initials(x.name)}</span>`);
 
+/** Who is looking: "yes" is signed in and approved, "wait" is signed in and not yet approved, "no" is not signed in. */
+export type Viewer = "yes" | "wait" | "no";
+
 /** The tape across the top of /secondaries: every name with its indicative valuation, moving slowly. The list is written
  *  twice so the loop has no seam; the copy is hidden from screen readers and from the keyboard. */
-export function tapeHtml(list: Secondary[]) {
+export function tapeHtml(list: Secondary[], see: Viewer = "no") {
+  if (see !== "yes") return "";
   const priced = list.filter((x) => x.val);
   if (priced.length < 4) return "";
   const run = (copy: boolean) => `<ul${copy ? ' aria-hidden="true"' : ""}>${priced.map((x) => `<li><a href="/secondaries/${x.slug}"${copy ? ' tabindex="-1"' : ""}>${esc(x.name)}<b>₹${esc(x.val)} Cr</b></a></li>`).join("")}</ul>`;
@@ -134,13 +139,17 @@ export type BoardRound = { slug: string; name: string; sub: string; logo?: strin
 /** The price board on /secondaries: one row a name, with what the company does and its indicative valuation. Each row opens the
  *  name's own page. The search box and the filter above it (components/BoardFilter) hide rows by data-n and data-g.
  *  Nothing on the board says when a company may list: the desk does not comment on that (Pratik, 30 Dec 2026). */
-export function boardHtml(list: Secondary[], rounds: BoardRound[] = []) {
+export function boardHtml(list: Secondary[], rounds: BoardRound[] = [], see: Viewer = "no") {
   if (!list.length && !rounds.length) return "";
   const asOf = list.find((x) => x.asOf)?.asOf ?? "";
-  const row = (o: { href: string; g: string; name: string; sub: string; plate: string; val?: string }) => `<li data-g="${o.g}" data-n="${esc(`${o.name} ${o.sub}`.toLowerCase())}"><a href="${o.href}" aria-label="${esc(o.name)} unlisted shares, ${o.val ? `valued at ₹${esc(o.val)} crore` : "valuation on request"}">${o.plate}<span class="ub-n"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></span><span class="ub-p">${o.val ? `<b>₹${esc(o.val)} Cr</b><small>valuation</small>` : `<b class="rq">On request</b>`}</span>${CHEV}</a></li>`;
+  const gate = see === "wait" ? "On approval" : "Sign in";
+  const row = (o: { href: string; g: string; name: string; sub: string; plate: string; val?: string; own?: boolean }) => `<li data-g="${o.g}" data-n="${esc(`${o.name} ${o.sub}`.toLowerCase())}"><a href="${o.href}" aria-label="${esc(o.name)} unlisted shares${see === "yes" ? (o.val ? `, valued at ₹${esc(o.val)} crore` : ", valuation on request") : ""}">${o.plate}<span class="ub-n"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></span><span class="ub-p">${see !== "yes" && o.own ? `<b class="rq">${gate}</b>` : o.val ? `<b>₹${esc(o.val)} Cr</b><small>valuation</small>` : `<b class="rq">On request</b>`}</span>${CHEV}</a></li>`;
   const rows = rounds.map((r) => row({ href: `/deals/${r.slug}`, g: "", name: r.name, sub: r.sub, plate: r.logo ? `<span class="ub-pl"><img src="${esc(r.logo)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="ub-pl mo" aria-hidden="true">${initials(r.name)}</span>` })).join("")
-    + list.map((x) => row({ href: `/secondaries/${x.slug}`, g: x.group, name: x.name, sub: x.title, plate: plateHtml(x), val: x.val })).join("");
-  return `<div class="ub-board" id="board"><div class="ub-hd"><span>Company</span><span>Indicative valuation${asOf ? `, ${esc(asOf)}` : ""}</span></div><ol class="ub" id="ub-rows">${rows}</ol><p class="ub-none" id="ub-none" hidden>No company here matches that. <a href="#ask">Ask the desk for it</a>.</p></div><p class="fine ub-fine">Indicative valuations are not quotes. The price per share is agreed for each sale.</p>`;
+    + list.map((x) => row({ href: `/secondaries/${x.slug}`, g: x.group, name: x.name, sub: x.title, plate: plateHtml(x), val: x.val, own: true })).join("");
+  const ask = see === "yes" ? "" : see === "wait"
+    ? `<div class="ub-gate"><p><b>Your office is with the desk for approval.</b> Valuations open once it is approved.</p></div>`
+    : `<div class="ub-gate"><p><b>Valuations are shown to approved investors.</b> Register your office, or sign in if you already have.</p><span><a class="btn gold" href="/register">Register</a><a class="btn ghost" href="/login">Sign in</a></span></div>`;
+  return `${ask}<div class="ub-board" id="board"><div class="ub-hd"><span>Company</span><span>Indicative valuation${asOf ? `, ${esc(asOf)}` : ""}</span></div><ol class="ub" id="ub-rows">${rows}</ol><p class="ub-none" id="ub-none" hidden>No company here matches that. <a href="#ask">Ask the desk for it</a>.</p></div>${see === "yes" ? `<p class="fine ub-fine">Indicative valuations are not quotes. The price per share is agreed for each sale.</p>` : ""}`;
 }
 
 /** How a purchase runs, in the order it happens, and what to know first. */

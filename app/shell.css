@@ -294,6 +294,11 @@ main.axp>.wrap.phead{padding-left:var(--gutter);padding-right:var(--gutter)}
 .ub-go{width:16px;height:16px;color:var(--ink2)}
 .ub-none{margin:0;padding:20px 18px;font-size:16px;max-width:none}
 .ub-fine{margin-top:12px}
+.ub-gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin:0 0 14px;padding:16px 18px;border-radius:16px;background:linear-gradient(165deg,#1a2848,#0a1228);color:#c9d3ea}
+.ub-gate p{margin:0;font-size:16px;line-height:1.5;max-width:none;color:#c9d3ea}.ub-gate p b{display:block;color:#fff;font-size:17px}
+.ub-gate span,.uh-gate{display:flex;gap:10px;flex-wrap:wrap}.uh-gate{margin:14px 0 0}
+.ub-gate .btn,.uh-gate .btn{min-height:46px;padding:0 20px;border-radius:12px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;text-decoration:none}
+.ub-gate .btn.gold,.uh-gate .btn.gold{background:var(--gold,#f5b72e);color:#0a1228;border:0}.ub-gate .btn.ghost,.uh-gate .btn.ghost{background:transparent;color:#fff;border:1px solid #ffffff55}
 @media (min-width:760px){.ub a{grid-template-columns:46px minmax(0,1fr) 180px 16px;padding:12px 20px;gap:16px}.ub-n{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:baseline;gap:18px}.ub-n small{font-size:15.5px}.ub-hd{padding:12px 56px 12px 82px}}
 .ub-ask{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}
 .ub-ask h2{font-family:var(--serif);font-size:26px;line-height:1.2;margin:6px 0 8px;text-wrap:balance}.ub-ask>div>p{margin:0;color:var(--ink2);font-size:17px;line-height:1.5;max-width:44ch}

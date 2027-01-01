@@ -22,16 +22,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ fontSize: name.length > 22 ? 74 : 92, fontWeight: 700, color: "#ffffff", lineHeight: 1.05, maxWidth: 1050 }}>{name}</div>
           <div style={{ fontSize: 40, color: "#c9d3ea" }}>unlisted shares</div>
-          {x?.val
-            ? <div style={{ display: "flex", alignItems: "flex-end", gap: 20, marginTop: 18 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  {/* The rupee sign is drawn, since the image font may not carry it. */}
-                  <svg viewBox="0 0 24 34" width="46" height="66"><path d="M3 4h18M3 11.5h18M3 4h6.5a7.5 7.5 0 0 1 0 15H3l13 12" fill="none" stroke="#f5b72e" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  <div style={{ fontSize: 86, fontWeight: 700, color: "#f5b72e", lineHeight: 1 }}>{`${x.val} Cr`}</div>
-                </div>
-                <div style={{ fontSize: 32, color: "#c9d3ea", marginBottom: 10 }}>{`valuation, indicative${x.asOf ? `, ${x.asOf}` : ""}`}</div>
-              </div>
-            : <div style={{ fontSize: 48, fontWeight: 700, color: "#f5b72e", marginTop: 18 }}>Valuation on request</div>}
+          {/* No figure here: the valuation is for approved investors. */}
+          <div style={{ fontSize: 48, fontWeight: 700, color: "#f5b72e", marginTop: 18 }}>Buy or sell through the desk</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#a9b5d1" }}>
           <span>beforethebell.in/secondaries</span><span>Enquire to buy or sell</span>
