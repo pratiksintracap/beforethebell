@@ -47,7 +47,27 @@ export async function sendEmailer(o: { campaign: string; subject: string; html: 
   return { ok: true, campaign: o.campaign, sent: sent.length, skipped: skipped.length, refused, failed, total: done.size };
 }
 
-const RANK: Record<string, number> = { bounced: -1, complained: -1, sent: 0, delivery_delayed: 0, delivered: 1, opened: 2, clicked: 3 };
+const RANK: Record<string, number> = { bounced: -1, complained: -1, suppressed: -1, sent: 0, delivery_delayed: 0, delivered: 1, opened: 2, clicked: 3 };
+
+/** Records what the mail service's own dashboard shows for each address of an emailer, for when the site's key may
+ *  send but not read reports. Only known states are taken, and an address is never moved back from a later state
+ *  (clicked) to an earlier one (delivered). */
+export async function markEmailer(campaign: string, list: { email?: string; event?: string }[]) {
+  const db = await getDb();
+  const rows = await db.select().from(emailLog).where(and(eq(emailLog.kind, "emailer"), eq(emailLog.step, campaign)));
+  const byTo = new Map(rows.map((r) => [r.to.toLowerCase(), r]));
+  let set = 0; const unknown: string[] = [];
+  for (const e of list.slice(0, 600)) {
+    const email = String(e.email ?? "").trim().toLowerCase(), event = String(e.event ?? "").trim().toLowerCase();
+    const r = byTo.get(email);
+    if (!r || !(event in RANK)) { unknown.push(email); continue; }
+    const was = RANK[r.lastEvent || "sent"] ?? 0, now = RANK[event];
+    if (r.lastEvent === event || (was > 0 && now >= 0 && now < was)) continue;
+    await db.update(emailLog).set({ lastEvent: event, lastEventAt: new Date(), checkedAt: new Date() }).where(eq(emailLog.id, r.id));
+    set++;
+  }
+  return { ok: true, campaign, set, unknown };
+}
 
 /** What happened to one emailer: delivery, opens and clicks as Resend reports them, the visits its links brought
  *  (counted only once a person scrolls, taps or types, so mail scanners are left out), and the registrations and

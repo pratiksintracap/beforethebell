@@ -7,8 +7,8 @@ import { refreshEmailer } from "./actions";
 export const dynamic = "force-dynamic";
 const fmt = (d: Date | null) => (d ? new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "—");
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
-const STATUS: Record<string, string> = { sent: "Sent", delivered: "Delivered", opened: "Opened", clicked: "Clicked", bounced: "Bounced", complained: "Marked as spam", delivery_delayed: "Delayed" };
-const ORDER: Record<string, number> = { clicked: 0, opened: 1, delivered: 2, sent: 3, delivery_delayed: 3, bounced: 4, complained: 4 };
+const STATUS: Record<string, string> = { sent: "Sent", delivered: "Delivered", opened: "Opened", clicked: "Clicked", bounced: "Bounced", complained: "Marked as spam", delivery_delayed: "Delayed", suppressed: "Not sent, address blocked earlier" };
+const ORDER: Record<string, number> = { clicked: 0, opened: 1, delivered: 2, sent: 3, delivery_delayed: 3, bounced: 4, complained: 4, suppressed: 4 };
 
 export default async function Emailer({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   await requireAdmin();
@@ -26,7 +26,7 @@ export default async function Emailer({ searchParams }: { searchParams: Promise<
     ["Delivered", blind ? "—" : String(s.delivered), blind ? "no report from the mail service yet" : `${pct(s.delivered, s.sent)} of sent`],
     ["Opened", blind ? "—" : String(s.opened), blind ? "" : `${pct(s.opened, s.delivered)} of delivered`],
     ["Clicked a link", blind ? "—" : String(s.clicked), blind ? "" : `${pct(s.clicked, s.delivered)} of delivered`],
-    ["Bounced", blind ? "—" : String(s.bounced), blind ? "" : s.bounced ? "address did not accept it" : "none"],
+    ["Bounced", blind ? "—" : String(s.bounced), blind ? "" : s.bounced ? "bounced, or blocked from an earlier bounce" : "none"],
     ["Offices that visited", String(s.visitors), `${pct(s.visitors, base)} ${of}`],
     ["Pages opened on the site", String(s.pageViews), s.forwarded ? `${s.forwarded} from forwarded or untagged links` : "by those offices"],
     ["Registered", String(s.registrations.length), "after coming from this emailer"],

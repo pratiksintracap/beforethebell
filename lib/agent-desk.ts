@@ -743,6 +743,13 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     if (!b.campaign) return ({ campaigns: await emailerCampaigns() });
     return await emailerStats(s(b.campaign, 50), b.refresh === true) as unknown as Record<string, unknown>;
   }
+  // { action: "emailer_mark", campaign, events: [{ email, event }] } — records the delivered / opened / clicked / bounced /
+  // suppressed state the mail service's dashboard shows, when the site's key cannot read reports itself.
+  if (b.action === "emailer_mark") {
+    const { markEmailer } = await import("@/lib/emailer");
+    if (!b.campaign || !Array.isArray(b.events)) return ({ error: "campaign and events are needed" });
+    return await markEmailer(s(b.campaign, 50), b.events as { email?: string; event?: string }[]) as unknown as Record<string, unknown>;
+  }
   // { action: "indexnow", paths?: ["/secondaries", …] } — tells Bing and the other IndexNow search engines that pages have
   // changed, so they are crawled soon. With no paths it sends the price board, every name's page and the guides.
   // Google does not take IndexNow; it reads the sitemap.

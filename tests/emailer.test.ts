@@ -50,6 +50,13 @@ test("an emailer goes once to each address, with its own greeting and code, and 
     assert.equal(st.sent, 3); assert.equal(st.pageViews, 3); assert.equal(st.visitors, 1); assert.equal(st.landings, 2); assert.equal(st.forwarded, 1);
     const one = st.people.find((p) => p.to === "one@example.test")!;
     assert.equal(one.visits, 2); assert.deepEqual(one.pages.sort(), ["/secondaries", "/secondaries/giva-unlisted-shares"]);
+    // States read from the mail service's dashboard are recorded, and a later state is never moved back.
+    const { markEmailer } = await import("../lib/emailer");
+    const m = await markEmailer(campaign, [{ email: "One@example.test", event: "clicked" }, { email: "two@example.test", event: "opened" }, { email: "three@example.test", event: "suppressed" }, { email: "nobody@example.test", event: "opened" }, { email: "two@example.test", event: "nonsense" }]);
+    assert.equal(m.set, 3); assert.deepEqual(m.unknown, ["nobody@example.test", "two@example.test"]);
+    assert.equal((await markEmailer(campaign, [{ email: "one@example.test", event: "delivered" }])).set, 0);
+    const st2 = await emailerStats(campaign);
+    assert.deepEqual([st2.delivered, st2.opened, st2.clicked, st2.bounced], [2, 2, 1, 1]);
   } finally { delete process.env.RESEND_API_KEY; delete process.env.RESEND_API_URL; srv.close(); }
 });
 
