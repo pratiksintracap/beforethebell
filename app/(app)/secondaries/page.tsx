@@ -5,7 +5,7 @@ import { itemListLd, ld, pageMeta } from "@/lib/seo";
 import { getUser } from "@/lib/auth";
 import { canSeeNames, listDeals, listUpcoming } from "@/lib/deals";
 import { upcomingHtml } from "@/lib/render";
-import { GROUPS, boardHtml, listSecondaries, stepsHtml, tapeHtml } from "@/lib/secondaries";
+import { GROUPS, boardHtml, listSecondaries, stepsHtml, tapeHtml, crOf } from "@/lib/secondaries";
 
 // /secondaries is a board of unlisted names; an approved visitor also sees each indicative valuation: every unlisted name on one screen, with a search box, and a row that opens the name's own page.
 // A sale the desk runs as a deal is a row on the same board. Below the board, a short form for a company that is
@@ -24,7 +24,7 @@ export default async function Secondaries() {
   const canSee = await canSeeNames(user);
   const total = names.length + rounds.length;
   const see = canSee ? "yes" : user ? "wait" : "no";
-  const asRows = rounds.map((d) => { const open = canSee || !!d.nameOpen; return { slug: d.slug, name: open ? d.company.replace(/\s+(Pvt\.?\s+)?(Ltd|Limited)\.?$/i, "") : d.title, sub: open ? d.title : d.category, logo: open ? d.logo : null }; });
+  const asRows = rounds.map((d) => { const open = canSee || !!d.nameOpen; const v = crOf(d.preMoney); return { slug: d.slug, val: canSee ? v : "", gated: !!v, name: open ? d.company.replace(/\s+(Pvt\.?\s+)?(Ltd|Limited)\.?$/i, "") : d.title, sub: open ? d.title : d.category, logo: open ? d.logo : null }; });
   const groups = GROUPS.filter(([id]) => names.some((x) => x.group === id));
   return (
     <main className="axp ubp">

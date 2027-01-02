@@ -134,7 +134,11 @@ export function tapeHtml(list: Secondary[], see: Viewer = "no") {
 }
 
 /** A sale of existing shares that the desk runs as a deal (it has a page under /deals), shown as a row on the same board. */
-export type BoardRound = { slug: string; name: string; sub: string; logo?: string | null };
+/** A sale the desk runs as a deal, as a row of the board. val is its pre-money in ₹ crore ("1,200"), passed only for a visitor
+ *  who may see it; gated says the deal has one, so that anyone else is asked to sign in, like the names above. */
+export type BoardRound = { slug: string; name: string; sub: string; logo?: string | null; val?: string; gated?: boolean };
+/** "₹1,200 Cr" as the desk writes a pre-money, to the figure the board shows; anything else gives "". */
+export const crOf = (s?: string | null) => (String(s ?? "").match(/^\s*₹?\s*([\d,]+(?:\.\d+)?)\s*(?:Cr|crore)\b/i)?.[1] ?? "");
 
 /** The price board on /secondaries: one row a name, with what the company does and its indicative valuation. Each row opens the
  *  name's own page. The search box and the filter above it (components/BoardFilter) hide rows by data-n and data-g.
@@ -144,7 +148,7 @@ export function boardHtml(list: Secondary[], rounds: BoardRound[] = [], see: Vie
   const asOf = list.find((x) => x.asOf)?.asOf ?? "";
   const gate = see === "wait" ? "On approval" : "Sign in";
   const row = (o: { href: string; g: string; name: string; sub: string; plate: string; val?: string; own?: boolean }) => `<li data-g="${o.g}" data-n="${esc(`${o.name} ${o.sub}`.toLowerCase())}"><a href="${o.href}" aria-label="${esc(o.name)} unlisted shares${see === "yes" ? (o.val ? `, valued at ₹${esc(o.val)} crore` : ", valuation on request") : ""}">${o.plate}<span class="ub-n"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></span><span class="ub-p">${see !== "yes" && o.own ? `<b class="rq">${gate}</b>` : o.val ? `<b>₹${esc(o.val)} Cr</b><small>valuation</small>` : `<b class="rq">On request</b>`}</span>${CHEV}</a></li>`;
-  const rows = rounds.map((r) => row({ href: `/deals/${r.slug}`, g: "", name: r.name, sub: r.sub, plate: r.logo ? `<span class="ub-pl"><img src="${esc(r.logo)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="ub-pl mo" aria-hidden="true">${initials(r.name)}</span>` })).join("")
+  const rows = rounds.map((r) => row({ href: `/deals/${r.slug}`, g: "", name: r.name, sub: r.sub, val: r.val, own: r.gated, plate: r.logo ? `<span class="ub-pl"><img src="${esc(r.logo)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="ub-pl mo" aria-hidden="true">${initials(r.name)}</span>` })).join("")
     + list.map((x) => row({ href: `/secondaries/${x.slug}`, g: x.group, name: x.name, sub: x.title, plate: plateHtml(x), val: x.val, own: true })).join("");
   const ask = see === "yes" ? "" : see === "wait"
     ? `<div class="ub-gate"><p><b>Your office is with the desk for approval.</b> Valuations open once it is approved.</p></div>`

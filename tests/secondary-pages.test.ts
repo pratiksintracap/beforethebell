@@ -27,3 +27,15 @@ test("company facts are trimmed, and a name with nothing to say is dropped", asy
   assert.deepEqual(parseFacts("not json"), {});
   assert.equal(parseFacts(JSON.stringify({ a: { about: "x".repeat(900) } })).a.about.length, 420);
 });
+
+test("a deal-run sale on the board shows its valuation only to an approved visitor", async () => {
+  const { crOf, boardHtml } = await load();
+  assert.equal(crOf("₹1,200 Cr"), "1,200");
+  assert.equal(crOf("1,200 crore pre-money"), "1,200");
+  assert.equal(crOf("on request"), "");
+  const row = { slug: "x", name: "Sample Co", sub: "Defence", gated: true };
+  assert.match(boardHtml([], [{ ...row, val: "1,200" }], "yes"), /₹1,200 Cr<\/b><small>valuation/);
+  const out = boardHtml([], [row], "no");
+  assert.match(out, /Sign in/);
+  assert.doesNotMatch(out, /1,200/);
+});
