@@ -94,7 +94,7 @@ export default async function Overview({ params }: P) {
                 <span className="k"><span className="lock" /> Approved investors see</span>
                 <ul>
                   {!d.nameOpen && <li>Company name<span className="v">Redacted</span></li>}
-                  <li>Round size and pre-money<span className="v">₹000 Cr</span></li>
+                  <li>{onPrimary(d) ? "Round size and pre-money" : "Block size and valuation"}<span className="v">₹000 Cr</span></li>
                   <li>P/E, trailing and forward<span className="v">00x · 00x</span></li>
                   <li>Pitch deck and information<span className="v">on this page</span></li>
                   <li>Financials and data bank<span className="v">under NDA</span></li>
