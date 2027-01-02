@@ -79,7 +79,7 @@ export default async function Overview({ params }: P) {
                 <ul>
                   <li>Company<span className="v">{d.company}</span></li>
                   <li>{onPrimary(d) ? "Round" : "Sale"}<span className="v">{d.roundLabel || "—"}</span></li>
-                  <li>Pre-money<span className="v">{d.preMoney || "—"}</span></li>
+                  <li>{onPrimary(d) ? "Pre-money" : "Valuation"}<span className="v">{d.preMoney || "—"}</span></li>
                   <li>P/E, trailing · forward<span className="v">{d.peLabel || "—"}</span></li>
                   <li>Pitch deck and information<span className="v"><a href="#deck">{decks.length ? "below" : "coming"}</a></span></li>
                 </ul>
