@@ -20,7 +20,7 @@ export async function GET() {
     "Important: Before the Bell is not a stock exchange, broker, merchant banker or investment adviser and is not registered with SEBI. Deal pages on the public site are anonymised; company names, valuations and documents are shown only to investors the desk has approved, and each company's data room opens after the investor signs that company's NDA. Nothing on the site is an offer of securities.",
     "",
     "## Key pages",
-    `- [Pre-IPO investing in India: a guide](${SITE_URL}/pre-ipo-investing): primary vs secondary rounds, who can invest, lock-in, tax, what to check, risks`,
+    `- [Pre-IPO investing in India: a guide](${SITE_URL}/pre-ipo-investing): primary rounds vs secondary sales, who can invest, lock-in, tax, what to check, risks`,
     ...INVESTOR_GUIDES.map((g) => `- [${g.title}](${SITE_URL}/pre-ipo-investing/${g.slug}): ${g.desc}`),
     `- [Unlisted shares price list](${SITE_URL}/secondaries): indicative prices for unlisted shares the desk can source, with a page for each company`,
     `- [Sell your pre-IPO shares](${SITE_URL}/sell): for holders of unlisted shares who want to sell before the listing`,

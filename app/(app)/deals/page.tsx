@@ -33,7 +33,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
         <div className="shelf" dangerouslySetInnerHTML={{ __html: shelfHtml(deals, signed, names) }} />
       </div></section>
       <div dangerouslySetInnerHTML={{ __html: upcomingHtml(coming, !!user) }} />
-      <div className="wrap" id="secondaries"><a className="ax-link" href="/secondaries"><span><b>Secondary rounds</b>Existing shares, bought from someone who holds them</span><i aria-hidden="true">→</i></a></div>
+      <div className="wrap" id="secondaries"><a className="ax-link" href="/secondaries"><span><b>Unlisted shares</b>Existing shares, bought from someone who holds them</span><i aria-hidden="true">→</i></a></div>
     </main>
   );
 }

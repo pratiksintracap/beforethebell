@@ -13,7 +13,7 @@ import { GROUPS, boardHtml, listSecondaries, stepsHtml, tapeHtml, crOf } from "@
 const D = "Existing shares in Indian companies before they list, bought from a current shareholder. Detailed financials open under an NDA.";
 export async function generateMetadata(): Promise<Metadata> {
   const names = (await listSecondaries()).map((x) => x.name);
-  if (names.length < 2) return pageMeta({ path: "/secondaries", title: "Secondary rounds: existing shares before the IPO", description: D });
+  if (names.length < 2) return pageMeta({ path: "/secondaries", title: "Unlisted shares: existing shares before the IPO", description: D });
   return pageMeta({ path: "/secondaries", title: "Unlisted shares list: buy or sell",
     description: `Unlisted shares in Indian companies, on one list: ${names.slice(0, 6).join(", ")} and more. Enquire to buy or sell. Valuations for approved investors; detailed financials under an NDA.` });
 }

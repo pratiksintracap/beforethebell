@@ -8,7 +8,7 @@ import { INVESTOR_GUIDES } from "@/lib/investor-guides";
 // pointed at the documents (DRHP, offer letter) and the investor's own CA, since rules change.
 const PATH = "/pre-ipo-investing";
 const TITLE = "Pre-IPO investing in India: a guide for investors";
-const DESC = "How pre-IPO investing works in India: primary and secondary rounds, who can invest, lock-in after listing, tax, what to check before you sign, and the risks.";
+const DESC = "How pre-IPO investing works in India: primary rounds and secondary sales, who can invest, lock-in after listing, tax, what to check before you sign, and the risks.";
 const UPDATED = "2026-10-15";
 
 export const metadata: Metadata = pageMeta({ path: PATH, title: TITLE, description: DESC, type: "article", publishedTime: "2026-10-15T09:00:00+05:30", modifiedTime: `${UPDATED}T09:00:00+05:30`, authors: ["Before the Bell team"] });
@@ -75,7 +75,7 @@ export default function Guide() {
       <article className="art">
         <span className="eyebrow">Guide · Updated 15 October 2026</span>
         <h1>{TITLE}</h1>
-        <p className="lede">Primary and secondary rounds, who can invest, lock-in, tax, what to check before you sign, and the risks.</p>
+        <p className="lede">Primary rounds and secondary sales, who can invest, lock-in, tax, what to check before you sign, and the risks.</p>
         <div className="art-body" dangerouslySetInnerHTML={{ __html: BODY }} />
         <h2 style={{ marginTop: 36 }}>Questions investors ask</h2>
         <div dangerouslySetInnerHTML={{ __html: FAQ }} />

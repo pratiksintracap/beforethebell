@@ -51,7 +51,7 @@ export default async function Overview({ params }: P) {
 
   return (
     <main className="axp" data-shelf={onPrimary(d) ? "/deals" : "/secondaries"}><div className="wrap">
-      <p className="crumb rv inview"><a href={onPrimary(d) ? "/deals" : "/secondaries"}>← {onPrimary(d) ? "Primary rounds" : "Secondary rounds"}</a></p>
+      <p className="crumb rv inview"><a href={onPrimary(d) ? "/deals" : "/secondaries"}>← {onPrimary(d) ? "Primary rounds" : "Unlisted shares"}</a></p>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(crumbsLd([["Home", "/"], ["Deals", "/deals"], [publicTitle(d), `/deals/${d.slug}`]]))} />
       <article className="detail">
         <div className="rv inview">
@@ -67,7 +67,7 @@ export default async function Overview({ params }: P) {
         <aside className="side rv inview" style={{ ["--d" as string]: ".1s" }}>
           <dl className="facts">
             {boardLong(d.board) && <div><dt>Listing on</dt><dd>{boardLong(d.board)}</dd></div>}
-            {issueLong(d.issue) && <div><dt>The round</dt><dd>{issueLong(d.issue)}</dd></div>}
+            {issueLong(d.issue) && <div><dt>{onPrimary(d) ? "The round" : "The sale"}</dt><dd>{issueLong(d.issue)}</dd></div>}
             <div><dt>Structure</dt><dd>{d.category}</dd></div>
             <div><dt>Status</dt><dd>{d.status}</dd></div>
             <div><dt>Shares</dt><dd>Demat · ISIN active</dd></div>
@@ -78,7 +78,7 @@ export default async function Overview({ params }: P) {
                 <span className="k">{signed ? "Your NDA with this company is signed" : "For approved investors"}</span>
                 <ul>
                   <li>Company<span className="v">{d.company}</span></li>
-                  <li>Round<span className="v">{d.roundLabel || "—"}</span></li>
+                  <li>{onPrimary(d) ? "Round" : "Sale"}<span className="v">{d.roundLabel || "—"}</span></li>
                   <li>Pre-money<span className="v">{d.preMoney || "—"}</span></li>
                   <li>P/E, trailing · forward<span className="v">{d.peLabel || "—"}</span></li>
                   <li>Pitch deck and information<span className="v"><a href="#deck">{decks.length ? "below" : "coming"}</a></span></li>
