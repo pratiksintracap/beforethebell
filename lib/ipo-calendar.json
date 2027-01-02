@@ -61,6 +61,18 @@
    "lot": 1600
   },
   {
+   "name": "Utazzo Services",
+   "board": "SME",
+   "exchange": "BSE SME",
+   "open": "2026-12-28",
+   "close": "2026-12-30",
+   "allotment": "2026-12-31",
+   "listing": "2027-01-04",
+   "band": "₹63 (fixed)",
+   "sizeCr": 17.49,
+   "lot": 2000
+  },
+  {
    "name": "Supreet Chemicals",
    "board": "Mainboard",
    "exchange": "BSE, NSE",
@@ -513,6 +525,10 @@
   {
    "title": "PSI Markets: IPO calendar",
    "url": "https://psimarkets.in/ipo"
+  },
+  {
+   "title": "IPO Watch: Utazzo Services IPO details",
+   "url": "https://ipowatch.in/utazzo-services-ipo-details/"
   }
  ]
 }

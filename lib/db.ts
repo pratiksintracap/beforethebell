@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 import * as schema from "@/db/schema";
 import { SEED_DEALS } from "@/lib/seed";
 import { SEED_ARTICLES } from "@/lib/seed-articles";
-import { releaseArticles, releaseJan2027 } from "@/lib/articles-release";
+import { releaseArticles, releaseJan2027, fixJan2Listings } from "@/lib/articles-release";
 import { DB_TARGET } from "@/lib/db-target";
 
 export type DB = NodePgDatabase<typeof schema>;
@@ -121,6 +121,7 @@ async function bootstrap(db: DB) {
   else if (mark.value !== all) await db.update(schema.settings).set({ value: JSON.stringify([...new Set([...done, ...SEED_ARTICLES.map((x) => x.slug)])]) }).where(eq(schema.settings.key, "seeded_articles"));
   await releaseArticles(db);
   await releaseJan2027(db);
+  await fixJan2Listings(db);
   // The admin account comes from the environment, so no password is ever in the code.
   const email = (process.env.ADMIN_EMAIL || (process.env.NODE_ENV !== "production" ? "admin@beforethebell.in" : "")).toLowerCase().trim();
   const pass = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV !== "production" ? "omd-local-admin" : "");

@@ -31,3 +31,15 @@ export async function releaseJan2027(db: DB) {
   }
   await db.insert(settings).values({ key: KEY_JAN, value: "done" }).onConflictDoNothing();
 }
+
+const KEY_FIVE = "article_fix_2027_01_02_five_listings";
+const FIVE = "first-week-2027-four-listings-one-sme-issue";
+
+/** Once: the 2 January article went out naming four listings on 4 January; Utazzo Services makes five. The live
+ *  copy takes the corrected title, summary, text and sources from the seed. */
+export async function fixJan2Listings(db: DB) {
+  if ((await db.select().from(settings).where(eq(settings.key, KEY_FIVE))).length) return;
+  const x = SEED_ARTICLES.find((a) => a.slug === FIVE);
+  if (x) await db.update(articles).set({ title: x.title, dek: x.dek, body: x.body, sources: x.sources, updatedAt: new Date() }).where(eq(articles.slug, FIVE));
+  await db.insert(settings).values({ key: KEY_FIVE, value: "done" }).onConflictDoNothing();
+}

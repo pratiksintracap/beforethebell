@@ -6,7 +6,7 @@ import { deals, events, interests, kycFiles, ndas, offices, transferKyc, users }
 import { cleanDemat, readiness, readinessFor } from "@/lib/transfer";
 import { teaser } from "@/lib/teaser";
 import { callList } from "@/lib/call-list";
-import { phase, calendar, isStale, IPO_DATA } from "@/lib/ipo-calendar";
+import { phase, calendar, isStale, weekPlan, IPO_DATA } from "@/lib/ipo-calendar";
 
 test("demat ids are cleaned or refused", () => {
   assert.deepEqual(cleanDemat("nsdl", "in301234", "1234 5678"), { depository: "NSDL", dpId: "IN301234", clientId: "12345678" });
@@ -90,4 +90,12 @@ test("an old IPO list is never shown as today's", () => {
   const two = calendar(later(70));
   assert.equal(two.closed.length, 0);
   assert.equal(two.listed.length, 0);
+});
+
+test("the IPO page leads with a whole working week, and on a weekend with the coming one", () => {
+  for (const day of ["2027-01-02", "2027-01-03", "2027-01-04", "2027-01-08"]) {
+    const w = weekPlan(day);
+    assert.deepEqual(w.map((x) => x.day), ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"], day);
+  }
+  assert.equal(weekPlan("2027-01-09")[0].day, "2027-01-11");
 });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta, crumbsLd, faqLd, ld } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
-import { calendar, fmtDay, istToday, isStale, IPO_DATA, type Ipo } from "@/lib/ipo-calendar";
+import { calendar, fmtDay, fmtWeekday, istToday, isStale, weekPlan, IPO_DATA, type Ipo } from "@/lib/ipo-calendar";
 
 // The IPO calendar: what is open, opening, waiting to list and recently listed, main board and SME.
 // Dates and terms as the issuers filed them; no view on any issue. It brings in people searching for IPOs, and points
@@ -37,7 +37,8 @@ function Table({ rows, cols }: { rows: Ipo[]; cols: ("dates" | "listing" | "term
 
 export default function IpoCalendar() {
   const today = istToday();
-  const c = calendar(today), stale = isStale(today);
+  const c = calendar(today), stale = isStale(today), week = weekPlan(today);
+  const names = (rows: Ipo[]) => rows.map((i) => `${i.name}${i.board === "SME" ? " (SME)" : ""}`).join(", ");
   const list = [...c.open, ...c.soon, ...c.closed];
   const itemLd = { "@context": "https://schema.org", "@type": "ItemList", name: TITLE, url: `${SITE_URL}${PATH}`, numberOfItems: list.length,
     itemListElement: list.map((i, n) => ({ "@type": "ListItem", position: n + 1, name: `${i.name} IPO (${i.board === "SME" ? "SME" : "main board"}), ${fmtDay(i.open)} to ${fmtDay(i.close)}` })) };
@@ -54,6 +55,15 @@ export default function IpoCalendar() {
 
       {/* A list nobody has refreshed for over ten days is not shown as today's: the page says when it was last updated instead. */}
       {stale ? <section className="sec tight ipo-sec"><p className="notice">This calendar was last updated on {fmtDay(IPO_DATA.asOf)} and is being refreshed. Issues that opened after that date are not shown yet.</p></section> : <>
+      <section className="sec tight ipo-sec"><h2>Week of {fmtDay(week[0].day)} to {fmtDay(week[4].day)}, day by day</h2>
+        <div className="cmpwrap"><table className="cmp plain ipo-t"><thead><tr><th>Day</th><th>What happens</th></tr></thead><tbody>
+          {week.map((w) => (<tr key={w.day}><th scope="row">{fmtWeekday(w.day)}</th><td>
+            {w.opens.length > 0 && <div><b>Opens:</b> {names(w.opens)}</div>}
+            {w.closes.length > 0 && <div><b>Closes:</b> {names(w.closes)}</div>}
+            {w.lists.length > 0 && <div><b>Lists:</b> {names(w.lists)}</div>}
+            {!w.opens.length && !w.closes.length && !w.lists.length && <span className="fine">Nothing scheduled</span>}
+          </td></tr>))}
+        </tbody></table></div></section>
       <section className="sec tight ipo-sec"><h2>Open now</h2>
         {c.open.length ? <Table rows={c.open} cols={["dates", "terms", "listing"]} /> : <p className="fine">No issue is open today.</p>}</section>
       <section className="sec tight ipo-sec"><h2>Opening soon</h2>

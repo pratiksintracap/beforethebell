@@ -2,19 +2,20 @@
 export const SEED_ARTICLES = [
   {
     slug: "first-week-2027-four-listings-one-sme-issue",
-    title: "2027 opens with four listings and a nearly empty calendar: the week of 4 January",
-    dek: "Transline Technologies, Oswal Cables, Shriram Food Industry and Conceptia Technologies list on Monday. One SME issue opens on 7 January. No main-board company has announced a January date yet.",
+    title: "2027 opens with five listings and a nearly empty calendar: the week of 4 January",
+    dek: "Transline Technologies, Oswal Cables and Shriram Food Industry list on the main board on Monday, with Conceptia Technologies and Utazzo Services on the SME platforms. One SME issue opens on 7 January. No main-board company has announced a January date yet.",
     publishedAt: "2027-01-02T09:00:00+05:30",
     body: `The last main-board issues of 2026 closed on 30 December and list on Monday, 4 January. After that the calendar thins out. More than two dozen main-board issues opened in December. For January, one SME issue has announced its dates and no main-board company has.
 
 ## Listing on 4 January
 
-All four were open from 28 to 30 December. Subscription figures are the closing numbers shown by PSI Markets.
+All five were open from 28 to 30 December. Subscription figures, where given, are the closing numbers shown by PSI Markets.
 
 - Transline Technologies: issue price ₹265, ₹429.07 Cr, entirely an offer for sale. Subscribed 12.22 times.
 - Shriram Food Industry: issue price ₹57, about ₹150 Cr, a mix of fresh shares and an offer for sale. Subscribed 12.53 times.
 - Oswal Cables: issue price ₹106, ₹435 Cr, of which ₹300 Cr is fresh and ₹135 Cr an offer for sale. Subscribed 5.90 times.
 - Conceptia Technologies, on NSE Emerge: issue price ₹81, ₹21.07 Cr. Subscribed 965.23 times.
+- Utazzo Services, on BSE SME: a fixed price of ₹63, ₹17.49 Cr, all fresh.
 
 ## How the 30 December listings have traded
 
@@ -23,6 +24,12 @@ Three main-board companies listed on 30 December. The last prices shown by PSI M
 - Supreet Chemicals: ₹152.64 against an issue price of ₹142, up 7.49%.
 - Sagar Defence Engineering: ₹94.19 against ₹98, down 3.89%.
 - Krishna Buildspace: ₹125.74 against ₹136, down 7.54%.
+
+## The rest of the week
+
+- Monday, 4 January: the five listings above.
+- Tuesday, Wednesday and Friday: nothing is scheduled to open, close or list.
+- Thursday, 7 January: Nexa Defence (I) opens.
 
 ## Opening next
 
@@ -40,6 +47,7 @@ Three main-board companies listed on 30 December. The last prices shown by PSI M
       { title: "IPO calendar, January 2027 (IPO Market)", url: "https://www.ipomarket.in/ipo-calendar/january-2027" },
       { title: "IPO calendar, December 2026 (IPO Market)", url: "https://www.ipomarket.in/ipo-calendar/december-2026" },
       { title: "IPO calendar India: open, upcoming and recently listed IPOs (PSI Markets)", url: "https://psimarkets.in/ipo" },
+      { title: "Utazzo Services IPO details (IPO Watch)", url: "https://ipowatch.in/utazzo-services-ipo-details/" },
       { title: "Upcoming IPOs in January 2027: dated issues and possible names (Stockk, 29 December 2026)", url: "https://stockk.trade/blogs/upcoming-ipos-january-2027" },
       { title: "Upcoming IPO in January 2027: list, dates and price bands (UnlistedGain, 31 December 2026)", url: "https://www.unlistedgain.com/articles/upcoming-ipo-january-2027" },
     ],

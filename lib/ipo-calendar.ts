@@ -43,4 +43,16 @@ export function calendar(today = istToday()) {
   return out;
 }
 
+/** The working week the page leads with, Monday to Friday: the current week, or the coming one on a weekend.
+ *  Each day carries the issues that open, close and list on it, so a quiet day is shown as quiet, not left out. */
+export function weekPlan(today = istToday()) {
+  const d = Date.parse(`${today}T00:00:00Z`), dow = new Date(d).getUTCDay();
+  const mon = d + (dow === 6 ? 2 : dow === 0 ? 1 : 1 - dow) * 864e5;
+  return Array.from({ length: 5 }, (_, k) => {
+    const day = new Date(mon + k * 864e5).toISOString().slice(0, 10);
+    return { day, opens: IPO_DATA.entries.filter((i) => i.open === day), closes: IPO_DATA.entries.filter((i) => i.close === day), lists: IPO_DATA.entries.filter((i) => i.listing === day) };
+  });
+}
+export const fmtWeekday = (d: string) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
 export const fmtDay = (d?: string) => (d ? new Date(`${d}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "To be announced");
