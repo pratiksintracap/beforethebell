@@ -57,14 +57,18 @@ export async function emailerStats(campaign: string, refresh = false) {
   const where = and(eq(emailLog.kind, "emailer"), eq(emailLog.step, campaign));
   let rows = await db.select().from(emailLog).where(where).orderBy(emailLog.id);
   let checked = 0;
+  // What the mail service answered, by HTTP status, so a key that may send but not read is seen at once.
+  const answers: Record<string, number> = {}; let said = "";
   if (refresh && key) {
     const due = rows.filter((r) => r.resendId && !["clicked", "bounced", "complained"].includes(r.lastEvent ?? ""))
       .sort((a, b) => +(a.checkedAt ?? 0) - +(b.checkedAt ?? 0)).slice(0, 45);
     for (const r of due) {
       try {
         const res = await fetch(`https://api.resend.com/emails/${r.resendId}`, { headers: { authorization: `Bearer ${key}` } });
-        const j = res.ok ? await res.json() as { last_event?: string } : {};
-        await db.update(emailLog).set({ checkedAt: new Date(), ...(typeof j.last_event === "string" ? { lastEvent: j.last_event, lastEventAt: new Date() } : {}) }).where(eq(emailLog.id, r.id));
+        answers[res.status] = (answers[res.status] ?? 0) + 1;
+        const j = await res.json().catch(() => ({})) as { last_event?: string; message?: string };
+        if (!res.ok && !said) said = String(j.message ?? "").slice(0, 160);
+        await db.update(emailLog).set({ checkedAt: new Date(), ...(res.ok && typeof j.last_event === "string" ? { lastEvent: j.last_event, lastEventAt: new Date() } : {}) }).where(eq(emailLog.id, r.id));
         checked++;
       } catch { /* next time */ }
       await pause(520);
@@ -103,7 +107,7 @@ export async function emailerStats(campaign: string, refresh = false) {
   });
   const known = new Set(rows.map((r) => linkCode(campaign, r.to)));
   return {
-    campaign, ...tally, checked, subject: rows[0]?.subject ?? "", firstSent: rows[0]?.sentAt ?? null,
+    campaign, ...tally, checked, answers, said, subject: rows[0]?.subject ?? "", firstSent: rows[0]?.sentAt ?? null,
     pageViews: visits.length, landings, visitors: [...byCode.keys()].filter((t) => known.has(t)).length,
     forwarded: [...byCode.entries()].filter(([t]) => !known.has(t)).reduce((n, [, c]) => n + c.visits, 0),
     topPages: [...pages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([p, n]) => ({ p, n })),
