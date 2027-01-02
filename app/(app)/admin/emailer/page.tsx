@@ -18,13 +18,16 @@ export default async function Emailer({ searchParams }: { searchParams: Promise<
   if (!campaign) return (<><h1 style={{ fontSize: 30, margin: "6px 0 10px" }}>Emailer results</h1><p className="fine">No emailer has been sent yet.</p></>);
   const s = await emailerStats(campaign);
   const people = [...s.people].sort((a, b) => b.visits - a.visits || (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || a.to.localeCompare(b.to));
+  // No report back from the mail service (its key may only be allowed to send): show a dash, not a misleading zero.
+  const blind = s.sent > 0 && s.delivered === 0 && s.bounced === 0;
+  const base = blind ? s.sent : s.delivered, of = blind ? "of sent" : "of delivered";
   const nums: [string, string, string][] = [
     ["Sent", String(s.sent), fmt(s.firstSent)],
-    ["Delivered", String(s.delivered), `${pct(s.delivered, s.sent)} of sent`],
-    ["Opened", String(s.opened), `${pct(s.opened, s.delivered)} of delivered`],
-    ["Clicked a link", String(s.clicked), `${pct(s.clicked, s.delivered)} of delivered`],
-    ["Bounced", String(s.bounced), s.bounced ? "address did not accept it" : "none"],
-    ["Offices that visited", String(s.visitors), `${pct(s.visitors, s.delivered)} of delivered`],
+    ["Delivered", blind ? "—" : String(s.delivered), blind ? "no report from the mail service yet" : `${pct(s.delivered, s.sent)} of sent`],
+    ["Opened", blind ? "—" : String(s.opened), blind ? "" : `${pct(s.opened, s.delivered)} of delivered`],
+    ["Clicked a link", blind ? "—" : String(s.clicked), blind ? "" : `${pct(s.clicked, s.delivered)} of delivered`],
+    ["Bounced", blind ? "—" : String(s.bounced), blind ? "" : s.bounced ? "address did not accept it" : "none"],
+    ["Offices that visited", String(s.visitors), `${pct(s.visitors, base)} ${of}`],
     ["Pages opened on the site", String(s.pageViews), s.forwarded ? `${s.forwarded} from forwarded or untagged links` : "by those offices"],
     ["Registered", String(s.registrations.length), "after coming from this emailer"],
     ["Enquiries", String(s.enquiries.length), "after coming from this emailer"],
@@ -36,6 +39,7 @@ export default async function Emailer({ searchParams }: { searchParams: Promise<
       {list.length > 1 && <p className="fine" style={{ marginBottom: 12 }}>Other emailers: {list.filter((c) => c.campaign !== campaign).map((c) => <a key={c.campaign} href={`/admin/emailer?c=${c.campaign}`} style={{ marginRight: 12 }}>{c.campaign} ({c.sent})</a>)}</p>}
       <form action={refreshEmailer} style={{ margin: "0 0 14px" }}><input type="hidden" name="campaign" value={campaign} /><button className="btn sm" type="submit">Update delivery, opens and clicks</button></form>
 
+      {blind && <p className="notice" style={{ marginBottom: 14, maxWidth: 780 }}>No delivery report has come back from the mail service. If pressing Update does not change that, the site&apos;s mail key is only allowed to send, not to read reports: delivery, opens and clicks can then be seen in the mail service&apos;s own dashboard. Visits, pages, registrations and enquiries below are the site&apos;s own count and are not affected.</p>}
       <div className="cmpwrap"><table className="cmp plain"><thead><tr><th>What</th><th>Count</th><th></th></tr></thead><tbody>
         {nums.map(([k, v, note]) => <tr key={k}><td>{k}</td><td><b>{v}</b></td><td className="fine">{note}</td></tr>)}
       </tbody></table></div>
@@ -56,7 +60,7 @@ export default async function Emailer({ searchParams }: { searchParams: Promise<
       <h2 style={{ fontSize: 22, margin: "26px 0 10px" }}>By office</h2>
       <p className="fine" style={{ marginBottom: 10 }}>Offices that visited are first, then those that clicked or opened.</p>
       <div className="cmpwrap"><table className="cmp plain"><thead><tr><th>Office</th><th>The email</th><th>Visits to the site</th><th>Pages they opened</th><th>Last visit</th></tr></thead><tbody>
-        {people.map((p) => <tr key={p.to}><td>{p.firm || "—"}<br /><small className="fine">{p.to}</small></td><td>{STATUS[p.status] ?? p.status}</td><td>{p.visits || "—"}</td>
+        {people.map((p) => <tr key={p.to}><td>{p.firm || "—"}<br /><small className="fine">{p.to}</small></td><td>{blind ? "Sent" : STATUS[p.status] ?? p.status}</td><td>{p.visits || "—"}</td>
           <td><small>{p.pages.length ? p.pages.join(" · ") : "—"}</small></td><td>{p.visits ? fmt(p.lastVisit) : "—"}</td></tr>)}
       </tbody></table></div>
     </>
