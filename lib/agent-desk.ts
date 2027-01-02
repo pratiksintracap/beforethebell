@@ -705,14 +705,16 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     return ({ ok: true, id, shown: next ?? null });
   }
   // { action: "secondary_logo", id: "milk", url: "https://…", dark?: true } — puts the company's own logo, read once from its own
-  // website, on its card; dark sets a dark plate behind a white logo. An empty url takes the logo off.
+  // website, on its card; dark sets a dark plate behind a white logo. An empty url takes the logo off. Where the site draws
+  // its logo inside the page, not as a file, give the drawing itself as svg: "<svg …>" (a picture only, under 300 KB).
   if (b.action === "secondary_logo") {
     const { SECONDARY_IDS } = await import("@/lib/secondaries");
     const { settings, dealImages } = await import("@/db/schema");
-    const { fetchLogo } = await import("@/lib/logo-fetch");
-    const id = s(b.id, 20), url = s(b.url, 500);
+    const { fetchLogo, svgOk } = await import("@/lib/logo-fetch");
+    const id = s(b.id, 20), url = s(b.url, 500), svg = typeof b.svg === "string" ? b.svg.trim() : "";
     if (!SECONDARY_IDS.includes(id)) return ({ error: "Unknown id." });
-    const got = url ? await fetchLogo(url) : null;
+    if (!url && svg && (svg.length > 300_000 || !svg.startsWith("<svg") || !svgOk(svg))) return ({ error: "That SVG is too large or holds more than a drawing." });
+    const got = url ? await fetchLogo(url) : svg ? { mime: "image/svg+xml", data: Buffer.from(svg, "utf8").toString("base64"), bytes: Buffer.byteLength(svg) } : null;
     if (got && "error" in got) return ({ error: got.error });
     const db = await getDb();
     const [row] = await db.select().from(settings).where(eq(settings.key, "secondary_logos"));

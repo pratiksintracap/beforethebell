@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
     if (!c) return NextResponse.json({ ok: false }, { status: 400 });
     if (!(await allowIp("cvisit", 200, 3600))) return NextResponse.json({ ok: false }, { status: 429 });
     await track("campaign_visit", { meta: { c, t, p, first: !!b.first } });
+    if (t) { const { alertEmailerVisit } = await import("@/lib/emailer"); await alertEmailerVisit(c, t, p).catch(() => false); }
     return NextResponse.json({ ok: true });
   }
   const kind = PAGE_KINDS.find((k) => k === body.k);

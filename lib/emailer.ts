@@ -4,6 +4,7 @@ import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { emailLog, events, leads, offices, users } from "@/db/schema";
 import { esc, sendRaw } from "@/lib/email";
+import { notifyDesk } from "@/lib/notify";
 
 // A one-off emailer from the desk (desk@beforethebell.in) to a list the desk has approved, sent through the site's
 // own mailer so that deliveries, opens and clicks are recorded, and each link carries the campaign and an opaque
@@ -115,6 +116,38 @@ export async function emailerStats(campaign: string, refresh = false) {
     enquiries: asks.map((l) => ({ name: l.name, company: l.company, side: l.data?.side ?? "", at: l.at })),
     people,
   };
+}
+
+/** A page path in words the desk can read at a glance. */
+export function pageInWords(p: string) {
+  const name = (slug: string) => slug.replace(/-unlisted-shares$/, "").split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  if (p === "/" || p === "") return "the home page";
+  if (p === "/secondaries") return "the Unlisted shares list";
+  if (p.startsWith("/secondaries/")) return `${name(p.slice(13))} (unlisted shares)`;
+  if (p === "/deals") return "the Primary rounds page";
+  if (p.startsWith("/deals/")) return `a primary round (${name(p.slice(7))})`;
+  if (p === "/register") return "the Register page";
+  if (p.startsWith("/articles")) return p === "/articles" ? "Articles" : "an article";
+  return p;
+}
+
+/** Tells the desk at once when an office that was sent an emailer comes to the site: who, and the page they opened.
+ *  At most one alert per office in half an hour, so a visitor clicking around is one alert, not ten. A visit whose
+ *  link code is not one the desk mailed (a forward, a test) is not alerted. Call it after the visit is recorded. */
+export async function alertEmailerVisit(campaign: string, code: string, path: string) {
+  if (!campaign || !code) return false;
+  const db = await getDb();
+  const rows = await db.select({ to: emailLog.to }).from(emailLog).where(and(eq(emailLog.kind, "emailer"), eq(emailLog.step, campaign)));
+  const to = rows.find((r) => linkCode(campaign, r.to) === code)?.to;
+  if (!to) return false;
+  const recent = await db.select({ n: sql<number>`count(*)::int` }).from(events)
+    .where(and(eq(events.kind, "campaign_visit"), sql`${events.meta}->>'c' = ${campaign}`, sql`${events.meta}->>'t' = ${code}`, gt(events.at, new Date(Date.now() - 30 * 60e3))));
+  if ((recent[0]?.n ?? 0) > 1) return false;
+  const [o] = await db.select({ name: offices.name }).from(offices).where(sql`lower(${offices.contactEmail}) = ${to.toLowerCase()}`).limit(1);
+  const [u] = o ? [] : await db.select({ name: offices.name }).from(users).innerJoin(offices, eq(users.officeId, offices.id)).where(sql`lower(${users.email}) = ${to.toLowerCase()}`).limit(1);
+  const who = o?.name ?? u?.name ?? to;
+  await notifyDesk({ title: `${who} is on the site`, body: `${who} (${to}) came from the emailer and opened ${pageInWords(path)}.`, link: "/admin/emailer" });
+  return true;
 }
 
 /** Every emailer campaign sent so far, newest first. */

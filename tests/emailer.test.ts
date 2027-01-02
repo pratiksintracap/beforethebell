@@ -52,3 +52,24 @@ test("an emailer goes once to each address, with its own greeting and code, and 
     assert.equal(one.visits, 2); assert.deepEqual(one.pages.sort(), ["/secondaries", "/secondaries/giva-unlisted-shares"]);
   } finally { delete process.env.RESEND_API_KEY; delete process.env.RESEND_API_URL; srv.close(); }
 });
+
+test("the desk is alerted once when an emailed office visits, and not for a forwarded link", async () => {
+  const { alertEmailerVisit, pageInWords } = await import("../lib/emailer");
+  const { getDb } = await import("../lib/db");
+  const { emailLog, events, notifications } = await import("../db/schema");
+  const { eq, and, like } = await import("drizzle-orm");
+  const db = await getDb();
+  const campaign = `a-${Date.now()}`, to = "visitor@example.test", code = linkCode(campaign, to);
+  await db.insert(emailLog).values({ resendId: "re_alert", kind: "emailer", step: campaign, to, subject: "Blocks" });
+  const alerts = async () => (await db.select().from(notifications).where(and(eq(notifications.toAdmin, true), like(notifications.body, `%${to}%`)))).length;
+  await db.insert(events).values({ kind: "campaign_visit", meta: { c: campaign, t: code, p: "/secondaries/giva-unlisted-shares", first: true } });
+  assert.equal(await alertEmailerVisit(campaign, code, "/secondaries/giva-unlisted-shares"), true);
+  assert.equal(await alerts(), 1);
+  await db.insert(events).values({ kind: "campaign_visit", meta: { c: campaign, t: code, p: "/secondaries", first: false } });
+  assert.equal(await alertEmailerVisit(campaign, code, "/secondaries"), false, "a second page in the same half hour is not a second alert");
+  assert.equal(await alertEmailerVisit(campaign, "rnotmailed", "/secondaries"), false);
+  assert.equal(await alertEmailerVisit(campaign, "", "/"), false);
+  assert.equal(await alerts(), 1);
+  assert.equal(pageInWords("/secondaries/giva-unlisted-shares"), "Giva (unlisted shares)");
+  assert.equal(pageInWords("/secondaries"), "the Unlisted shares list");
+});
