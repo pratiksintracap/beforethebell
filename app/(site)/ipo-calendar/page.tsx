@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta, crumbsLd, faqLd, ld } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
-import { calendar, fmtDay, istToday, IPO_DATA, type Ipo } from "@/lib/ipo-calendar";
+import { calendar, fmtDay, istToday, isStale, IPO_DATA, type Ipo } from "@/lib/ipo-calendar";
 
 // The IPO calendar: what is open, opening, waiting to list and recently listed, main board and SME.
 // Dates and terms as the issuers filed them; no view on any issue. It brings in people searching for IPOs, and points
@@ -37,7 +37,7 @@ function Table({ rows, cols }: { rows: Ipo[]; cols: ("dates" | "listing" | "term
 
 export default function IpoCalendar() {
   const today = istToday();
-  const c = calendar(today);
+  const c = calendar(today), stale = isStale(today);
   const list = [...c.open, ...c.soon, ...c.closed];
   const itemLd = { "@context": "https://schema.org", "@type": "ItemList", name: TITLE, url: `${SITE_URL}${PATH}`, numberOfItems: list.length,
     itemListElement: list.map((i, n) => ({ "@type": "ListItem", position: n + 1, name: `${i.name} IPO (${i.board === "SME" ? "SME" : "main board"}), ${fmtDay(i.open)} to ${fmtDay(i.close)}` })) };
@@ -49,13 +49,15 @@ export default function IpoCalendar() {
       <section className="sec tight">
         <span className="eyebrow">IPO calendar · updated {fmtDay(IPO_DATA.asOf)}</span>
         <h1>IPOs this week: main board and SME</h1>
-        <p className="note">Every issue open now or opening soon on the NSE and BSE, with its dates and terms as filed, and the ones that listed in the last month. Facts only: Before the Bell takes no view on any of these issues.</p>
+        <p className="note">Updated {fmtDay(IPO_DATA.asOf)}. Every issue open now or opening soon on the NSE and BSE, with its dates and terms as filed, and the ones that listed in the last month. Facts only: Before the Bell takes no view on any of these issues.</p>
       </section>
 
-      <section className="sec tight ipo-sec"><h2>Open now <small className="fine">{c.open.length}</small></h2>
+      {/* A list nobody has refreshed for over ten days is not shown as today's: the page says when it was last updated instead. */}
+      {stale ? <section className="sec tight ipo-sec"><p className="notice">This calendar was last updated on {fmtDay(IPO_DATA.asOf)} and is being refreshed. Issues that opened after that date are not shown yet.</p></section> : <>
+      <section className="sec tight ipo-sec"><h2>Open now</h2>
         {c.open.length ? <Table rows={c.open} cols={["dates", "terms", "listing"]} /> : <p className="fine">No issue is open today.</p>}</section>
-      <section className="sec tight ipo-sec"><h2>Opening soon <small className="fine">{c.soon.length}</small></h2>
-        {c.soon.length ? <Table rows={c.soon} cols={["dates", "terms", "listing"]} /> : <p className="fine">No issue has announced its dates yet.</p>}</section>
+      <section className="sec tight ipo-sec"><h2>Opening soon</h2>
+        {c.soon.length ? <Table rows={c.soon} cols={["dates", "terms", "listing"]} /> : <p className="fine">No issue has announced its dates yet.</p>}</section></>}
       {c.closed.length > 0 && <section className="sec tight ipo-sec"><h2>Closed, listing soon</h2><Table rows={c.closed} cols={["dates", "terms", "listing"]} /></section>}
       {c.listed.length > 0 && <section className="sec tight ipo-sec"><h2>Listed in the last month</h2><Table rows={c.listed} cols={["listing"]} /></section>}
 

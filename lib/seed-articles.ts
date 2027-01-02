@@ -1,6 +1,50 @@
 // The desk's opening articles. Edit or add more in /admin/articles.
 export const SEED_ARTICLES = [
   {
+    slug: "first-week-2027-four-listings-one-sme-issue",
+    title: "2027 opens with four listings and a nearly empty calendar: the week of 4 January",
+    dek: "Transline Technologies, Oswal Cables, Shriram Food Industry and Conceptia Technologies list on Monday. One SME issue opens on 7 January. No main-board company has announced a January date yet.",
+    publishedAt: "2027-01-02T09:00:00+05:30",
+    body: `The last main-board issues of 2026 closed on 30 December and list on Monday, 4 January. After that the calendar thins out. More than two dozen main-board issues opened in December. For January, one SME issue has announced its dates and no main-board company has.
+
+## Listing on 4 January
+
+All four were open from 28 to 30 December. Subscription figures are the closing numbers shown by PSI Markets.
+
+- Transline Technologies: issue price ₹265, ₹429.07 Cr, entirely an offer for sale. Subscribed 12.22 times.
+- Shriram Food Industry: issue price ₹57, about ₹150 Cr, a mix of fresh shares and an offer for sale. Subscribed 12.53 times.
+- Oswal Cables: issue price ₹106, ₹435 Cr, of which ₹300 Cr is fresh and ₹135 Cr an offer for sale. Subscribed 5.90 times.
+- Conceptia Technologies, on NSE Emerge: issue price ₹81, ₹21.07 Cr. Subscribed 965.23 times.
+
+## How the 30 December listings have traded
+
+Three main-board companies listed on 30 December. The last prices shown by PSI Markets, which it marks as indicative and possibly delayed:
+
+- Supreet Chemicals: ₹152.64 against an issue price of ₹142, up 7.49%.
+- Sagar Defence Engineering: ₹94.19 against ₹98, down 3.89%.
+- Krishna Buildspace: ₹125.74 against ₹136, down 7.54%.
+
+## Opening next
+
+- Nexa Defence (I) opens on NSE Emerge on Thursday, 7 January and closes on 11 January. The price band is ₹119 to ₹125, the lot is 1,000 shares and the issue is ₹42.05 Cr. Listing is expected on 14 January.
+- No main-board company had announced an opening date in January as of 31 December.
+- Several companies that already hold SEBI's observations have given only a window. Razorpay, for one, has been reported as aiming for January to March 2027. A date is firm only when the company files its red herring prospectus.
+
+## What it means if you invest before an IPO
+
+- A window is not a date. If a company you hold has SEBI's observations and speaks of "the first quarter", ask which month it is preparing for and what would move it.
+- The first days of trading are not your price. Two of the three companies that listed on 30 December were below their issue price at the last price shown. Shares bought before an IPO are typically locked in for six months after listing, so the price that matters to you is the one at the end of that period.
+- Read who is selling. Transline's issue was entirely an offer for sale, so none of the ₹429.07 Cr reached the company. If you hold shares in a company that is filing, check whether your agreement lets you sell in the offer or leaves you behind the lock-in.
+- A quiet calendar is the time to ask questions. Fewer issues compete for the same institutional money in a thin month. Ask the company whether it would rather list into that or wait for a fuller market.`,
+    sources: [
+      { title: "IPO calendar, January 2027 (IPO Market)", url: "https://www.ipomarket.in/ipo-calendar/january-2027" },
+      { title: "IPO calendar, December 2026 (IPO Market)", url: "https://www.ipomarket.in/ipo-calendar/december-2026" },
+      { title: "IPO calendar India: open, upcoming and recently listed IPOs (PSI Markets)", url: "https://psimarkets.in/ipo" },
+      { title: "Upcoming IPOs in January 2027: dated issues and possible names (Stockk, 29 December 2026)", url: "https://stockk.trade/blogs/upcoming-ipos-january-2027" },
+      { title: "Upcoming IPO in January 2027: list, dates and price bands (UnlistedGain, 31 December 2026)", url: "https://www.unlistedgain.com/articles/upcoming-ipo-january-2027" },
+    ],
+  },
+  {
     slug: "carlsberg-svatantra-sagar-defence-week-ahead-28-december",
     title: "Institutions bid 178 times and the shares opened 20% higher: last week's listings, and the IPO calendar for 28 December–1 January",
     dek: "Carlsberg India, entirely an offer for sale, listed about 20% above its price after a 178-times institutional book; Svatantra Microfin listed about 2% higher. Sagar Defence, Supreet Chemicals and Krishna Buildspace list on 30 December, and three main-board issues open before the new year.",

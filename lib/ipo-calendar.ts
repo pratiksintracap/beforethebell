@@ -19,12 +19,21 @@ export function phase(i: Ipo, today: string): Phase {
   return "closed";
 }
 
+const daysBefore = (today: string, n: number) => new Date(Date.parse(today) - n * 864e5).toISOString().slice(0, 10);
+
+/** The list is refreshed by hand or by a scheduled task. If nobody has refreshed it for more than ten days, the page
+ *  must say so and stop calling anything "open now" or "opening soon": an old list read as today's is wrong. */
+export const STALE_DAYS = 10;
+export const isStale = (today = istToday()) => IPO_DATA.asOf < daysBefore(today, STALE_DAYS);
+
 export function calendar(today = istToday()) {
   const out: Record<Phase, Ipo[]> = { open: [], soon: [], closed: [], listed: [] };
-  const monthAgo = new Date(Date.parse(today) - 30 * 864e5).toISOString().slice(0, 10);
+  const monthAgo = daysBefore(today, 30), longClosed = daysBefore(today, 14);
   for (const i of IPO_DATA.entries) {
     const p = phase(i, today);
     if (p === "listed" && (i.listing ?? "") < monthAgo) continue;
+    // An issue that closed over two weeks ago has listed by now, whether or not its listing day was ever filled in.
+    if (p === "closed" && i.close < longClosed) continue;
     out[p].push(i);
   }
   out.open.sort((a, b) => a.close.localeCompare(b.close));

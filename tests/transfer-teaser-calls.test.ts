@@ -6,7 +6,7 @@ import { deals, events, interests, kycFiles, ndas, offices, transferKyc, users }
 import { cleanDemat, readiness, readinessFor } from "@/lib/transfer";
 import { teaser } from "@/lib/teaser";
 import { callList } from "@/lib/call-list";
-import { phase, calendar } from "@/lib/ipo-calendar";
+import { phase, calendar, isStale, IPO_DATA } from "@/lib/ipo-calendar";
 
 test("demat ids are cleaned or refused", () => {
   assert.deepEqual(cleanDemat("nsdl", "in301234", "1234 5678"), { depository: "NSDL", dpId: "IN301234", clientId: "12345678" });
@@ -77,6 +77,17 @@ test("IPO phases follow the dates", () => {
   assert.equal(phase(i, "2026-10-27"), "open");
   assert.equal(phase(i, "2026-10-30"), "closed");
   assert.equal(phase(i, "2026-11-03"), "listed");
-  const c = calendar("2026-10-27");
-  assert.ok(c.open.length > 0 && c.soon.length > 0);
+  const c = calendar(IPO_DATA.asOf);
+  assert.ok(c.open.length + c.soon.length + c.closed.length + c.listed.length > 0, "the list has something to show on the day it was updated");
+});
+
+test("an old IPO list is never shown as today's", () => {
+  assert.equal(isStale(IPO_DATA.asOf), false);
+  const later = (n: number) => new Date(Date.parse(IPO_DATA.asOf) + n * 864e5).toISOString().slice(0, 10);
+  assert.equal(isStale(later(10)), false);
+  assert.equal(isStale(later(11)), true);
+  // An issue whose listing day was never filled in does not sit under "Closed, listing soon" for months.
+  const two = calendar(later(70));
+  assert.equal(two.closed.length, 0);
+  assert.equal(two.listed.length, 0);
 });

@@ -1,217 +1,518 @@
 {
-  "asOf": "2026-10-27",
-  "entries": [
-    {
-      "name": "Core4 Engineers",
-      "board": "SME",
-      "exchange": "BSE SME",
-      "open": "2026-10-23",
-      "close": "2026-10-27",
-      "allotment": "2026-10-28",
-      "listing": "2026-10-30",
-      "band": "₹88–93",
-      "sizeCr": 55,
-      "lot": 1200
-    },
-    {
-      "name": "EAAA India Alternatives",
-      "board": "Mainboard",
-      "exchange": "BSE, NSE",
-      "open": "2026-10-26",
-      "close": "2026-10-28",
-      "allotment": "2026-10-29",
-      "listing": "2026-11-02",
-      "band": "₹1,585–1,665",
-      "sizeCr": 1200
-    },
-    {
-      "name": "BLS Polymers",
-      "board": "Mainboard",
-      "exchange": "BSE, NSE",
-      "open": "2026-10-27",
-      "close": "2026-10-29",
-      "allotment": "2026-10-30",
-      "listing": "2026-11-03",
-      "band": "₹142–150",
-      "sizeCr": 255
-    },
-    {
-      "name": "SFC Environmental Technologies",
-      "board": "Mainboard",
-      "exchange": "BSE, NSE",
-      "open": "2026-10-27",
-      "close": "2026-10-29",
-      "allotment": "2026-10-30",
-      "listing": "2026-11-03",
-      "band": "₹313–330",
-      "sizeCr": 667.53
-    },
-    {
-      "name": "Wiscon Industries",
-      "board": "SME",
-      "exchange": "BSE SME",
-      "open": "2026-10-27",
-      "close": "2026-10-29",
-      "allotment": "2026-10-30",
-      "listing": "2026-11-03",
-      "band": "₹194–204",
-      "sizeCr": 110
-    },
-    {
-      "name": "M.K.Sons Fine Jewels",
-      "board": "Mainboard",
-      "exchange": "BSE, NSE",
-      "open": "2026-10-28",
-      "close": "2026-10-30",
-      "allotment": "2026-11-02",
-      "listing": "2026-11-04",
-      "band": "₹153–162",
-      "sizeCr": 275.4
-    },
-    {
-      "name": "Ajwa Projects",
-      "board": "SME",
-      "exchange": "BSE SME",
-      "open": "2026-10-28",
-      "close": "2026-10-30",
-      "allotment": "2026-11-02",
-      "listing": "2026-11-04",
-      "band": "₹203 (fixed)",
-      "sizeCr": 38.05
-    },
-    {
-      "name": "Carver Roboweld",
-      "board": "SME",
-      "exchange": "BSE SME",
-      "open": "2026-10-28",
-      "close": "2026-10-30",
-      "allotment": "2026-11-02",
-      "listing": "2026-11-04",
-      "band": "₹76–80",
-      "sizeCr": 28.29
-    },
-    {
-      "name": "Bombay Coated & Special Steels",
-      "board": "Mainboard",
-      "exchange": "BSE, NSE",
-      "open": "2026-10-29",
-      "close": "2026-11-02",
-      "band": "₹78–82",
-      "sizeCr": 183.06
-    },
-    {
-      "name": "Antala Industries",
-      "board": "SME",
-      "exchange": "BSE SME",
-      "open": "2026-10-29",
-      "close": "2026-11-02",
-      "band": "₹63–67",
-      "sizeCr": 23.33
-    },
-    {
-      "name": "Jio Platforms",
-      "board": "Mainboard",
-      "open": "2026-10-21",
-      "close": "2026-10-23",
-      "allotment": "2026-10-26",
-      "listing": "2026-10-28"
-    },
-    {
-      "name": "Paras Healthcare",
-      "board": "Mainboard",
-      "open": "2026-10-21",
-      "close": "2026-10-23",
-      "allotment": "2026-10-26",
-      "listing": "2026-10-28"
-    },
-    {
-      "name": "Shellz India",
-      "board": "SME",
-      "exchange": "BSE SME",
-      "open": "2026-10-15",
-      "close": "2026-10-19",
-      "allotment": "2026-10-21",
-      "listing": "2026-10-23"
-    },
-    {
-      "name": "Tonbo Imaging India",
-      "board": "Mainboard",
-      "open": "2026-10-15",
-      "close": "2026-10-19",
-      "allotment": "2026-10-21",
-      "listing": "2026-10-23"
-    },
-    {
-      "name": "Zetwerk",
-      "board": "Mainboard",
-      "open": "2026-10-15",
-      "close": "2026-10-19",
-      "allotment": "2026-10-21",
-      "listing": "2026-10-23"
-    },
-    {
-      "name": "Bonfiglioli Transmission",
-      "board": "Mainboard",
-      "open": "2026-10-15",
-      "close": "2026-10-19",
-      "allotment": "2026-10-21",
-      "listing": "2026-10-23"
-    },
-    {
-      "name": "Sahajanand Medical Technologies",
-      "board": "Mainboard",
-      "open": "2026-10-15",
-      "close": "2026-10-19",
-      "allotment": "2026-10-21",
-      "listing": "2026-10-23"
-    },
-    {
-      "name": "Fusion CX",
-      "board": "Mainboard",
-      "open": "2026-10-14",
-      "close": "2026-10-16",
-      "allotment": "2026-10-19",
-      "listing": "2026-10-22"
-    },
-    {
-      "name": "Ravita Engineering Services",
-      "board": "SME",
-      "exchange": "NSE Emerge",
-      "open": "2026-10-14",
-      "close": "2026-10-16",
-      "allotment": "2026-10-19",
-      "listing": "2026-10-22"
-    },
-    {
-      "name": "HD Fire Protect",
-      "board": "Mainboard",
-      "open": "2026-10-13",
-      "close": "2026-10-15",
-      "allotment": "2026-10-16",
-      "listing": "2026-10-21"
-    },
-    {
-      "name": "Vaibhav Vyapaar",
-      "board": "SME",
-      "exchange": "NSE Emerge",
-      "open": "2026-10-13",
-      "close": "2026-10-15",
-      "allotment": "2026-10-16",
-      "listing": "2026-10-21"
-    }
-  ],
-  "sources": [
-    {
-      "title": "Angel One: upcoming IPOs, 26–30 October 2026",
-      "url": "https://www.angelone.in/news/ipos/upcoming-ipos-this-week-october-26-october-30-2026-in-india-eaaa-india-alternatives-bls-polymers-and-others"
-    },
-    {
-      "title": "IPOKey IPO calendar",
-      "url": "https://ipokey.com/ipo-calendar/"
-    },
-    {
-      "title": "Chittorgarh: Core4 Engineers IPO",
-      "url": "https://www.chittorgarh.com/ipo_faqs/core4-engineers-ipo/2969/"
-    }
-  ]
+ "asOf": "2027-01-02",
+ "entries": [
+  {
+   "name": "Nexa Defence (I)",
+   "board": "SME",
+   "exchange": "NSE Emerge",
+   "open": "2027-01-07",
+   "close": "2027-01-11",
+   "listing": "2027-01-14",
+   "band": "₹119–125",
+   "sizeCr": 42.05,
+   "lot": 1000
+  },
+  {
+   "name": "Transline Technologies",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-28",
+   "close": "2026-12-30",
+   "allotment": "2026-12-31",
+   "listing": "2027-01-04",
+   "band": "₹252–265",
+   "sizeCr": 429.07,
+   "lot": 56
+  },
+  {
+   "name": "Oswal Cables",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-28",
+   "close": "2026-12-30",
+   "allotment": "2026-12-31",
+   "listing": "2027-01-04",
+   "band": "₹100–106",
+   "sizeCr": 435,
+   "lot": 141
+  },
+  {
+   "name": "Shriram Food Industry",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-28",
+   "close": "2026-12-30",
+   "allotment": "2026-12-31",
+   "listing": "2027-01-04",
+   "band": "₹52–57",
+   "sizeCr": 150.43,
+   "lot": 260
+  },
+  {
+   "name": "Conceptia Technologies",
+   "board": "SME",
+   "exchange": "NSE Emerge",
+   "open": "2026-12-28",
+   "close": "2026-12-30",
+   "allotment": "2026-12-31",
+   "listing": "2027-01-04",
+   "band": "₹77–81",
+   "sizeCr": 21.07,
+   "lot": 1600
+  },
+  {
+   "name": "Supreet Chemicals",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-22",
+   "close": "2026-12-24",
+   "listing": "2026-12-30",
+   "band": "₹134–142",
+   "lot": 105
+  },
+  {
+   "name": "Krishna Buildspace",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-22",
+   "close": "2026-12-24",
+   "listing": "2026-12-30",
+   "band": "₹129–136",
+   "lot": 110
+  },
+  {
+   "name": "Sagar Defence Engineering",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-22",
+   "close": "2026-12-24",
+   "listing": "2026-12-30",
+   "band": "₹93–98",
+   "lot": 153
+  },
+  {
+   "name": "Anjali Labtech",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-18",
+   "close": "2026-12-22",
+   "listing": "2026-12-28",
+   "band": "₹512–539",
+   "lot": 27
+  },
+  {
+   "name": "Carlsberg India",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "listing": "2026-12-24",
+   "band": "₹404–425",
+   "sizeCr": 3672.8,
+   "lot": 35
+  },
+  {
+   "name": "APPL Containers",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "listing": "2026-12-24",
+   "band": "₹774–819",
+   "sizeCr": 306.72,
+   "lot": 18
+  },
+  {
+   "name": "Ujin Pharma",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "listing": "2026-12-24",
+   "band": "₹145–153",
+   "lot": 90
+  },
+  {
+   "name": "Hotel Polo Towers",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "listing": "2026-12-24",
+   "band": "₹255–268",
+   "sizeCr": 418,
+   "lot": 55
+  },
+  {
+   "name": "Sillverton Industries",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-16",
+   "close": "2026-12-18",
+   "listing": "2026-12-23",
+   "band": "₹68–72",
+   "sizeCr": 425,
+   "lot": 208
+  },
+  {
+   "name": "Svatantra Microfin",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-16",
+   "close": "2026-12-18",
+   "listing": "2026-12-23",
+   "band": "₹104–110",
+   "sizeCr": 2115,
+   "lot": 136
+  },
+  {
+   "name": "Atomberg Technologies",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-11",
+   "close": "2026-12-15",
+   "listing": "2026-12-18",
+   "band": "₹120–127",
+   "lot": 118
+  },
+  {
+   "name": "OYO (Oravel Stays)",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-11",
+   "close": "2026-12-15",
+   "listing": "2026-12-18",
+   "band": "₹12–13",
+   "lot": 1153
+  },
+  {
+   "name": "Lalbaba Engineering",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-10",
+   "close": "2026-12-14",
+   "listing": "2026-12-17",
+   "band": "₹400–422",
+   "lot": 35
+  },
+  {
+   "name": "Social Worth Technologies",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-10",
+   "close": "2026-12-14",
+   "listing": "2026-12-17",
+   "band": "₹170–179",
+   "lot": 83
+  },
+  {
+   "name": "Incred Holdings",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-09",
+   "close": "2026-12-11",
+   "listing": "2026-12-16",
+   "band": "₹123–130",
+   "lot": 115
+  },
+  {
+   "name": "Veritas Finance",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-09",
+   "close": "2026-12-11",
+   "listing": "2026-12-16",
+   "band": "₹333–351",
+   "lot": 42
+  },
+  {
+   "name": "Milestone Gears",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-08",
+   "close": "2026-12-10",
+   "listing": "2026-12-15",
+   "band": "₹211–222",
+   "lot": 67
+  },
+  {
+   "name": "Mehta Hitech Industries",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-08",
+   "close": "2026-12-10",
+   "listing": "2026-12-15",
+   "band": "₹225–240",
+   "lot": 60
+  },
+  {
+   "name": "Gujarat Victory Forgings",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-07",
+   "close": "2026-12-09",
+   "listing": "2026-12-14",
+   "band": "₹142–152",
+   "lot": 98
+  },
+  {
+   "name": "Integris Medtech",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-04",
+   "close": "2026-12-08",
+   "listing": "2026-12-11",
+   "band": "₹450–473",
+   "lot": 31
+  },
+  {
+   "name": "Travelstack Tech",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-04",
+   "close": "2026-12-08",
+   "listing": "2026-12-11",
+   "band": "₹166–175",
+   "lot": 85
+  },
+  {
+   "name": "TMC Transformers India",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-04",
+   "close": "2026-12-08",
+   "listing": "2026-12-11",
+   "band": "₹611–642",
+   "lot": 23
+  },
+  {
+   "name": "Encube Ethicals",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-03",
+   "close": "2026-12-07",
+   "listing": "2026-12-10",
+   "band": "₹625–657",
+   "lot": 22
+  },
+  {
+   "name": "Monomark Engineering India",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-02",
+   "close": "2026-12-04",
+   "listing": "2026-12-09",
+   "band": "₹60–65",
+   "lot": 225
+  },
+  {
+   "name": "Swara Baby Products",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-02",
+   "close": "2026-12-04",
+   "listing": "2026-12-09",
+   "band": "₹105–111",
+   "lot": 135
+  },
+  {
+   "name": "Matangi Rubber",
+   "board": "Mainboard",
+   "exchange": "BSE, NSE",
+   "open": "2026-12-01",
+   "close": "2026-12-03",
+   "listing": "2026-12-08",
+   "band": "₹163–172",
+   "lot": 87
+  },
+  {
+   "name": "Maharaja Polyfab",
+   "board": "SME",
+   "open": "2026-12-22",
+   "close": "2026-12-24",
+   "listing": "2026-12-30",
+   "band": "₹84 (fixed)",
+   "lot": 1600
+  },
+  {
+   "name": "Ecofuel Systems India",
+   "board": "SME",
+   "open": "2026-12-21",
+   "close": "2026-12-23",
+   "listing": "2026-12-29",
+   "band": "₹102–108",
+   "lot": 1200
+  },
+  {
+   "name": "Neptune Holidays",
+   "board": "SME",
+   "open": "2026-12-21",
+   "close": "2026-12-23",
+   "listing": "2026-12-29",
+   "band": "₹68–72",
+   "lot": 1600
+  },
+  {
+   "name": "Apar Advertisers",
+   "board": "SME",
+   "open": "2026-12-18",
+   "close": "2026-12-22",
+   "listing": "2026-12-28",
+   "band": "₹71–75",
+   "lot": 1600
+  },
+  {
+   "name": "Harit Industries",
+   "board": "SME",
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "listing": "2026-12-24",
+   "band": "₹114–120",
+   "lot": 1200
+  },
+  {
+   "name": "Dasra Healthcare",
+   "board": "SME",
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "listing": "2026-12-22",
+   "band": "₹184–194",
+   "lot": 600
+  },
+  {
+   "name": "Alps Digital Devices",
+   "board": "SME",
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "listing": "2026-12-22",
+   "band": "₹112–118",
+   "lot": 1200
+  },
+  {
+   "name": "Meta Tech Ventures",
+   "board": "SME",
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "listing": "2026-12-22",
+   "band": "₹77 (fixed)",
+   "lot": 1600
+  },
+  {
+   "name": "Paptech Corp",
+   "board": "SME",
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "listing": "2026-12-22",
+   "band": "₹95–100",
+   "lot": 1200
+  },
+  {
+   "name": "Govindah Nutrition",
+   "board": "SME",
+   "open": "2026-12-11",
+   "close": "2026-12-15",
+   "listing": "2026-12-18",
+   "band": "₹169–178",
+   "lot": 800
+  },
+  {
+   "name": "Aditya Creative Ornaments",
+   "board": "SME",
+   "open": "2026-12-09",
+   "close": "2026-12-11",
+   "listing": "2026-12-16",
+   "band": "₹101–106",
+   "lot": 1200
+  },
+  {
+   "name": "Sobo Films Holdings",
+   "board": "SME",
+   "open": "2026-12-09",
+   "close": "2026-12-11",
+   "listing": "2026-12-16",
+   "band": "₹81 (fixed)",
+   "lot": 1600
+  },
+  {
+   "name": "Mother Agri Food",
+   "board": "SME",
+   "open": "2026-12-08",
+   "close": "2026-12-10",
+   "listing": "2026-12-15",
+   "band": "₹40–42",
+   "lot": 3000
+  },
+  {
+   "name": "Cloud Interiors",
+   "board": "SME",
+   "open": "2026-12-07",
+   "close": "2026-12-09",
+   "listing": "2026-12-14",
+   "band": "₹64–66",
+   "lot": 2000
+  },
+  {
+   "name": "Shreyas Fabtech",
+   "board": "SME",
+   "open": "2026-12-07",
+   "close": "2026-12-09",
+   "listing": "2026-12-14",
+   "band": "₹66–70",
+   "lot": 2000
+  },
+  {
+   "name": "Yogiraj Powertech",
+   "board": "SME",
+   "open": "2026-12-07",
+   "close": "2026-12-09",
+   "listing": "2026-12-14",
+   "band": "₹81 (fixed)",
+   "lot": 1600
+  },
+  {
+   "name": "Shree Balajee Tapes & Packaging",
+   "board": "SME",
+   "open": "2026-12-04",
+   "close": "2026-12-08",
+   "listing": "2026-12-11",
+   "band": "₹114 (fixed)",
+   "lot": 1200
+  },
+  {
+   "name": "Vishwas Refoils & Consumer",
+   "board": "SME",
+   "open": "2026-12-03",
+   "close": "2026-12-07",
+   "listing": "2026-12-10",
+   "band": "₹85–90",
+   "lot": 1600
+  },
+  {
+   "name": "A J Packaging",
+   "board": "SME",
+   "open": "2026-12-01",
+   "close": "2026-12-03",
+   "listing": "2026-12-08",
+   "band": "₹175–180",
+   "lot": 800
+  }
+ ],
+ "sources": [
+  {
+   "title": "IPO Market: IPO calendar, December 2026",
+   "url": "https://www.ipomarket.in/ipo-calendar/december-2026"
+  },
+  {
+   "title": "IPO Market: IPO calendar, January 2027",
+   "url": "https://www.ipomarket.in/ipo-calendar/january-2027"
+  },
+  {
+   "title": "Groww: IPO dashboard",
+   "url": "https://groww.in/ipo"
+  },
+  {
+   "title": "PSI Markets: IPO calendar",
+   "url": "https://psimarkets.in/ipo"
+  }
+ ]
 }
