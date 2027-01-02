@@ -4,7 +4,8 @@ import { can, mask } from "@/lib/perm";
 import { getSettings } from "@/lib/settings";
 import { desc, eq, isNull, and } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { calls, deals, interests, leads, offices, passes, questions, users } from "@/db/schema";
+import { calls, deals, events, interests, leads, offices, passes, questions, users } from "@/db/schema";
+import { rollUp } from "@/lib/search-miss";
 import { answerQuestion, saveCall, saveInterest, saveLead } from "@/lib/admin-actions";
 import { saveClosing } from "@/lib/closing-actions";
 import { closingSteps, CLOSING_STEPS } from "@/lib/closing";
@@ -16,13 +17,15 @@ export default async function Activity() {
   const confirm = can(me, "allocations.confirm"), seeContacts = can(me, "contacts.view", { analystContacts: (await getSettings()).analystContacts });
   const em = (v?: string | null) => (seeContacts ? v : mask(v));
   const db = await getDb();
-  const [ds, os, us, ins, ps, qs, cs, ls] = await Promise.all([
+  const [ds, os, us, ins, ps, qs, cs, ls, ms] = await Promise.all([
     db.select({ id: deals.id, company: deals.company }).from(deals), db.select({ id: offices.id, name: offices.name }).from(offices),
     db.select({ id: users.id, name: users.name, email: users.email, phone: users.phone }).from(users),
     db.select().from(interests).orderBy(desc(interests.createdAt)), db.select().from(passes).orderBy(desc(passes.createdAt)).limit(100),
     db.select().from(questions).where(and(isNull(questions.answer), eq(questions.hidden, false))).orderBy(desc(questions.askedAt)),
     db.select().from(calls).where(eq(calls.kind, "request")).orderBy(desc(calls.createdAt)), db.select().from(leads).orderBy(desc(leads.createdAt)),
+    db.select({ meta: events.meta, at: events.at, officeId: events.officeId }).from(events).where(eq(events.kind, "search_miss")).orderBy(desc(events.at)).limit(1000),
   ]);
+  const misses = rollUp(ms.map((m) => ({ q: String(m.meta?.q ?? ""), at: m.at, officeId: m.officeId }))).slice(0, 60);
   const readyBy = await readinessFor([...new Set(ins.filter((i) => i.status !== "Withdrawn").map((i) => i.officeId))]);
   const deal = new Map(ds.map((x) => [x.id, x.company])), office = new Map(os.map((x) => [x.id, x.name])), user = new Map(us.map((x) => [x.id, x]));
   return (
@@ -82,6 +85,13 @@ export default async function Activity() {
               {(l.data as Record<string, string> | null)?.report && <details className="lead-rep"><summary>Readiness report</summary><pre>{(l.data as Record<string, string>).report}</pre></details>}</td>
             <td><form action={saveLead} style={{ display: "flex", gap: 6 }}><input type="hidden" name="id" value={l.id} /><select name="status" defaultValue={l.status}>{["New", "Contacted", "In diligence", "Closed"].map((s) => <option key={s}>{s}</option>)}</select><button className="btn sm" type="submit">Save</button></form></td></tr>))
           : <tr><td colSpan={6} className="fine">None yet.</td></tr>}
+      </tbody></table></div>
+
+      <h2 id="searched">Searched on the unlisted shares list, not on it</h2>
+      <p className="fine">Company names visitors typed into the search box that matched nothing on the list. Most searched first.</p>
+      <div className="cmpwrap"><table className="cmp plain"><thead><tr><th>Company searched</th><th>Times</th><th>Signed-in offices</th><th>Last searched</th></tr></thead><tbody>
+        {misses.length ? misses.map((m) => <tr key={m.q}><td>{m.q}</td><td>{m.times}</td><td>{m.offices || "—"}</td><td>{fmtD(m.last)}</td></tr>)
+          : <tr><td colSpan={4} className="fine">None yet.</td></tr>}
       </tbody></table></div>
     </>
   );

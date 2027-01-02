@@ -10,10 +10,10 @@ import { GROUPS, boardHtml, listSecondaries, stepsHtml, tapeHtml, crOf } from "@
 // /secondaries is a board of unlisted names; an approved visitor also sees each indicative valuation: every unlisted name on one screen, with a search box, and a row that opens the name's own page.
 // A sale the desk runs as a deal is a row on the same board. Below the board, a short form for a company that is
 // not on it, then how a purchase works. Nothing here gives a listing date.
-const D = "Existing shares in Indian companies before they list, bought from a current shareholder. Detailed financials open under an NDA.";
+const D = "Blocks of shares in unlisted Indian companies, available from the Before the Bell desk. Detailed financials open under an NDA.";
 export async function generateMetadata(): Promise<Metadata> {
   const names = (await listSecondaries()).map((x) => x.name);
-  if (names.length < 2) return pageMeta({ path: "/secondaries", title: "Unlisted shares: existing shares before the IPO", description: D });
+  if (names.length < 2) return pageMeta({ path: "/secondaries", title: "Unlisted shares: blocks available from the desk", description: D });
   return pageMeta({ path: "/secondaries", title: "Unlisted shares list: buy or sell",
     description: `Unlisted shares in Indian companies, on one list: ${names.slice(0, 6).join(", ")} and more. Enquire to buy or sell. Valuations for approved investors; detailed financials under an NDA.` });
 }
@@ -30,10 +30,10 @@ export default async function Secondaries() {
     <main className="axp ubp">
       <div className="wrap phead"><h1>Unlisted shares</h1>
         {/* No count of companies anywhere: the list changes from week to week (Pratik, 2 Jan 2027). */}
-        <p>{total > 1 ? "Existing shares in unlisted Indian companies, bought from people who already hold them." : "Existing shares, bought from someone who holds them."} Detailed financials open under an NDA.</p></div>
+        <p>Blocks of shares in unlisted Indian companies, available from our desk. Detailed financials open under an NDA.</p></div>
       {total > 0 && <div className="wrap ub-wrap">
         <div dangerouslySetInnerHTML={{ __html: tapeHtml(names, see) }} />
-        {total > 5 && <BoardFilter groups={groups} />}
+        {total > 5 && <BoardFilter groups={groups} me={user ? { name: user.name ?? "" } : null} />}
         <div dangerouslySetInnerHTML={{ __html: boardHtml(names, asRows, see) }} />
       </div>}
       {total > 0 && <section className="sec tight" id="ask"><div className="wrap ub-ask">

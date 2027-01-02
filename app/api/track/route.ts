@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { track, readRefCode, type EventKind } from "@/lib/track";
 import { allowIp } from "@/lib/rate";
 import { RS_COOKIE } from "@/lib/source";
+import { getUser } from "@/lib/auth";
+import { cleanTerm } from "@/lib/search-miss";
 
 export const dynamic = "force-dynamic";
 // Page-level funnel steps the server cannot see on its own: a visit to the register page (once a day per browser)
@@ -10,7 +12,16 @@ export const dynamic = "force-dynamic";
 const PAGE_KINDS: EventKind[] = ["register_started", "referral_visit"];
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({})) as { k?: string };
+  const body = await req.json().catch(() => ({})) as { k?: string; q?: string };
+  // A search on the unlisted shares list that matched no company: the name goes to the desk's log.
+  if (body.k === "search_miss") {
+    const q = cleanTerm(body.q);
+    if (!q) return NextResponse.json({ ok: false }, { status: 400 });
+    if (!(await allowIp("miss", 20, 3600))) return NextResponse.json({ ok: false }, { status: 429 });
+    const u = await getUser().catch(() => null);
+    await track("search_miss", { meta: { q }, userId: u?.id ?? null, officeId: u?.officeId ?? null });
+    return NextResponse.json({ ok: true });
+  }
   const kind = PAGE_KINDS.find((k) => k === body.k);
   if (!kind) return NextResponse.json({ ok: false }, { status: 400 });
   const jar = await cookies();

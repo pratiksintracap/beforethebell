@@ -34,7 +34,7 @@ export async function GET() {
     "",
     ...(names.length ? [
       "## Unlisted shares",
-      `Existing shares in unlisted Indian companies, bought from current holders. Indicative valuations are shown to registered, approved investors; the price per share is given on enquiry. Full list: ${SITE_URL}/secondaries`,
+      `Blocks of shares in unlisted Indian companies, available from the desk. Indicative valuations are shown to registered, approved investors; the price per share is given on enquiry. Full list: ${SITE_URL}/secondaries`,
       ...names.map((x) => `- [${x.name} unlisted shares](${SITE_URL}/secondaries/${x.slug}): ${x.title}.`),
       "",
     ] : []),

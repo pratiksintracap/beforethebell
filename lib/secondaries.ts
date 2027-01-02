@@ -153,7 +153,7 @@ export function boardHtml(list: Secondary[], rounds: BoardRound[] = [], see: Vie
   const ask = see === "yes" ? "" : see === "wait"
     ? `<div class="ub-gate"><p><b>Your office is with the desk for approval.</b> Valuations open once it is approved.</p></div>`
     : `<div class="ub-gate"><p><b>Valuations are shown to approved investors.</b> Register your office, or sign in if you already have.</p><span><a class="btn gold" href="/register">Register</a><a class="btn ghost" href="/login">Sign in</a></span></div>`;
-  return `${ask}<div class="ub-board" id="board"><div class="ub-hd"><span>Company</span><span>Indicative valuation${asOf ? `, ${esc(asOf)}` : ""}</span></div><ol class="ub" id="ub-rows">${rows}</ol><p class="ub-none" id="ub-none" hidden>No company here matches that. <a href="#ask">Ask the desk for it</a>.</p></div>${see === "yes" ? `<p class="fine ub-fine">Indicative valuations are not quotes. The price per share is agreed for each sale.</p>` : ""}`;
+  return `${ask}<div class="ub-board" id="board"><div class="ub-hd"><span>Company</span><span>Indicative valuation${asOf ? `, ${esc(asOf)}` : ""}</span></div><ol class="ub" id="ub-rows">${rows}</ol></div>${see === "yes" ? `<p class="fine ub-fine">Indicative valuations are not quotes. The price per share is agreed for each sale.</p>` : ""}`;
 }
 
 /** How a purchase runs, in the order it happens, and what to know first. */

@@ -4,6 +4,7 @@ import { leads } from "@/db/schema";
 import { readBody, str, jerr } from "@/lib/http";
 import { notifyDesk } from "@/lib/notify";
 import { allowIp, isBot, TOO_MANY } from "@/lib/rate";
+import { getUser } from "@/lib/auth";
 
 // Public intake forms post here: founders (/founders), holders who want to sell (/sell) and would-be partners (/partners), the debt desk's access requests (/private-credit),
 // and enquiries on a secondary name (/secondaries/<name>-unlisted-shares).
@@ -14,6 +15,9 @@ export async function POST(req: NextRequest) {
   if (isBot(data)) return NextResponse.json({ ok: true });
   if (!(await allowIp("lead", 6, 3600))) return jerr(TOO_MANY, 429);
   const kind = KINDS[str(data.kind, 20)] ? str(data.kind, 20) : "founder";
+  // A signed-in investor asks in one tap: their name and contact come from their account, not from the form.
+  const me = data.name || data.email || data.phone ? null : await getUser().catch(() => null);
+  if (me) { data.name = me.name ?? ""; data.email = me.email ?? ""; data.phone = me.phone ?? ""; if (me.office?.name) data.office = me.office.name; }
   const name = str(data.name, 120), email = str(data.email, 200), phone = str(data.phone, 40);
   if (!name || (!email && !phone)) return jerr("Please give your name and an email or mobile number.");
   const rest: Record<string, string> = {};

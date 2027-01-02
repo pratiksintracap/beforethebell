@@ -292,7 +292,25 @@ main.axp>.wrap.phead{padding-left:var(--gutter);padding-right:var(--gutter)}
 .ub-p small{font-size:13.5px;color:var(--ink2)}
 .ub-p .rq{font-size:15px;font-weight:600;color:var(--ink2)}
 .ub-go{width:16px;height:16px;color:var(--ink2)}
-.ub-none{margin:0;padding:20px 18px;font-size:16px;max-width:none}
+.ub-other{margin:2px 0 0;font-size:16px;line-height:1.5;color:var(--ink2);max-width:none}.ub-other button{border:0;background:none;padding:0;font:600 16px/1.5 var(--sans);color:var(--accent);text-decoration:underline;cursor:pointer}
+.ub-miss{margin:2px 0 4px;padding:22px 20px;border-radius:20px;background:linear-gradient(165deg,#1a2848,#0a1228);color:#c9d3ea;box-shadow:0 14px 34px -22px #0b173066}
+.ub-miss h2{margin:0 0 6px;font-family:var(--serif);font-size:24px;line-height:1.2;color:#fff;text-wrap:balance;overflow-wrap:anywhere}
+.ub-miss>p{margin:0;font-size:16.5px;line-height:1.5;color:#c9d3ea;max-width:52ch}
+.ub-miss form{display:grid;gap:12px;margin:16px 0 0;max-width:560px}
+.ub-miss .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ub-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ub-seg button{min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid #ffffff3d;background:#ffffff0d;color:#dfe6f6;font:600 15.5px/1.25 var(--sans);cursor:pointer}
+.ub-seg button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0a1228}
+.ub-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ub-two label{display:grid;gap:6px;font-size:14.5px;font-weight:600;color:#dfe6f6}
+.ub-two input{width:100%;box-sizing:border-box;height:48px;padding:0 13px;border-radius:12px;border:1px solid #ffffff3d;background:#ffffff14;color:#fff;font:400 16.5px/1 var(--sans)}
+.ub-two input::placeholder{color:#9fadcc}
+.ub-send{min-height:52px;padding:10px 18px;border-radius:12px;border:0;background:var(--gold,#f5b72e);color:#0a1228;font:700 16.5px/1.25 var(--sans);cursor:pointer;overflow-wrap:anywhere}
+.ub-send:disabled{opacity:.7;cursor:default}
+.ub-seg button:focus-visible,.ub-two input:focus-visible,.ub-send:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ub-miss .ub-fp{margin:0;font-size:14.5px;line-height:1.45;color:#aab6d3}.ub-miss .ub-fp a{color:#dfe6f6}
+.ub-miss .ub-err{margin:0;font-size:15.5px;color:#ffc9c2}
+@media (max-width:520px){.ub-two{grid-template-columns:1fr}.ub-miss h2{font-size:22px}}
 .ub-fine{margin-top:12px}
 .ub-gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin:0 0 14px;padding:16px 18px;border-radius:16px;background:linear-gradient(165deg,#1a2848,#0a1228);color:#c9d3ea}
 .ub-gate p{margin:0;font-size:16px;line-height:1.5;max-width:none;color:#c9d3ea}.ub-gate p b{display:block;color:#fff;font-size:17px}
