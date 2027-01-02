@@ -725,6 +725,22 @@ export async function deskAction(b: Record<string, any>): Promise<Record<string,
     try { const { revalidateTag } = await import("next/cache"); const { PUBLIC_TAG } = await import("@/lib/cache"); revalidateTag(PUBLIC_TAG); } catch { /* outside a request */ }
     return ({ ok: true, logos: map, mime: got?.mime, bytes: got?.bytes });
   }
+  // { action: "emailer_send", campaign: "desk-jan-2027", subject, html (with {{GREETING}}), recipients: [{ email, greeting }] }
+  // sends a one-off emailer from desk@beforethebell.in, one email per address, at most 40 a call; an address already
+  // sent this campaign is skipped. Only ever called after Pratik has approved the email, the list and the send.
+  if (b.action === "emailer_send") {
+    const { sendEmailer } = await import("@/lib/emailer");
+    const list = Array.isArray(b.recipients) ? b.recipients.map((r: Record<string, unknown>) => ({ email: s(r?.email, 200), greeting: s(r?.greeting, 80) })) : [];
+    const out = await sendEmailer({ campaign: s(b.campaign, 50), subject: s(b.subject, 200), html: String(b.html ?? ""), recipients: list });
+    if ("ok" in out && out.sent) await log(WHO, `Emailer ${out.campaign}: sent ${out.sent} (${out.total} so far)`);
+    return out;
+  }
+  // { action: "emailer_stats", campaign, refresh?: true } — delivery, opens, clicks, visits, registrations and enquiries for one emailer.
+  if (b.action === "emailer_stats") {
+    const { emailerStats, emailerCampaigns } = await import("@/lib/emailer");
+    if (!b.campaign) return ({ campaigns: await emailerCampaigns() });
+    return await emailerStats(s(b.campaign, 50), b.refresh === true) as unknown as Record<string, unknown>;
+  }
   // { action: "indexnow", paths?: ["/secondaries", …] } — tells Bing and the other IndexNow search engines that pages have
   // changed, so they are crawled soon. With no paths it sends the price board, every name's page and the guides.
   // Google does not take IndexNow; it reads the sitemap.

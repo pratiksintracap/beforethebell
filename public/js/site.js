@@ -833,3 +833,22 @@
     setTimeout(go, 1150);
   };
 })();
+
+// A visit that came from a tagged link (an emailer or a post): tells the desk the campaign, the link's own code and
+// the page, for this page and the ones opened after it in the same tab. Sent only once the visitor scrolls, taps or
+// types, so mail scanners that open links are not counted.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search), c = q.get("utm_campaign"), ss = window.sessionStorage;
+    if (c) ss.setItem("btb_c", JSON.stringify({ c: c, t: q.get("utm_content") || "" }));
+    var cur = JSON.parse(ss.getItem("btb_c") || "null");
+    if (!cur || !cur.c) return;
+    var sent = false, evs = ["pointerdown", "keydown", "scroll", "touchstart", "focusin"];
+    var go = function () {
+      if (sent) return; sent = true;
+      evs.forEach(function (e) { window.removeEventListener(e, go, true); });
+      try { fetch("/api/track", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: "campaign_visit", c: cur.c, t: cur.t, p: location.pathname, first: !!c }), keepalive: true, credentials: "same-origin" }).catch(function () {}); } catch (x) {}
+    };
+    evs.forEach(function (e) { window.addEventListener(e, go, { capture: true, passive: true }); });
+  } catch (e) {}
+})();

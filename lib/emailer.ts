@@ -1,0 +1,122 @@
+import "server-only";
+import { createHmac } from "node:crypto";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { emailLog, events, leads, offices, users } from "@/db/schema";
+import { esc, sendRaw } from "@/lib/email";
+
+// A one-off emailer from the desk (desk@beforethebell.in) to a list the desk has approved, sent through the site's
+// own mailer so that deliveries, opens and clicks are recorded, and each link carries the campaign and an opaque
+// code for the office it went to. The list itself is never in the code: it arrives with the request.
+
+const CAMPAIGN = /^[a-z0-9][a-z0-9-]{2,40}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Never mailed, whatever list is handed in (standing instructions from the desk).
+const NEVER = /chandrakant|soni@|@alteria|@equentis|pesb|puneestock/i;
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The code a recipient's links carry (utm_content): opaque, and the same every time for one campaign and address. */
+export function linkCode(campaign: string, email: string) {
+  const key = process.env.SESSION_SECRET || process.env.DATABASE_URL || "pehla-round-local-dev";
+  return "r" + createHmac("sha256", key).update(`emailer|${campaign}|${email.toLowerCase()}`).digest("hex").slice(0, 9);
+}
+
+/** The email for one recipient: their greeting in place of {{GREETING}}, and their code on every tagged link. */
+export function personalise(html: string, campaign: string, email: string, greeting: string) {
+  return html.replace(/\{\{GREETING\}\}/g, esc(greeting || "Hello,")).split(`utm_campaign=${campaign}`).join(`utm_campaign=${campaign}&utm_content=${linkCode(campaign, email)}`);
+}
+
+export type Recipient = { email: string; greeting?: string };
+
+/** Sends the emailer to each address once. An address already sent this campaign is skipped, so a batch can be retried. */
+export async function sendEmailer(o: { campaign: string; subject: string; html: string; recipients: Recipient[] }) {
+  if (!CAMPAIGN.test(o.campaign)) return { error: "campaign must be lower-case letters, digits and dashes" };
+  if (!o.subject || o.html.length < 200 || !o.html.includes("{{GREETING}}")) return { error: "subject and html (with {{GREETING}}) are needed" };
+  const db = await getDb();
+  const done = new Set((await db.select({ to: emailLog.to }).from(emailLog).where(and(eq(emailLog.kind, "emailer"), eq(emailLog.step, o.campaign)))).map((r) => r.to.toLowerCase()));
+  const sent: string[] = [], skipped: string[] = [], refused: string[] = [], failed: string[] = [];
+  for (const r of o.recipients.slice(0, 40)) {
+    const email = String(r.email ?? "").trim().toLowerCase();
+    if (!EMAIL.test(email) || NEVER.test(email)) { refused.push(email); continue; }
+    if (done.has(email)) { skipped.push(email); continue; }
+    if (sent.length + failed.length > 0) await pause(550); // Resend takes about two requests a second
+    const n = await sendRaw([email], o.subject, personalise(o.html, o.campaign, email, String(r.greeting ?? "")), [], undefined, { kind: "emailer", step: o.campaign });
+    if (n) { sent.push(email); done.add(email); } else failed.push(email);
+  }
+  return { ok: true, campaign: o.campaign, sent: sent.length, skipped: skipped.length, refused, failed, total: done.size };
+}
+
+const RANK: Record<string, number> = { bounced: -1, complained: -1, sent: 0, delivery_delayed: 0, delivered: 1, opened: 2, clicked: 3 };
+
+/** What happened to one emailer: delivery, opens and clicks as Resend reports them, the visits its links brought
+ *  (counted only once a person scrolls, taps or types, so mail scanners are left out), and the registrations and
+ *  enquiries that followed. `refresh` asks Resend again for up to 45 emails that have no final state yet. */
+export async function emailerStats(campaign: string, refresh = false) {
+  const db = await getDb();
+  const key = process.env.RESEND_API_KEY;
+  const where = and(eq(emailLog.kind, "emailer"), eq(emailLog.step, campaign));
+  let rows = await db.select().from(emailLog).where(where).orderBy(emailLog.id);
+  let checked = 0;
+  if (refresh && key) {
+    const due = rows.filter((r) => r.resendId && !["clicked", "bounced", "complained"].includes(r.lastEvent ?? ""))
+      .sort((a, b) => +(a.checkedAt ?? 0) - +(b.checkedAt ?? 0)).slice(0, 45);
+    for (const r of due) {
+      try {
+        const res = await fetch(`https://api.resend.com/emails/${r.resendId}`, { headers: { authorization: `Bearer ${key}` } });
+        const j = res.ok ? await res.json() as { last_event?: string } : {};
+        await db.update(emailLog).set({ checkedAt: new Date(), ...(typeof j.last_event === "string" ? { lastEvent: j.last_event, lastEventAt: new Date() } : {}) }).where(eq(emailLog.id, r.id));
+        checked++;
+      } catch { /* next time */ }
+      await pause(520);
+    }
+    rows = await db.select().from(emailLog).where(where).orderBy(emailLog.id);
+  }
+  const [visits, regs, asks, os, us] = await Promise.all([
+    db.select({ meta: events.meta, at: events.at }).from(events).where(and(eq(events.kind, "campaign_visit"), sql`${events.meta}->>'c' = ${campaign}`)).orderBy(desc(events.at)).limit(3000),
+    db.select({ officeId: events.officeId, source: events.source, at: events.at }).from(events).where(and(eq(events.kind, "register_completed"), sql`${events.source}->>'c' = ${campaign}`)),
+    db.select({ name: leads.name, company: leads.company, data: leads.data, at: leads.createdAt }).from(leads).where(sql`${leads.data}->>'campaign' = ${campaign}`).orderBy(desc(leads.createdAt)),
+    db.select({ id: offices.id, name: offices.name, contactEmail: offices.contactEmail }).from(offices),
+    db.select({ email: users.email, officeId: users.officeId }).from(users),
+  ]);
+  const officeName = new Map(os.map((o) => [o.id, o.name]));
+  const firmByEmail = new Map<string, string>();
+  for (const o of os) if (o.contactEmail) firmByEmail.set(o.contactEmail.toLowerCase(), o.name);
+  for (const u of us) if (u.email && u.officeId && officeName.has(u.officeId)) firmByEmail.set(u.email.toLowerCase(), officeName.get(u.officeId)!);
+  const byCode = new Map<string, { visits: number; pages: Map<string, number>; last: Date }>();
+  const pages = new Map<string, number>();
+  let landings = 0;
+  for (const v of visits) {
+    const t = String(v.meta?.t ?? ""), p = String(v.meta?.p ?? "/");
+    pages.set(p, (pages.get(p) ?? 0) + 1);
+    if (v.meta?.first) landings++;
+    const c = byCode.get(t) ?? { visits: 0, pages: new Map<string, number>(), last: v.at };
+    c.visits++; c.pages.set(p, (c.pages.get(p) ?? 0) + 1); if (v.at > c.last) c.last = v.at;
+    byCode.set(t, c);
+  }
+  const tally = { sent: rows.length, delivered: 0, opened: 0, clicked: 0, bounced: 0 };
+  const people = rows.map((r) => {
+    const rank = RANK[r.lastEvent || "sent"] ?? 0;
+    if (rank < 0) tally.bounced++; if (rank >= 1) tally.delivered++; if (rank >= 2) tally.opened++; if (rank >= 3) tally.clicked++;
+    const v = byCode.get(linkCode(campaign, r.to));
+    return { to: r.to, firm: firmByEmail.get(r.to.toLowerCase()) ?? "", status: r.lastEvent ?? "sent", sentAt: r.sentAt, visits: v?.visits ?? 0,
+      pages: v ? [...v.pages.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => (n > 1 ? `${p} ×${n}` : p)) : [], lastVisit: v?.last ?? null };
+  });
+  const known = new Set(rows.map((r) => linkCode(campaign, r.to)));
+  return {
+    campaign, ...tally, checked, subject: rows[0]?.subject ?? "", firstSent: rows[0]?.sentAt ?? null,
+    pageViews: visits.length, landings, visitors: [...byCode.keys()].filter((t) => known.has(t)).length,
+    forwarded: [...byCode.entries()].filter(([t]) => !known.has(t)).reduce((n, [, c]) => n + c.visits, 0),
+    topPages: [...pages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([p, n]) => ({ p, n })),
+    registrations: regs.map((r) => ({ office: r.officeId ? officeName.get(r.officeId) ?? "" : "", at: r.at })),
+    enquiries: asks.map((l) => ({ name: l.name, company: l.company, side: l.data?.side ?? "", at: l.at })),
+    people,
+  };
+}
+
+/** Every emailer campaign sent so far, newest first. */
+export async function emailerCampaigns() {
+  const db = await getDb();
+  const rows = await db.select({ step: emailLog.step, n: sql<number>`count(*)::int`, first: sql<Date>`min(${emailLog.sentAt})` }).from(emailLog)
+    .where(and(eq(emailLog.kind, "emailer"), gt(emailLog.sentAt, new Date(Date.now() - 365 * 864e5)))).groupBy(emailLog.step);
+  return rows.filter((r) => r.step).sort((a, b) => +new Date(b.first) - +new Date(a.first)).map((r) => ({ campaign: r.step!, sent: r.n, first: new Date(r.first) }));
+}

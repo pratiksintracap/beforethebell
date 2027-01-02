@@ -5,6 +5,7 @@ import { readBody, str, jerr } from "@/lib/http";
 import { notifyDesk } from "@/lib/notify";
 import { allowIp, isBot, TOO_MANY } from "@/lib/rate";
 import { getUser } from "@/lib/auth";
+import { readSource } from "@/lib/track";
 
 // Public intake forms post here: founders (/founders), holders who want to sell (/sell) and would-be partners (/partners), the debt desk's access requests (/private-credit),
 // and enquiries on a secondary name (/secondaries/<name>-unlisted-shares).
@@ -22,6 +23,9 @@ export async function POST(req: NextRequest) {
   if (!name || (!email && !phone)) return jerr("Please give your name and an email or mobile number.");
   const rest: Record<string, string> = {};
   for (const [k, v] of Object.entries(data)) if (!["name", "email", "phone", "entity", "website", "kind"].includes(k)) rest[k] = str(v, k === "report" ? 3000 : 1000);
+  // Which emailer or post brought this visitor, if any, so the desk can tell what an emailer produced.
+  const src = await readSource().catch(() => null);
+  if (src?.c) { rest.campaign = src.c; if (src.t) rest.link = src.t; }
   const db = await getDb();
   await db.insert(leads).values({ kind, name, company: str(data.entity, 200) || null, email: email || null, phone: phone || null, data: rest });
   await notifyDesk({ title: `${KINDS[kind]}: ${str(data.entity, 200) || name}`, body: `${name} · ${email} · ${phone}`, link: "/admin/activity#leads" });
