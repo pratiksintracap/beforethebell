@@ -38,6 +38,8 @@ function Table({ rows, cols }: { rows: Ipo[]; cols: ("dates" | "listing" | "term
 export default function IpoCalendar() {
   const today = istToday();
   const c = calendar(today), stale = isStale(today), week = weekPlan(today);
+  // Only the days on which something opens, closes or lists are shown (Pratik, 2 Jan 2027).
+  const busy = week.filter((w) => w.opens.length || w.closes.length || w.lists.length);
   const names = (rows: Ipo[]) => rows.map((i) => `${i.name}${i.board === "SME" ? " (SME)" : ""}`).join(", ");
   const list = [...c.open, ...c.soon, ...c.closed];
   const itemLd = { "@context": "https://schema.org", "@type": "ItemList", name: TITLE, url: `${SITE_URL}${PATH}`, numberOfItems: list.length,
@@ -56,14 +58,13 @@ export default function IpoCalendar() {
       {/* A list nobody has refreshed for over ten days is not shown as today's: the page says when it was last updated instead. */}
       {stale ? <section className="sec tight ipo-sec"><p className="notice">This calendar was last updated on {fmtDay(IPO_DATA.asOf)} and is being refreshed. Issues that opened after that date are not shown yet.</p></section> : <>
       <section className="sec tight ipo-sec"><h2>Week of {fmtDay(week[0].day)} to {fmtDay(week[4].day)}, day by day</h2>
-        <div className="cmpwrap"><table className="cmp plain ipo-t"><thead><tr><th>Day</th><th>What happens</th></tr></thead><tbody>
-          {week.map((w) => (<tr key={w.day}><th scope="row">{fmtWeekday(w.day)}</th><td>
+        {busy.length === 0 ? <p className="fine">Nothing is scheduled to open, close or list this week.</p> : <div className="cmpwrap"><table className="cmp plain ipo-t"><thead><tr><th>Day</th><th>What happens</th></tr></thead><tbody>
+          {busy.map((w) => (<tr key={w.day}><th scope="row">{fmtWeekday(w.day)}</th><td>
             {w.opens.length > 0 && <div><b>Opens:</b> {names(w.opens)}</div>}
             {w.closes.length > 0 && <div><b>Closes:</b> {names(w.closes)}</div>}
             {w.lists.length > 0 && <div><b>Lists:</b> {names(w.lists)}</div>}
-            {!w.opens.length && !w.closes.length && !w.lists.length && <span className="fine">Nothing scheduled</span>}
           </td></tr>))}
-        </tbody></table></div></section>
+        </tbody></table></div>}</section>
       <section className="sec tight ipo-sec"><h2>Open now</h2>
         {c.open.length ? <Table rows={c.open} cols={["dates", "terms", "listing"]} /> : <p className="fine">No issue is open today.</p>}</section>
       <section className="sec tight ipo-sec"><h2>Opening soon</h2>
